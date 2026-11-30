@@ -106,5 +106,201 @@
 [
 "Project name",
 "Nombre del proyecto"
+],
+[
+"Editor for Minecraft Bedrock addons, all in your browser.",
+"Editor de addons para Minecraft Bedrock, todo en tu navegador."
+],
+[
+"Get started",
+"Empezar"
+],
+[
+"Create new project",
+"Crear nuevo proyecto"
+],
+[
+"The editor will open with your addon ready.",
+"Se abrirá el editor con tu addon listo."
+],
+[
+".mcaddon, .mcpack or .zip",
+".mcaddon, .mcpack o .zip"
+],
+[
+"No addon needed.",
+"Sin necesidad de un addon."
+],
+[
+"Tour",
+"Recorrido"
+],
+[
+"FireDex guide",
+"Guía de FireDex"
+],
+[
+"Addon structure and best practices.",
+"Estructura de un addon y buenas prácticas."
+],
+[
+"Commands",
+"Comandos"
+],
+[
+"30+ with syntax, example and copy.",
+"Más de 30 con sintaxis, ejemplo y copiar."
+],
+[
+"ToolBox, Animator and modeler.",
+"ToolBox, Animator y modelador."
+],
+[
+"Terms and conditions",
+"Términos y condiciones"
+],
+[
+"By using FireDex you accept our terms. Your projects are saved only in this browser and are never uploaded to any server. Independent tool, not affiliated with Mojang or Microsoft.",
+"Al usar FireDex aceptas nuestros términos. Tus proyectos se guardan solo en este navegador y no se suben a ningún servidor. Herramienta independiente, no afiliada a Mojang ni a Microsoft."
+],
+[
+"Privacy",
+"Privacidad"
+],
+[
+"Legal notice",
+"Aviso legal"
+],
+[
+"Welcome",
+"Bienvenida"
+],
+[
+"Home",
+"Inicio"
+],
+[
+"Terms and legal",
+"Términos y legal"
+],
+[
+"Guide",
+"Guía"
+],
+[
+"Settings",
+"Ajustes"
+],
+[
+"Available",
+"Disponibles"
+],
+[
+"In the editor",
+"En el editor"
+],
+[
+"Manifest validator, UUID generator, versions and APIs, recipes, loot tables and more.",
+"Validador de manifest, generador de UUID, versiones y APIs, recetas, loot tables y más."
+],
+[
+"The ToolBox lives inside the editor: it includes the manifest validator, UUID generator, versions and APIs, recipes, loot tables and more.",
+"El ToolBox vive dentro del editor: incluye el validador de manifest, el generador de UUID, versiones y APIs, recetas, loot tables y más."
+],
+[
+"Syntax, example and copy button for every command.",
+"Sintaxis, ejemplo y botón de copiar para cada comando."
+],
+[
+"Reference",
+"Referencia"
+],
+[
+"Command list",
+"Lista de comandos"
+],
+[
+"Contents",
+"Contenido"
+],
+[
+"Documents",
+"Documentos"
+],
+[
+"Create addons, models and animations for Minecraft Bedrock",
+"Crea addons, modelos y animaciones de Minecraft Bedrock"
+],
+[
+"Compatible versions and formats",
+"Formatos compatibles"
+],
+[
+"Cookies and data",
+"Cookies y datos"
+],
+[
+"Your projects only live in this browser.",
+"Tus proyectos solo viven en este navegador."
+],
+[
+"Notice",
+"Aviso"
+],
+[
+"Delete",
+"Borrar"
+],
+[
+"Done",
+"Listo"
+],
+[
+"1. Quick start",
+"1. Inicio rápido"
+],
+[
+"2. Projects and data",
+"2. Proyectos y datos"
+],
+[
+"3. Addon structure",
+"3. Estructura de un addon"
+],
+[
+"4. Code editor",
+"4. Editor de código"
+],
+[
+"5. 3D modeler",
+"5. Modelador 3D"
+],
+[
+"6. Animations",
+"6. Animaciones"
+],
+[
+"7. Addon integration",
+"7. Integración con el addon"
+],
+[
+"8. Shortcuts",
+"8. Atajos"
+],
+[
+"9. For developers",
+"9. Para desarrolladores"
+],
+[
+"10. Issues and limits",
+"10. Problemas y límites"
+],
+[
+"11. Tools",
+"11. Herramientas"
+],
+[
+"v1.0.0 · Supported formats",
+"v1.0.0 · Formatos compatibles"
 ]
 ]

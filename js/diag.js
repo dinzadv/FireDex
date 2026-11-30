@@ -24,3 +24,20 @@
     show('Error: ' + m);
   });
 })();
+
+(function () {
+  try {
+    if (!/[?&]embed=1/.test(location.search)) return;
+    document.documentElement.classList.add('embed');
+    var MAP = { '/commands/': '/#comandos', '/guide/': '/#guia', '/terms/': '/#legal-terms', '/privacy/': '/#legal-privacy', '/cookies/': '/#legal-cookies', '/legal/': '/#legal-legal', '/': '/#inicio' };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (h.charAt(0) !== '/' || h.indexOf('//') === 0) return;
+      e.preventDefault();
+      var path = h.split('#')[0].split('?')[0];
+      parent.location.href = (h.indexOf('#') < 0 && MAP[path]) ? MAP[path] : h;
+    }, true);
+  } catch (err) {}
+})();

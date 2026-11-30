@@ -1,7 +1,236 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="es" class="hm-root"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111114">
 <title>Inicio · FireDex</title><meta name="description" content="FireDex: editor de código, modelador 3D y animaciones para addons de Minecraft Bedrock, todo en tu navegador.">
 <link rel="icon" type="image/png" href="/img/logo-64.png"><link rel="apple-touch-icon" href="/img/logo-192.png">
-<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/pixel.css"><link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/pixel.css"><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/home.css">
 <script src="/js/diag.js"></script><script src="/js/i18n.js"></script></head>
-<body class="px-page"><div id="root"><link rel="preload" as="image" href="/img/logo.png"/><link rel="preload" as="image" href="/img/icon.png"/><canvas id="particles"></canvas><header class="px-top"><div class="px-wrap"><a href="/"><img src="/img/logo.png" alt="FireDex"/></a><b class="px" style="font-size:26px">FireDex</b><span class="sp"></span><a class="px-btn sm" href="/commands/">Comandos</a><a class="px-btn sm green" href="/guide/">Guía</a><button class="px-ib" title="Ajustes" aria-label="Ajustes"><svg class="pxi " data-px="sliders" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button></div></header><main class="px-wrap"><section class="hm-hero"><img class="hm-logo" src="/img/icon.png" alt=""/><h1>Crea addons, modelos y animaciones de <span>Minecraft Bedrock</span></h1><p>Editor de código con ayuda de la API de Minecraft, modelador 3D con animaciones, comandos y generador de manifest. Todo en tu navegador.</p><div class="hm-cta"><button class="px-btn green" id="createBtn">+ Crear proyecto</button><button class="px-btn ghost" id="uploadCard">Subir addon</button><button class="px-btn" id="newModelBtn">Nuevo modelo 3D</button></div><div class="hm-formats"><b>.mcaddon</b><b>.mcpack</b><b>.zip</b><b>JS</b><b>TS</b><b>JSON</b></div></section><section class="hm-sec" id="crear"><div class="hm-head"><h2>Tus proyectos</h2><span id="projectsCount"></span></div><div id="projectsArea"></div></section><section class="hm-sec"><div class="hm-head"><h2>Herramientas</h2></div><div class="hm-tools"><button class="hm-tool" id="newModelCard"><span class="hm-ico"><svg class="pxi " data-px="cube" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5 12 12l8-4.5M12 12v9"/></svg></span><div><h3>Modelador 3D</h3><p>Crea modelos y animaciones Bedrock sin necesidad de un addon.</p></div></button><a class="hm-tool" href="/commands/"><span class="hm-ico"><svg class="pxi " data-px="terminal" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg></span><div><h3>Comandos</h3><p>Más de 30 comandos con sintaxis, ejemplo y botón de copiar.</p></div></a><a class="hm-tool" href="/manifest/"><span class="hm-ico"><svg class="pxi " data-px="clipboard" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><div><h3>Manifest</h3><p>Genera manifest.json con UUID válidos para BP y RP.</p></div></a><a class="hm-tool" href="/guide/"><span class="hm-ico"><svg class="pxi " data-px="book-open" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></span><div><h3>Guía</h3><p>Estructura de carpetas y buenas prácticas de un addon.</p></div></a><button class="hm-tool" id="guideCard"><span class="hm-ico"><svg class="pxi " data-px="info-box" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></span><div><h3>Guía rápida</h3><p>Primeros pasos para trabajar con tus addons.</p></div></button><a class="hm-tool" href="/edit/#toolbox"><span class="hm-ico"><svg class="pxi " data-px="movie" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Animator</h3><p>Reproduce imágenes, GIF y sprite sheets como animación a pantalla completa.</p></div></a></div><button class="hm-version" id="versionCard">Versión y formatos compatibles ›</button><div class="hm-legal"><b>Información legal</b><nav><a href="/terms/">Términos y condiciones</a><a href="/privacy/">Privacidad</a><a href="/cookies/">Cookies</a><a href="/legal/">Aviso legal</a></nav><small>Contacto: <a href="mailto:mcforgemx@gmail.com">mcforgemx@gmail.com</a></small></div></section><input type="file" id="addonInput" accept=".mcaddon,.mcpack,.zip" style="display:none"/><input type="file" id="coverInput" accept="image/*" style="display:none"/></main><footer class="px-foot"><div class="px-wrap"><div class="px-foot-in"><span>© <!-- -->2026<!-- --> <!-- -->FireDex<!-- --> · Herramienta independiente, no afiliada a Mojang ni a Microsoft.</span><nav><a href="/terms/">Términos</a><a href="/privacy/">Privacidad</a><a href="/cookies/">Cookies</a><a href="/legal/">Aviso legal</a></nav></div></div></footer><nav class="px-nav"><a href="/" class="on"><svg class="pxi " data-px="home" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9"/></svg>Inicio</a><a href="/commands/" class=""><svg class="pxi " data-px="terminal" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg>Comandos</a><a class="plus" href="/#crear" title="Crear proyecto">+</a><a href="/manifest/" class=""><svg class="pxi " data-px="clipboard" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Manifest</a><a href="/guide/" class=""><svg class="pxi " data-px="book-open" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg>Guía</a></nav></div><script src="/assets/icons.js"></script><script src="/assets/app.js"></script></body></html>
+<body class="hm">
+<div class="hm-app" id="hmApp">
+
+  
+  <nav class="hm-act" id="hmAct" aria-label="Secciones"></nav>
+
+  
+  <aside class="hm-side" aria-label="Panel">
+    <div class="hm-side-h" id="hmSideH"></div>
+    <div class="hm-side-b" id="hmSideB"></div>
+  </aside>
+
+  
+  <main class="hm-main">
+    <div class="hm-tabs" id="hmTabs" role="tablist"></div>
+    <div class="hm-views">
+
+      
+      <section class="hm-view" data-v="inicio">
+        <div class="hm-welcome">
+          <div class="hm-hero">
+            <img src="/img/logo.png" alt="">
+            <div><h1>FireDex</h1><p>Editor de addons para Minecraft Bedrock, todo en tu navegador.</p></div>
+          </div>
+          <div class="hm-cols">
+            <div>
+              <div id="wsContinue"></div>
+              <div class="hm-blk">
+                <h2 class="hm-h">Empezar</h2>
+                <div class="hm-start">
+                  <button class="hm-act-row main" id="createBtn" type="button">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>Crear nuevo proyecto<small>Se abrirá el editor con tu addon listo.</small></span>
+                  </button>
+                  <button class="hm-act-row" id="uploadCard" type="button">
+                    <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                    <span>Subir addon<small>.mcaddon, .mcpack o .zip</small></span>
+                  </button>
+                  <button class="hm-act-row" id="newModelBtn" type="button">
+                    <svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5 12 12l8-4.5M12 12v9"/></svg>
+                    <span>Nuevo modelo 3D<small>Sin necesidad de un addon.</small></span>
+                  </button>
+                </div>
+              </div>
+              <div class="hm-blk" id="crear">
+                <h2 class="hm-h">Tus proyectos <span id="projectsCount"></span></h2>
+                <div id="projectsArea"></div>
+              </div>
+            </div>
+            <div>
+              <div class="hm-blk">
+                <h2 class="hm-h">Recorrido</h2>
+                <div class="hm-links">
+                  <button class="hm-act-row" type="button" data-go="guia"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg><span>Guía de FireDex<small>Estructura de un addon y buenas prácticas.</small></span></button>
+                  <button class="hm-act-row" type="button" data-go="comandos"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg><span>Comandos<small>Más de 30 con sintaxis, ejemplo y copiar.</small></span></button>
+                  <button class="hm-act-row" type="button" data-go="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Herramientas<small>ToolBox, Animator y modelador.</small></span></button>
+                </div>
+              </div>
+              <div class="hm-terms">
+                <b>Términos y condiciones</b>
+                Al usar FireDex aceptas nuestros términos. Tus proyectos se guardan solo en este navegador y no se suben a ningún servidor. Herramienta independiente, no afiliada a Mojang ni a Microsoft.
+                <nav>
+                  <a data-go="legal-terms">Términos y condiciones</a><a data-go="legal-privacy">Privacidad</a><a data-go="legal-cookies">Cookies</a><a data-go="legal-legal">Aviso legal</a>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="hm-view" data-v="tools">
+        <div class="hm-welcome">
+          <div class="hm-blk">
+            <h2 class="hm-h">Herramientas</h2>
+            <div class="hm-tools">
+              <button class="hm-tool" type="button" data-click="#newModelBtn"><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5 12 12l8-4.5M12 12v9"/></svg></span><div><h3>Modelador 3D</h3><p>Crea modelos y animaciones Bedrock sin necesidad de un addon.</p></div></button>
+              <a class="hm-tool" href="/edit/#toolbox"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Animator</h3><p>Reproduce imágenes, GIF y sprite sheets como animación a pantalla completa.</p></div></a>
+              <a class="hm-tool" href="/edit/#toolbox"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div><h3>ToolBox<span class="badge">En el editor</span></h3><p>Validador de manifest, generador de UUID, versiones y APIs, recetas, loot tables y más.</p></div></a>
+              <button class="hm-tool" type="button" data-go="comandos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg></span><div><h3>Comandos</h3><p>Sintaxis, ejemplo y botón de copiar para cada comando.</p></div></button>
+              <button class="hm-tool" type="button" data-go="guia"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></span><div><h3>Guía</h3><p>Estructura de carpetas y buenas prácticas de un addon.</p></div></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="hm-view frame" data-v="comandos"></section>
+      <section class="hm-view frame" data-v="guia"></section>
+      <section class="hm-view frame" data-v="legal"></section>
+    </div>
+  </main>
+
+  
+  <footer class="hm-stat">
+    <span>FireDex</span>
+    <button type="button" id="versionCard">v1.0.0 · Formatos compatibles</button>
+    <span class="sp"></span>
+    <a data-go="legal-terms" href="/terms/">Términos y condiciones</a>
+    <a class="opt" data-go="legal-privacy" href="/privacy/">Privacidad</a>
+    <a class="opt" data-go="legal-cookies" href="/cookies/">Cookies</a>
+    <a class="opt" data-go="legal-legal" href="/legal/">Aviso legal</a>
+    <a class="opt" href="mailto:mcforgemx@gmail.com">mcforgemx@gmail.com</a>
+  </footer>
+</div>
+
+<input type="file" id="addonInput" accept=".mcaddon,.mcpack,.zip" style="display:none">
+<input type="file" id="coverInput" accept="image/*" style="display:none">
+
+<script src="/js/vendor/jszip.min.js"></script>
+<script src="/assets/icons.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/cookies.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = {
+    home: '<path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9"/>',
+    wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    terminal: '<path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/>',
+    doc: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5 12 12l8-4.5M12 12v9"/>',
+    film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>'
+  };
+  var svg = function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; };
+  var NAV = [["inicio", "Inicio", "home"], ["tools", "Herramientas", "wrench"], ["comandos", "Comandos", "terminal"], ["guia", "Guía", "book"], ["legal", "Términos y legal", "doc"]];
+  var LEGAL = [["terms", "Términos y condiciones", "/terms/"], ["privacy", "Privacidad", "/privacy/"], ["cookies", "Cookies", "/cookies/"], ["legal", "Aviso legal", "/legal/"]];
+  var GUIDE = [["inicio", "Inicio rápido"], ["proyectos", "Proyectos y datos"], ["addon", "Estructura de un addon"], ["editor", "Editor de código"], ["modelador", "Modelador 3D"], ["animaciones", "Animaciones"], ["integracion", "Integración con el addon"], ["atajos", "Atajos"], ["dev", "Para desarrolladores"], ["problemas", "Problemas y límites"], ["tools", "Herramientas"]];
+  var TITLES = { inicio: "Inicio", tools: "Herramientas", comandos: "Comandos", guia: "Guía", legal: "Términos y legal" };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  $("#hmAct").innerHTML = '<a class="hm-brand" href="/" title="FireDex"><img src="/img/logo.png" alt="FireDex"></a>' +
+    NAV.map(function (n) { return '<button class="hm-ab" type="button" data-go="' + n[0] + '" data-nav="' + n[0] + '" title="' + n[1] + '" aria-label="' + n[1] + '">' + svg(n[2]) + '</button>'; }).join("") +
+    '<span class="sp"></span><button class="hm-ab" type="button" id="hmSettings" title="Ajustes" aria-label="Ajustes">' + svg("gear") + '</button>';
+
+  function parse() {
+    var h = location.hash.replace(/^#/, ""), i = h.indexOf("-");
+    var v = i < 0 ? h : h.slice(0, i), s = i < 0 ? "" : h.slice(i + 1);
+    if (!TITLES[v]) v = "inicio";
+    if (v === "legal" && !LEGAL.some(function (l) { return l[0] === s; })) s = "terms";
+    return { v: v, s: s, raw: h };
+  }
+  function item(label, icon, attrs, on, pri) {
+    return '<button class="hm-it' + (on ? " on" : "") + (pri ? " pri" : "") + '" type="button" ' + attrs + '>' + svg(icon) + '<span>' + label + '</span></button>';
+  }
+  function side(st) {
+    var b = "";
+    if (st.v === "inicio") {
+      b = '<div class="hm-grp">Empezar</div>' + item("Crear nuevo proyecto", "plus", 'data-click="#createBtn"', 0, 1) + item("Subir addon", "up", 'data-click="#uploadCard"') + item("Nuevo modelo 3D", "cube", 'data-click="#newModelBtn"') +
+        '<div class="hm-grp">Recorrido</div>' + item("Herramientas", "wrench", 'data-go="tools"') + item("Comandos", "terminal", 'data-go="comandos"') + item("Guía", "book", 'data-go="guia"') +
+        '<div class="hm-grp">Legal</div>' + LEGAL.map(function (l) { return item(l[1], "doc", 'data-go="legal-' + l[0] + '"'); }).join("");
+    } else if (st.v === "tools") {
+      b = '<div class="hm-grp">Disponibles</div>' + item("Modelador 3D", "cube", 'data-click="#newModelBtn"') +
+        '<a class="hm-it" href="/edit/#toolbox">' + svg("film") + '<span>Animator</span></a><a class="hm-it" href="/edit/#toolbox">' + svg("wrench") + '<span>ToolBox</span></a>' +
+        '<div class="hm-note">El ToolBox vive dentro del editor: incluye el validador de manifest, el generador de UUID, versiones y APIs, recetas, loot tables y más.</div>';
+    } else if (st.v === "comandos") {
+      b = '<div class="hm-grp">Referencia</div>' + item("Lista de comandos", "terminal", "", 1) + '<div class="hm-note">Más de 30 comandos con sintaxis, ejemplo y botón de copiar.</div>';
+    } else if (st.v === "guia") {
+      b = '<div class="hm-grp">Contenido</div>' + GUIDE.map(function (g, i) { return item((i + 1) + ". " + g[1], "hash", 'data-go="guia-' + g[0] + '"', st.s === g[0]); }).join("");
+    } else {
+      b = '<div class="hm-grp">Documentos</div>' + LEGAL.map(function (l) { return item(l[1], "doc", 'data-go="legal-' + l[0] + '"', st.s === l[0]); }).join("");
+    }
+    $("#hmSideH").textContent = TITLES[st.v];
+    $("#hmSideB").innerHTML = b;
+  }
+  function tabs(st) {
+    var t = "";
+    if (st.v === "legal") t = LEGAL.map(function (l) { return '<button class="hm-tab' + (st.s === l[0] ? " on" : "") + '" type="button" data-go="legal-' + l[0] + '">' + svg("doc") + l[1] + '</button>'; }).join("");
+    else t = '<button class="hm-tab on" type="button">' + svg(NAV.filter(function (n) { return n[0] === st.v; })[0][2]) + (st.v === "inicio" ? "Bienvenida" : TITLES[st.v]) + '</button>';
+    $("#hmTabs").innerHTML = t;
+  }
+  function frame(v, src) {
+    var box = $('.hm-view[data-v="' + v + '"]'), f = $("iframe", box);
+    if (!f) { f = document.createElement("iframe"); f.setAttribute("title", TITLES[v]); box.appendChild(f); }
+    if (f.getAttribute("data-src") !== src) { f.setAttribute("data-src", src); f.src = src; }
+  }
+  function render() {
+    var st = parse();
+    $$(".hm-ab[data-nav]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-nav") === st.v); });
+    $$(".hm-view").forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-v") === st.v); });
+    if (st.v === "comandos") frame("comandos", "/commands/?embed=1");
+    if (st.v === "guia") frame("guia", "/guide/?embed=1" + (st.s ? "#" + st.s : ""));
+    if (st.v === "legal") frame("legal", LEGAL.filter(function (l) { return l[0] === st.s; })[0][2] + "?embed=1");
+    side(st); tabs(st);
+    document.title = (st.v === "inicio" ? "Inicio" : TITLES[st.v]) + " · FireDex";
+    if (st.raw === "crear") { var c = $("#crear"); c && c.scrollIntoView({ block: "start" }); }
+  }
+
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]");
+    if (g) { e.preventDefault(); var to = "#" + g.getAttribute("data-go"); if (location.hash === to) render(); else location.hash = to; return; }
+    var c = e.target.closest("[data-click]");
+    if (c) { var t = $(c.getAttribute("data-click")); t && t.click(); }
+  });
+  window.addEventListener("hashchange", render);
+
+  function lang() { return window.FD_I18N ? window.FD_I18N.get() : "es"; }
+  function settings() {
+    if ($(".hm-modal-back")) return;
+    var d = document.createElement("div"); d.className = "hm-modal-back";
+    var draw = function () {
+      d.innerHTML = '<div class="hm-modal" role="dialog" aria-label="Ajustes"><div class="hm-modal-h"><h3>Ajustes</h3><button type="button" data-x aria-label="Cerrar">×</button></div>' +
+        '<div class="hm-row"><div><b>Idioma</b><small>Language</small></div><div class="hm-seg"><button type="button" data-l="en" class="' + (lang() === "en" ? "on" : "") + '" data-i18n-skip>English</button><button type="button" data-l="es" class="' + (lang() === "es" ? "on" : "") + '" data-i18n-skip>Español</button></div></div>' +
+        '<div class="hm-row"><div><b>Cookies y datos</b><small>Tus proyectos solo viven en este navegador.</small></div><div class="hm-seg"><button type="button" data-fd-cookie="show" data-x>Aviso</button><button type="button" class="danger" data-fd-cookie="wipe">Borrar</button></div></div>' +
+        '<div class="hm-row"><div><small>FireDex v1.0.0 · Herramienta independiente, no afiliada a Mojang ni a Microsoft.</small></div><div class="hm-seg"><button type="button" class="on" data-x>Listo</button></div></div></div>';
+    };
+    var close = function () { d.remove(); document.removeEventListener("keydown", esc); };
+    var esc = function (e) { if (e.key === "Escape") close(); };
+    draw();
+    d.addEventListener("mousedown", function (e) { if (e.target === d) close(); });
+    d.addEventListener("click", function (e) {
+      var l = e.target.closest("[data-l]");
+      if (l) { window.FD_I18N && window.FD_I18N.set(l.getAttribute("data-l")); draw(); return; }
+      if (e.target.closest("[data-x]")) close();
+    });
+    document.addEventListener("keydown", esc);
+    document.body.appendChild(d);
+  }
+  $("#hmSettings").addEventListener("click", settings);
+  render();
+})();
+</script>
+</body></html>

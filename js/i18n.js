@@ -1,6 +1,6 @@
 (function() {
   "use strict";
-  var KEY = "fd_lang", FILES = ["common", "home", "guide", "commands", "manifest", "legal", "editor", "model", "tools", "animator"];
+  var KEY = "fd_lang", FILES = ["common", "home", "guide", "commands", "manifest", "legal", "editor", "model", "tools", "animator", "mobs"];
   var lang = "en";
   try {
     var s = localStorage.getItem(KEY);

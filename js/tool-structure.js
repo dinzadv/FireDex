@@ -544,29 +544,6 @@
       writeBlockEntity(w, kind, c, [lx, ly, lz], c.mode === "loot" ? lootRefOf(c) : null);
       w.u8(0);
     });
-    pal.forEach((ps, pi) => {
-      if (!remap[pi] && remap[pi] !== 0 || !/(^|:)(bed|[a-z_]+_bed)(\[|$)/.test(ps)) return;
-      for (let cx = ox; cx < ox + px; cx++) for (let cy = oy; cy < oy + py; cy++) for (let cz = oz; cz < oz + pz; cz++) {
-        if (g[(cx * sy + cy) * sz + cz] !== pi) continue;
-        const lx = cx - ox, ly = cy - oy, lz = cz - oz, col = S && S.beds && S.beds.get(cx + "," + cy + "," + cz);
-        w.head(10, String((lx * py + ly) * pz + lz));
-        w.head(10, "block_entity_data");
-        w.head(1, "color");
-        w.u8(col === void 0 ? 14 : col);
-        w.head(8, "id");
-        w.str("Bed");
-        w.head(1, "isMovable");
-        w.u8(1);
-        w.head(3, "x");
-        w.i32(lx);
-        w.head(3, "y");
-        w.i32(ly);
-        w.head(3, "z");
-        w.i32(lz);
-        w.u8(0);
-        w.u8(0);
-      }
-    });
     w.u8(0);
     w.u8(0);
     w.u8(0);
@@ -585,7 +562,7 @@
     const s = {
       name: "my_structure",
       sx: 16,
-      sy: 24,
+      sy: 12,
       sz: 16,
       grid: null,
       pal: ["minecraft:air"],
@@ -670,10 +647,6 @@
       const py = isUpper(old) ? y - 1 : y + 1;
       if (inb(x, py, z) && isTallStr(S.pal[S.grid[gi(x, py, z)]])) putRaw(gi(x, py, z), 0);
     }
-    if (old && /(^|:)(bed|[a-z_]+_bed)(\[|$)/.test(old) && window.FD_STRUCT_EDIT && !(v && /bed/.test(S.pal[v]))) {
-      const pp = FD_STRUCT_EDIT.bedPartner(old, x, y, z);
-      if (pp && inb(pp[0], pp[1], pp[2]) && /bed/.test(S.pal[S.grid[gi(pp[0], pp[1], pp[2])]] || "")) putRaw(gi(pp[0], pp[1], pp[2]), 0);
-    }
     putRaw(i, v);
     const k = x + "," + y + "," + z, ns = S.pal[v];
     if (S.chests.has(k) && !contOf(ns)) S.chests.delete(k);
@@ -683,59 +656,10 @@
       S.newChest = true;
     }
   }
-  function place(x, y, z, v, ctx) {
-    if (v && S.autoOrient !== false && window.FD_STRUCT_EDIT) {
-      const s0 = S.pal[v], s1 = FD_STRUCT_EDIT.orient(s0, x, y, z, ctx || S.placeCtx || null);
-      if (s1 && s1 !== s0) v = palIdx(s1);
-    }
-    const s = S.pal[v];
-    if (v && /(^|:)(bed|[a-z_]+_bed)(\[|$)/.test(s) && !/head_piece_bit=true/.test(s) && window.FD_STRUCT_EDIT) {
-      const hd = FD_STRUCT_EDIT.bedHead(s, x, y, z);
-      setB(x, y, z, v);
-      if (hd && inb(hd[0], hd[1], hd[2]) && !S.grid[gi(hd[0], hd[1], hd[2])]) setB(hd[0], hd[1], hd[2], palIdx(withState(s, "head_piece_bit", true)));
-      return;
-    }
+  function place(x, y, z, v) {
     setB(x, y, z, v);
+    const s = S.pal[v];
     if (v && isTallStr(s) && !isUpper(s)) setB(x, y + 1, z, palIdx(withState(s, "upper_block_bit", true)));
-  }
-  // amplía la estructura (en cualquier dirección) para que quepa la celda x,y,z
-  function expandFor(x, y, z) {
-    if (inb(x, y, z)) return true;
-    const ox = Math.max(0, -x), oy = Math.max(0, -y), oz = Math.max(0, -z);
-    const nx = Math.min(MAXAXIS, Math.max(S.sx + ox, x >= S.sx ? x + ox + 4 : 0)), ny = Math.min(MAXAXIS, Math.max(S.sy + oy, y >= S.sy ? y + oy + 8 : 0)), nz = Math.min(MAXAXIS, Math.max(S.sz + oz, z >= S.sz ? z + oz + 4 : 0));
-    if (x >= nx - ox || y >= ny - oy || z >= nz - oz) return false;
-    if (nx > MAXAXIS || ny > MAXAXIS || nz > MAXAXIS || nx * ny * nz > MAXVOL) return false;
-    fullOp(() => {
-      const g = new Uint16Array(nx * ny * nz);
-      for (let a = 0; a < S.sx; a++) for (let b = 0; b < S.sy; b++) {
-        const from = (a * S.sy + b) * S.sz, to = ((a + ox) * ny + b + oy) * nz + oz;
-        g.set(S.grid.subarray(from, from + S.sz), to);
-      }
-      const nc = new Map();
-      S.chests.forEach((c, k) => {
-        const [a, b, c2] = k.split(",").map(Number);
-        nc.set(a + ox + "," + (b + oy) + "," + (c2 + oz), c);
-      });
-      if (S.beds) {
-        const nb = new Map();
-        S.beds.forEach((c, k) => {
-          const [a, b, c2] = k.split(",").map(Number);
-          nb.set(a + ox + "," + (b + oy) + "," + (c2 + oz), c);
-        });
-        S.beds = nb;
-      }
-      S.grid = g;
-      S.sx = nx;
-      S.sy = ny;
-      S.sz = nz;
-      S.chests = nc;
-      S.sel = null;
-      S.layer = clamp(S.layer + oy, 0, ny - 1);
-    });
-    S.expShift = [ox, oy, oz];
-    fitView();
-    syncSize();
-    return true;
   }
   function applyUndo(from, to) {
     const o = from.pop();
@@ -921,23 +845,6 @@
       else cb(c);
     });
   }
-  function projectBinFiles(ext) {
-    const out = [];
-    try {
-      const pk = U.findPacks();
-      [pk.bp, pk.rp].filter(Boolean).forEach((p) => {
-        const walk = (folder, path) => {
-          (folder.children || []).forEach((c) => {
-            if (c.type === "folder") walk(c, path + "/" + c.name);
-            else if (c.name.toLowerCase().endsWith(ext) && typeof c.content === "string" && c.content.startsWith("data:")) out.push({ name: c.name, path: path + "/" + c.name, node: c });
-          });
-        };
-        walk(p.folder, p.folder.name);
-      });
-    } catch (e) {
-    }
-    return out;
-  }
   function projectIds() {
     const out = { blocks: [], items: [] };
     try {
@@ -991,9 +898,7 @@
     minus: '<path d="M5 12h14"/>',
     fit: '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
-    rot: '<path d="M20 11A8 8 0 1 0 18.6 16"/><path d="M20 5v6h-6"/>',
-    import: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/>',
-    gen: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5Z"/>'
+    rot: '<path d="M20 11A8 8 0 1 0 18.6 16"/><path d="M20 5v6h-6"/>'
   };
   const PXN = { pencil: "edit", fill: "paint-bucket", undo: "undo", redo: "redo", menu: "menu", plus: "plus", minus: "minus", x: "close", eye: "eye", dots: "more-horizontal", paste: "clipboard", rot: "reload", cube: "cube" };
   const ico = (k, w) => `<svg${PXN[k] ? ' data-px="' + PXN[k] + '"' : ""} viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
@@ -1033,7 +938,7 @@
           localStorage.removeItem(DKEY());
           return;
         }
-        const j = JSON.stringify({ v: 1, name: S.name, sx: S.sx, sy: S.sy, sz: S.sz, pal: S.pal, g: rle(S.grid), chests: Array.from(S.chests.entries()), loots: S.loots, hot: S.hot, hi: S.hi, folder: S.folder, script: S.script, split: S.split, tile: S.tile, walls: S.walls, gen: S.gen ? Object.assign({}, S.gen, { an: void 0 }) : void 0 });
+        const j = JSON.stringify({ v: 1, name: S.name, sx: S.sx, sy: S.sy, sz: S.sz, pal: S.pal, g: rle(S.grid), chests: Array.from(S.chests.entries()), loots: S.loots, hot: S.hot, hi: S.hi, folder: S.folder, script: S.script, split: S.split, tile: S.tile, walls: S.walls });
         if (j.length < 4e6) localStorage.setItem(DKEY(), j);
       } catch (e) {
       }
@@ -1044,7 +949,7 @@
       const j = JSON.parse(localStorage.getItem(DKEY()) || "null");
       if (!j || j.v !== 1) return null;
       const s = newState();
-      Object.assign(s, { name: j.name, sx: j.sx, sy: j.sy, sz: j.sz, pal: j.pal, folder: j.folder, script: j.script, split: j.split, tile: j.tile, walls: j.walls, hot: j.hot, hi: j.hi, loots: j.loots || [], gen: j.gen });
+      Object.assign(s, { name: j.name, sx: j.sx, sy: j.sy, sz: j.sz, pal: j.pal, folder: j.folder, script: j.script, split: j.split, tile: j.tile, walls: j.walls, hot: j.hot, hi: j.hi, loots: j.loots || [] });
       s.cur = s.hot[s.hi] || s.hot[0];
       s.pmap = new Map(s.pal.map((p, i) => [p, i]));
       s.grid = unrle(j.g, s.sx * s.sy * s.sz);
@@ -1106,12 +1011,11 @@
   <button class="st-chip" id="stSize" title="${T("Resize structure")}"><b id="stSizeTxt"></b></button>
   <span class="st-stat" id="stStat"></span>
   <span class="st-sp"></span>
-  <button class="st-btn st-imp" id="stImport" title="${T("Import structure")}">${ico("import", 16)}<span>${T("Import")}</span></button>
   <button class="st-btn st-v3" id="stView3" title="${T("Toggle 2D / 3D view")} (V)">${ico("eye", 18)}<b id="stView3Lbl">3D</b></button>
   <button class="st-ib" id="stUndo" title="${T("Undo")} (Ctrl+Z)">${ico("undo")}</button><button class="st-ib" id="stRedo" title="${T("Redo")} (Ctrl+Y)">${ico("redo")}</button>
   <button class="st-ib st-dots" id="stDots" title="${T("More")}">${ico("dots", 18)}</button>
   <div class="st-menuwrap"><button class="st-btn" id="stMenu">${ico("menu", 16)}<span>${T("Structure")}</span></button><div class="st-menu" id="stMenuList" hidden>
-    <button data-m="resize">${T("Resize\u2026")}</button><button data-m="dupall">${T("Duplicate whole structure…")}</button><button data-m="mx">${T("Mirror structure X")}</button><button data-m="mz">${T("Mirror structure Z")}</button><button data-m="rot">${T("Rotate 90\xB0")}</button>
+    <button data-m="resize">${T("Resize\u2026")}</button><button data-m="mx">${T("Mirror structure X")}</button><button data-m="mz">${T("Mirror structure Z")}</button><button data-m="rot">${T("Rotate 90\xB0")}</button>
     <button data-m="replace">${T("Replace block\u2026")}</button><button data-m="trim">${T("Trim to content")}</button><button data-m="clear" class="danger">${T("Clear everything")}</button></div></div>
   <button class="st-btn primary" id="stGo">${T("Create structure")}</button>
 </header>
@@ -1128,10 +1032,9 @@
   </section>
   <aside class="st-side" id="stSide" data-tab="${S.tab}">
     <div class="st-prev"><div class="st-prevbar"><b>${T("3D")}</b><label class="st-sw"><input type="checkbox" id="stCut"><span>${T("Cut at current layer")}</span></label><button class="st-ib sm" id="stRot" title="${T("Rotate view")}">${ico("rot", 16)}</button></div><canvas id="stPv" width="360" height="220"></canvas></div>
-    <div class="st-tabs" id="stTabs"><button class="st-ib st-sheetx" id="stSheetX" title="${T("Close")}">${ico("x", 16)}</button><button data-tab="blocks">${T("Blocks")}</button><button data-tab="loot">${T("Loot")}<i id="stLootN"></i></button><button data-tab="gen" id="stGenTab">${ico("gen", 14)}<span>${T("Generation")}</span><i id="stGenDot"></i></button><button data-tab="prev" class="mob">${T("3D")}</button><button data-tab="export">${T("Export")}</button></div>
+    <div class="st-tabs" id="stTabs"><button class="st-ib st-sheetx" id="stSheetX" title="${T("Close")}">${ico("x", 16)}</button><button data-tab="blocks">${T("Blocks")}</button><button data-tab="loot">${T("Loot")}<i id="stLootN"></i></button><button data-tab="prev" class="mob">${T("3D")}</button><button data-tab="export">${T("Export")}</button></div>
     <div class="st-pan" data-pan="blocks" id="stPanBlocks"></div>
     <div class="st-pan" data-pan="loot" id="stPanLoot"></div>
-    <div class="st-pan" data-pan="gen" id="stPanGen"></div>
     <div class="st-pan" data-pan="export" id="stPanExport"></div>
   </aside>
 </div>
@@ -1178,7 +1081,7 @@
     }
   }
   function moreSheet() {
-    const items = [["rename", "Rename structure"], ["import", "Import structure"], ["resize", "Resize\u2026"], ["mx", "Mirror structure X"], ["mz", "Mirror structure Z"], ["rot", "Rotate 90\xB0"], ["replace", "Replace block\u2026"], ["trim", "Trim to content"], ["loot", "Loot"], ["gen", "Structure Generation"], ["export", "Export"], ["clear", "Clear everything"], ["create", "Create structure"]];
+    const items = [["rename", "Rename structure"], ["resize", "Resize\u2026"], ["mx", "Mirror structure X"], ["mz", "Mirror structure Z"], ["rot", "Rotate 90\xB0"], ["replace", "Replace block\u2026"], ["trim", "Trim to content"], ["loot", "Loot"], ["export", "Export"], ["clear", "Clear everything"], ["create", "Create structure"]];
     popDialog(`<div class="st-dh"><b>${T("Structure")}</b></div><div class="st-more">${items.map((m) => `<button class="st-btn${m[0] === "create" ? " primary" : ""}${m[0] === "clear" ? " danger" : ""}" data-more="${m[0]}">${T(m[1])}</button>`).join("")}</div>`, () => true);
   }
   function moreClick(e) {
@@ -1195,9 +1098,7 @@
           renderExport();
         }
       } else if (m === "create") create();
-      else if (m === "import") window.FD_STRUCT_IMPORT && FD_STRUCT_IMPORT.open();
-      else if (m === "dupall") window.FD_STRUCT_EDIT && FD_STRUCT_EDIT.duplicateStructure();
-      else if (m === "loot" || m === "export" || m === "gen") {
+      else if (m === "loot" || m === "export") {
         setTab(m);
         root.dataset.sheet = "1";
       } else $("#stMenuList").querySelector('[data-m="' + m + '"]').click();
@@ -1205,8 +1106,6 @@
   function setTab(t) {
     S.tab = t;
     $("#stSide").dataset.tab = t;
-    root.dataset.gen = t === "gen" ? "1" : "0";
-    if (t === "gen" && window.FD_STRUCT_GEN) FD_STRUCT_GEN.render();
     root.querySelectorAll("#stTabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
     if (t === "prev") drawIso();
   }
@@ -1235,11 +1134,10 @@
     if (/^(pencil|eraser|rect|ellipse|line|sphere|select)$/.test(t)) h += num("stHeight", "Height", S.height, 1, S.sy);
     if (/^(rect|ellipse|sphere)$/.test(t)) h += chk("stHollow", "Hollow", S.hollow);
     h += chk("stMX", "Mirror X", S.mx) + chk("stMZ", "Mirror Z", S.mz);
-    h += chk("stAO", "Auto-orient", S.autoOrient !== false);
     if (t === "select") {
       const s = S.sel;
       h += `<span class="st-o info">${s ? T("Selection: {0}\xD7{1}\xD7{2}").replace("{0}", Math.abs(s.x1 - s.x0) + 1).replace("{1}", s.y1 - s.y0 + 1).replace("{2}", Math.abs(s.z1 - s.z0) + 1) : T("Nothing selected")}</span>
-      <button class="st-btn sm" data-a="copy" ${s ? "" : "disabled"}>${T("Copy")}</button><button class="st-btn sm" data-a="cut" ${s ? "" : "disabled"}>${T("Cut")}</button><button class="st-btn sm" data-a="fillsel" ${s ? "" : "disabled"}>${T("Fill selection")}</button><button class="st-btn sm" data-sa="move" ${s ? "" : "disabled"}>${T("Move")}</button><button class="st-btn sm" data-sa="dup" ${s ? "" : "disabled"}>${T("Duplicate")}</button><button class="st-btn sm" data-sa="rot" ${s ? "" : "disabled"}>${T("Rotate")}</button><button class="st-btn sm" data-sa="mir" ${s ? "" : "disabled"}>${T("Mirror")}</button><button class="st-btn sm" data-sa="all">${T("Select all")}</button><button class="st-btn sm danger" data-a="del" ${s ? "" : "disabled"}>${T("Delete")}</button>`;
+      <button class="st-btn sm" data-a="copy" ${s ? "" : "disabled"}>${T("Copy")}</button><button class="st-btn sm" data-a="cut" ${s ? "" : "disabled"}>${T("Cut")}</button><button class="st-btn sm" data-a="fillsel" ${s ? "" : "disabled"}>${T("Fill selection")}</button><button class="st-btn sm danger" data-a="del" ${s ? "" : "disabled"}>${T("Delete")}</button>`;
     }
     if (S.clip && t === "select") h += `<button class="st-btn sm" data-a="paste">${ico("paste", 14)} ${T("Paste")}</button>`;
     if (t === "paste") {
@@ -1350,7 +1248,6 @@
   }
   function changed(imm) {
     reqDraw();
-    if (window.FD_STRUCT_GEN) FD_STRUCT_GEN.dirty();
     if (window.FD_S3) FD_S3.redraw();
     if (window.FD_PAGE_MODE) saveDraftSoon();
     clearTimeout(statQ);
@@ -1422,7 +1319,7 @@
       if (!s) continue;
       const e = tex ? tx(baseOf(s)) : null;
       g.globalAlpha = a;
-      const ic = tex && MC && e && e.done && /^(chest|cross|door|trapdoor|torch|lantern|fence|gate|wall|pane|ladder|button|plate)$/.test(MC.shapeOf(e.id)) ? MC.icon(baseOf(s), s) : null;
+      const ic = tex && MC && e && e.done && MC.shapeOf(e.id) !== "cube" && /^(chest|cross)$/.test(MC.shapeOf(e.id)) ? MC.icon(baseOf(s), s) : null;
       if (ic && ic.canvas) g.drawImage(ic.canvas, px, py, ceil(z), ceil(z));
       else if (e && (e.tile || e.img)) {
         const t = e.tile || e.img;
@@ -1685,7 +1582,7 @@
   }
   function selBox() {
     const s = S.sel;
-    return { x0: Math.min(s.x0, s.x1), x1: Math.max(s.x0, s.x1), z0: Math.min(s.z0, s.z1), z1: Math.max(s.z0, s.z1), y0: Math.min(s.y0, s.y1), y1: Math.min(S.sy - 1, Math.max(s.y0, s.y1)) };
+    return { x0: Math.min(s.x0, s.x1), x1: Math.max(s.x0, s.x1), z0: Math.min(s.z0, s.z1), z1: Math.max(s.z0, s.z1), y0: s.y0, y1: Math.min(S.sy - 1, s.y1) };
   }
   function copySel() {
     const b = selBox(), w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, d = b.z1 - b.z0 + 1, cells = new Uint16Array(w * h * d), ch =  new Map();
@@ -1702,17 +1599,13 @@
     for (let x = b.x0; x <= b.x1; x++) for (let y = b.y0; y <= b.y1; y++) for (let z = b.z0; z <= b.z1; z++) fn(x, y, z);
     endOp();
   }
-  function pasteAt(px, pz, py) {
-    const c = S.clip, base = py === void 0 ? S.layer : py;
-    if (py !== void 0) {
-      const need = base + c.h - 1;
-      if (need >= S.sy && !expandFor(px, need, pz)) toast(T("Outside the structure size"));
-    }
+  function pasteAt(px, pz) {
+    const c = S.clip;
     beginOp();
     for (let x = 0; x < c.w; x++) for (let y = 0; y < c.h; y++) for (let z = 0; z < c.d; z++) {
       const v = c.cells[(x * c.h + y) * c.d + z];
       if (!v && !S.pasteAir) continue;
-      const X = px + x, Y = base + y, Z = pz + z;
+      const X = px + x, Y = S.layer + y, Z = pz + z;
       if (!inb(X, Y, Z)) continue;
       setB(X, Y, Z, v);
       const cc = c.chests.get(x + "," + y + "," + z);
@@ -2196,11 +2089,9 @@
     <p class="st-muted">${T("Preview shows a simplified view for very big structures.")}</p></div>`;
   }
   const slugName = () => U.slug(S.name);
-  function prepareExport(g0, p0, dims) {
-    const SG = g0 || S.grid, SP = p0 || S.pal, SX = dims ? dims[0] : S.sx, SY = dims ? dims[1] : S.sy, SZ = dims ? dims[2] : S.sz;
-    const gi = (x, y, z) => (x * SY + y) * SZ + z, inb = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < SX && y < SY && z < SZ;
-    if (!S.walls || !SP.some((s) => D.isWall(s))) return { grid: SG, pal: SP };
-    const pal = SP.slice(), pm = new Map(pal.map((s, i) => [s, i])), g = SG.slice();
+  function prepareExport() {
+    if (!S.walls || !S.pal.some((s) => D.isWall(s))) return { grid: S.grid, pal: S.pal };
+    const pal = S.pal.slice(), pm = new Map(pal.map((s, i) => [s, i])), g = S.grid.slice();
     const pi = (s) => {
       let i = pm.get(s);
       if (i === void 0) {
@@ -2213,18 +2104,18 @@
     const SOLID_NO = /(stairs|slab|door|trapdoor|fence|pane|bars|torch|lantern|ladder|button|plate|carpet|rail|sapling|flower|grass|fern|vine|lever|banner|head|skull|candle|bed$|chain|water|lava|leaves|web|petals|rod|campfire|cauldron|hopper|anvil|chest|bell|lectern|scaffolding|pot|frame|bush|coral|kelp|seagrass|mushroom|roots|tulip|orchid|allium|bluet|daisy|cornflower|lily|poppy|dandelion|rose|peony|lilac|sunflower|cake|air)/;
     const conn = (s) => !!s && (D.isWall(s) || !SOLID_NO.test(shortName(s)));
     const wallSet =  new Set();
-    SP.forEach((s, i) => {
+    S.pal.forEach((s, i) => {
       if (D.isWall(s)) wallSet.add(i);
     });
     const dirs = [["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]];
-    for (let x = 0; x < SX; x++) for (let y = 0; y < SY; y++) for (let z = 0; z < SZ; z++) {
-      const v = SG[gi(x, y, z)];
+    for (let x = 0; x < S.sx; x++) for (let y = 0; y < S.sy; y++) for (let z = 0; z < S.sz; z++) {
+      const v = S.grid[gi(x, y, z)];
       if (!v || !wallSet.has(v)) continue;
       const st = {};
       let e = false, w = false, s = false, n = false;
       dirs.forEach(([nm, dx, dz]) => {
         const X = x + dx, Z = z + dz;
-        const nb = inb(X, y, Z) ? SP[SG[gi(X, y, Z)]] : null;
+        const nb = inb(X, y, Z) ? S.pal[S.grid[gi(X, y, Z)]] : null;
         const on = conn(nb);
         st["wall_connection_type_" + nm] = on ? "short" : "none";
         if (nm === "east") e = on;
@@ -2232,9 +2123,9 @@
         else if (nm === "south") s = on;
         else n = on;
       });
-      const up = inb(x, y + 1, z) && SG[gi(x, y + 1, z)] !== 0;
+      const up = inb(x, y + 1, z) && S.grid[gi(x, y + 1, z)] !== 0;
       st.wall_post_bit = !(e && w && !s && !n || s && n && !e && !w) || up;
-      const b = baseOf(SP[v]);
+      const b = baseOf(S.pal[v]);
       g[gi(x, y, z)] = pi(fmt(b, st));
     }
     return { grid: g, pal };
@@ -2302,19 +2193,10 @@
       report.push((f.created ? "+ " : "~ ") + bp.folder.name + "/functions/fd_structures/" + name + ".mcfunction");
     }
     if (S.script) wireScript(bp, report, name, pcs);
-    let genRes = null;
-    if (S.gen && S.gen.on && window.FD_STRUCT_GEN) {
-      try {
-        genRes = FD_STRUCT_GEN.onCreate({ name, bp, report, folder, folderPath, lootRel, b64, buildPiece });
-      } catch (err) {
-        console.error(err);
-        toast("Generation: " + err.message);
-      }
-    }
     render();
     saveState();
     toast(T("Structure saved: {0}").replace("{0}", name));
-    done(name, report, multi, genRes);
+    done(name, report, multi);
   }
   function wireScript(bp, report, name, pcs) {
     const m = bp.json;
@@ -2388,7 +2270,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
 }, { namespaces: ["fd"] });
 `;
   }
-  function done(name, report, multi, genRes) {
+  function done(name, report, multi) {
     clearDraft();
     const cmd = (t) => `<div class="st-cmd"><code>${esc(t)}</code><button class="st-btn sm" data-copy="${esc(t)}">${T("Copy")}</button></div>`;
     const tick = "/tickingarea add ~ ~ ~ ~" + Math.min(S.sx, 400) + " ~" + Math.min(S.sy, 320) + " ~" + Math.min(S.sz, 400);
@@ -2396,7 +2278,6 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
     $("#stPop").innerHTML = `<div class="st-dlg"><div class="st-dh"><b>${T("Done \u2714")}</b></div><div class="st-done"><h4>${T("Files")}</h4><ul class="st-files">${report.map((r) => `<li class="${r[0] === "+" ? "new" : ""}">${esc(r)}</li>`).join("")}</ul>
       <h4>${T("Place it in the world")}</h4>${multi ? `<p class="st-muted">${T("Run the function to place every piece at once:")}</p>${cmd("/function fd_structures/" + name)}` : cmd("/structure load mystructure:" + name + " ~ ~ ~")}${S.script ? cmd("/scriptevent fd:structure " + name) : ""}
       ${multi ? `<p class="st-muted">${T("Big structures: load the area first (/tickingarea add ~ ~ ~ ~{0} ~{1} ~{2}) or the pieces far away will not place.").replace("{0}", Math.min(S.sx, 400)).replace("{1}", Math.min(S.sy, 320)).replace("{2}", Math.min(S.sz, 400))}</p>${cmd(tick)}` : ""}
-      ${genRes ? genRes.html : ""}
       <p class="st-muted">${T("Make sure the BP is active in the world. Structures live in the BP at structures/<name>.mcstructure and are loaded as mystructure:<name>.")}</p></div>
       <div class="st-dact"><button class="st-btn" id="stMore">${T("Add more")}</button><button class="st-btn primary" id="stFin">${T("Close")}</button></div></div>`;
     $("#stPop").onclick = (e) => {
@@ -2516,7 +2397,6 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
     $("#stGo").onclick = create;
     $("#stSize").onclick = resizeDialog;
     $("#stView3").onclick = toggleView;
-    $("#stImport").onclick = () => window.FD_STRUCT_IMPORT && FD_STRUCT_IMPORT.open();
     $("#stPop").addEventListener("click", moreClick);
     $("#stDots").onclick = moreSheet;
     $("#stSheetBtn").onclick = () => {
@@ -2565,7 +2445,6 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       if (m === "resize") resizeDialog();
       else if (m === "replace") replaceDialog();
       else if (m === "trim") trim();
-      else if (m === "dupall") window.FD_STRUCT_EDIT && FD_STRUCT_EDIT.duplicateStructure();
       else if (m === "clear") {
         if (confirm(T("Clear everything") + "?")) fullOp(() => {
           S.grid = new Uint16Array(S.sx * S.sy * S.sz);
@@ -2596,10 +2475,6 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       else if (t.id === "stMX") S.mx = t.checked;
       else if (t.id === "stMZ") S.mz = t.checked;
       else if (t.id === "stPAir") S.pasteAir = t.checked;
-      else if (t.id === "stAO") {
-        S.autoOrient = t.checked;
-        if (window.FD_STRUCT_EDIT) FD_STRUCT_EDIT.syncDock();
-      }
     };
     $("#stOpts").onclick = (e) => {
       const a = e.target.closest("[data-a]");
@@ -2824,68 +2699,15 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
     document.addEventListener("keydown", keyH, true);
     document.addEventListener("keyup", keyH, true);
   }
-  // ---------- importación (la usa struct-import.js) ----------
-  function applyImported(o) {
-    S.name = o.name || S.name;
-    S.sx = o.sx;
-    S.sy = o.sy;
-    S.sz = o.sz;
-    S.pal = o.pal;
-    S.pmap = new Map(o.pal.map((p, i) => [p, i]));
-    S.grid = o.grid;
-    S.chests = o.chests;
-    S.beds = o.beds || new Map();
-    S.selChest = null;
-    S.sel = null;
-    S.undo = [];
-    S.redo = [];
-    S.layer = 0;
-    S.cut = false;
-    const cnt = new Map();
-    for (let i = 0; i < S.grid.length; i++) if (S.grid[i]) cnt.set(S.grid[i], (cnt.get(S.grid[i]) || 0) + 1);
-    const top = Array.from(cnt.entries()).sort((a, b) => b[1] - a[1]).slice(0, 9).map((e) => S.pal[e[0]]);
-    if (top.length) {
-      while (top.length < 9) top.push(S.hot[top.length] || defaultId("stone"));
-      S.hot = top;
-      S.hi = 0;
-      S.cur = S.hot[0];
-    }
-    const nm = $("#stName");
-    if (nm) nm.value = S.name;
-    syncSize();
-    fitView();
-    renderHot();
-    renderProps();
-    renderLoot();
-    renderExport();
-    changed(true);
-    if (window.FD_STRUCT_GEN) FD_STRUCT_GEN.dirty(true);
-  }
-  function importAsClip(o) {
-    const pm = o.pal.map((s) => s === "minecraft:air" ? 0 : palIdx(s));
-    const cells = new Uint16Array(o.grid.length);
-    for (let i = 0; i < cells.length; i++) cells[i] = pm[o.grid[i]] || 0;
-    const ch = new Map();
-    o.chests.forEach((c, k) => {
-      ch.set(k, c);
-    });
-    S.clip = { w: o.sx, h: o.sy, d: o.sz, cells, chests: ch };
-    S.tool = "paste";
-    S.pasteAir = false;
-    updateTools();
-    renderBlocks();
-    reqDraw();
-  }
   const API = { get S() {
     return S;
   }, get root() {
     return root;
-  }, place, setB, beginOp, endOp, afterEdit, changed, tx, rgbOf, rgbSide, baseOf, gi, inb, palIdx, setCur, bbox, toast, doUndo, doRedo,
-    applyImported, importAsClip, popDialog, expandFor, selBox, copySel, pasteAt, xfArray, xfClip, eachSel, fullOp, resizeTo, syncSize, fitView, reqDraw, updateTools, renderOpts, contOf, countBlocks, prepareExport, xfState, splitId, fmt, shortName, full, create, esc, T, ico, projectFiles: projectBinFiles, D, U };
+  }, place, setB, beginOp, endOp, afterEdit, changed, tx, rgbOf, rgbSide, baseOf, gi, inb, palIdx, setCur, bbox, toast, doUndo, doRedo };
   window.FD_STRUCT_API = API;
   window.FD_STRUCT = { buildPiece, NB, D: () => D, get state() {
     return S;
-  }, _test: { palIdx: (s) => palIdx(s), xfState, setState: (s) => { S = s; }, setRoot: (r) => { root = r; }, setCv: (c) => { cv = c; } } };
+  }, _test: { palIdx: (s) => palIdx(s), xfState } };
   TOOLBOX_TOOLS.push({
     id: "structures",
     name: "Structures",

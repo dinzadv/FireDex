@@ -1335,8 +1335,8 @@
   function normType(t) {
     if (!t) return null;
     t = t.trim();
-    if (/(After|Before)Event$/.test(t)) return "Event";
     if (T[t]) return t;
+    if (/(After|Before)Event$/.test(t)) return T[t] ? t : "Event";
     if (t.endsWith("[]")) return T[t.slice(0, -2)] ? t : "Array";
     if (/^Array<(\w+)>$/.test(t)) return RegExp.$1 + "[]";
     return null;
@@ -1510,6 +1510,16 @@
       const t = resolveSegs(parseChainForward(m[1].trim()), src, depth + 1);
       if (t && t.endsWith("[]")) return t.slice(0, -2);
     }
+    const subMatch = new RegExp("([\\w.]+)\\.subscribe\\(\\s*\\(?\\s*" + name + "\\b").exec(src);
+    if (subMatch) {
+      const signalChain = subMatch[1];
+      const segs = parseChainForward(signalChain);
+      const lastProp = segs[segs.length - 1]?.name;
+      if (lastProp && MC.SIGNALS && MC.SIGNALS[lastProp]) {
+        return MC.SIGNALS[lastProp];
+      }
+      if (/^(e|ev|evt|event|data|result)$/i.test(name)) return "Event";
+    }
     if (new RegExp("\\.(?:subscribe|forEach)\\(\\s*\\(?\\s*" + name + "\\b").test(src) && /^(e|ev|evt|event|data|result)$/i.test(name)) return "Event";
     return varTypeByName(name);
   }
@@ -1543,7 +1553,8 @@
     let prefix = src.slice(ws, caret);
     if (lang === "js" || lang === "ts") return suggestScript(src, caret, ws, prefix, lang, ctx);
     if (lang === "mcfunction") return suggestMcfn(src, caret, ws, prefix, ctx);
-    if (lang === "json" || lang === "css" || lang === "html" || lang === "md" || lang === "text" || lang === "lang") {
+    if (lang === "json") return suggestJson(src, caret, ws, prefix, ctx);
+    if (lang === "css" || lang === "html" || lang === "md" || lang === "text" || lang === "lang") {
       if (prefix.length < 2) return null;
       const words = identsOf(src, prefix);
       const items = words.filter((w) => score(w, prefix) < 90 && w.toLowerCase() !== prefix.toLowerCase()).slice(0, 8).map((w) => ({ label: w, kind: "v", detail: "en este archivo", insert: w }));
@@ -1582,17 +1593,23 @@
       const before = src.slice(Math.max(0, ws - 80), ws);
       let sm = /(getComponent|hasComponent)\(\s*["'`]$/.exec(before);
       if (sm) {
-        const ids = ["minecraft:health", "minecraft:inventory", "minecraft:equippable", "minecraft:movement", "minecraft:ageable", "minecraft:tameable", "minecraft:rideable", "minecraft:onfire", "minecraft:durability", "minecraft:enchantable", "minecraft:cooldown", "minecraft:food"];
-        return mk(ids, "ids", "Componente");
+        const compKeys = Object.keys(MC.COMPONENTS || {});
+        const ids = compKeys.length ? compKeys : ["minecraft:health", "minecraft:inventory", "minecraft:equippable", "minecraft:movement", "minecraft:ageable", "minecraft:tameable", "minecraft:rideable", "minecraft:onfire", "minecraft:durability", "minecraft:enchantable", "minecraft:cooldown", "minecraft:food"];
+        return mk(ids, "ids", "Componente Bedrock");
       }
       sm = /getDimension\(\s*["'`]$/.exec(before);
-      if (sm) return mk(DIMENSIONS, "ids", "Dimensi\xF3n");
+      if (sm) return mk(MC.VANILLA && MC.VANILLA.dimensions && MC.VANILLA.dimensions.length ? MC.VANILLA.dimensions : DIMENSIONS, "ids", "Dimensi\xF3n");
       sm = /(?:addEffect|removeEffect|getEffect)\(\s*["'`]$/.exec(before);
-      if (sm) return mk(EFFECTS, "ids", "Efecto");
+      if (sm) return mk(MC.VANILLA && MC.VANILLA.effects && MC.VANILLA.effects.length ? MC.VANILLA.effects : EFFECTS, "ids", "Efecto");
       sm = /(?:spawnEntity)\(\s*["'`]$/.exec(before);
-      if (sm) return mk(ENTITIES.map((x) => "minecraft:" + x), "ids", "Entidad");
+      if (sm) return mk(MC.VANILLA && MC.VANILLA.entities && MC.VANILLA.entities.length ? MC.VANILLA.entities : ENTITIES.map((x) => "minecraft:" + x), "ids", "Entidad");
       sm = /(?:typeId\s*[!=]==?\s*|new ItemStack\(\s*)["'`]$/.exec(before);
-      if (sm) return mk(ITEMS.map((x) => "minecraft:" + x).concat(ENTITIES.map((x) => "minecraft:" + x)), "ids", "Id");
+      if (sm) {
+        const allItems = (MC.VANILLA && MC.VANILLA.items ? MC.VANILLA.items : []).concat(MC.VANILLA && MC.VANILLA.entities ? MC.VANILLA.entities : []);
+        return mk(allItems.length ? allItems : ITEMS.map((x) => "minecraft:" + x).concat(ENTITIES.map((x) => "minecraft:" + x)), "ids", "Id");
+      }
+      sm = /(?:setBlockType|getBlock)\(\s*["'`]$/.exec(before);
+      if (sm) return mk(MC.VANILLA && MC.VANILLA.blocks && MC.VANILLA.blocks.length ? MC.VANILLA.blocks : ["minecraft:stone", "minecraft:dirt"], "ids", "Bloque");
       return null;
     }
     let dot = ws - 1;
@@ -1701,6 +1718,120 @@
     const out = items.slice(0, 20).map((x) => x.it);
     return out.length && (prefix.length >= 1 || words.length > 1) ? { items: out, from: ws, to: caret } : null;
   }
+  function suggestJson(src, caret, ws, prefix, ctx) {
+    prefix = prefix || "";
+    const before = src.slice(Math.max(0, ws - 160), ws);
+    const inComp = /"components"\s*:\s*\{[^}]*$/.test(before) || /"components"\s*:\s*\{/.test(src.slice(0, ws));
+    const items = [];
+    const seen = new Set();
+    const add = (label, detail, insert, snippet) => {
+      if (seen.has(label)) return;
+      seen.add(label);
+      items.push({ label, kind: snippet ? "s" : "k", detail, insert: insert || label, snippet: !!snippet });
+    };
+
+    if (inComp || prefix.startsWith("minecraft:") || prefix.startsWith('"minecraft:') || prefix.startsWith("m")) {
+      const cleanPrefix = prefix.replace(/^"/, "");
+      const schemas = MC.SCHEMAS || {};
+      const allComponents = Object.assign({}, schemas.ENTITY_COMPONENTS, schemas.BLOCK_COMPONENTS, schemas.ITEM_COMPONENTS);
+      for (const [id, comp] of Object.entries(allComponents)) {
+        if (!cleanPrefix || score(id, cleanPrefix) < 90) {
+          const insertText = '"' + id + '": ' + (comp.template || "{}");
+          add(id, comp.desc || "Componente Minecraft Bedrock", insertText, true);
+        }
+      }
+    }
+
+    if (/"(?:identifier|item|block|entity_type|id|type)"\s*:\s*"[^"]*$/.test(before)) {
+      const allVanilla = (MC.VANILLA && MC.VANILLA.entities ? MC.VANILLA.entities : []).concat(MC.VANILLA && MC.VANILLA.items ? MC.VANILLA.items : []).concat(MC.VANILLA && MC.VANILLA.blocks ? MC.VANILLA.blocks : []);
+      for (const v of allVanilla) {
+        if (!prefix || score(v, prefix) < 90) {
+          add(v, "Vanilla Bedrock ID", v, false);
+          if (items.length >= 30) break;
+        }
+      }
+    }
+
+    if (src.trim().length < 60 || prefix.length >= 2) {
+      (MC.SNIPPETS || []).forEach((sn) => {
+        if (sn.l && sn.l.includes("json")) {
+          if (!prefix || score(sn.p, prefix) < 90) {
+            add(sn.p, sn.d || sn.n, sn.t, true);
+          }
+        }
+      });
+    }
+
+    if (items.length) {
+      return { items: items.slice(0, 30), from: ws, to: caret };
+    }
+
+    if (prefix.length >= 2) {
+      const words = identsOf(src, prefix);
+      const res = words.filter((w) => score(w, prefix) < 90 && w.toLowerCase() !== prefix.toLowerCase())
+        .slice(0, 8)
+        .map((w) => ({ label: w, kind: "v", detail: "en este archivo", insert: w }));
+      return res.length ? { items: res, from: ws, to: caret } : null;
+    }
+    return null;
+  }
+  function predictGhost(src, caret, lang) {
+    if (!src || caret == null || caret < 0) return null;
+    const lineStart = src.lastIndexOf("\n", caret - 1) + 1;
+    const lineBefore = src.slice(lineStart, caret);
+    const trimmed = lineBefore.trim();
+    if (!trimmed) return null;
+
+    const patterns = MC.GHOST_PATTERNS || [];
+    for (const p of patterns) {
+      if (p.lang && p.lang !== lang && !(p.lang === "js" && lang === "ts")) continue;
+      if (trimmed === p.prefix || lineBefore.endsWith(p.prefix)) {
+        return { text: p.suggestion, from: caret };
+      }
+      if (p.prefix.startsWith(trimmed) && p.prefix.length > trimmed.length) {
+        const rem = p.prefix.slice(trimmed.length) + p.suggestion;
+        return { text: rem, from: caret };
+      }
+    }
+
+    if ((lang === "js" || lang === "ts") && lineBefore.endsWith(".")) {
+      if (lineBefore.endsWith("world.afterEvents.")) {
+        return { text: "playerSpawn.subscribe((event) => {\n  const player = event.player;\n});", from: caret };
+      }
+      if (lineBefore.endsWith("world.beforeEvents.")) {
+        return { text: "chatSend.subscribe((event) => {\n  if (event.message.startsWith('!')) event.cancel = true;\n});", from: caret };
+      }
+      if (lineBefore.endsWith("player.")) {
+        return { text: "sendMessage(`§a¡Hola ${player.name}!`);", from: caret };
+      }
+      if (lineBefore.endsWith("entity.")) {
+        return { text: "getComponent('minecraft:health');", from: caret };
+      }
+      if (lineBefore.endsWith("system.")) {
+        return { text: "runInterval(() => {\n  \n}, 20);", from: caret };
+      }
+      if (lineBefore.endsWith("world.")) {
+        return { text: "getAllPlayers();", from: caret };
+      }
+    }
+
+    if (lang === "json") {
+      if (trimmed === '"minecraft:entity":' || trimmed === '"minecraft:entity"') {
+        return { text: ' {\n  "description": {\n    "identifier": "custom:entity"\n  },\n  "components": {\n    "minecraft:health": { "value": 20, "max": 20 }\n  }\n}', from: caret };
+      }
+      if (trimmed === '"minecraft:block":' || trimmed === '"minecraft:block"') {
+        return { text: ' {\n  "description": {\n    "identifier": "custom:block"\n  },\n  "components": {\n    "minecraft:destructible_by_mining": { "seconds_to_destroy": 1.5 }\n  }\n}', from: caret };
+      }
+      if (trimmed === '"minecraft:item":' || trimmed === '"minecraft:item"') {
+        return { text: ' {\n  "description": {\n    "identifier": "custom:item"\n  },\n  "components": {\n    "minecraft:icon": { "texture": "custom_item" },\n    "minecraft:max_stack_size": { "value": 64 }\n  }\n}', from: caret };
+      }
+      if (trimmed === '"format_version":' || trimmed === '"format_version"') {
+        return { text: ' "1.21.0"', from: caret };
+      }
+    }
+
+    return null;
+  }
   function expandSnippet(tpl, indent) {
     let text = "";
     const stops = [];
@@ -1791,7 +1922,7 @@
     }
     return out.join("\n");
   }
-  const API = { LANGS, langOf, extOf, tokenize, render, lint, suggest, expandSnippet, parseJSON, reindent, addImportEdit, esc, lineOf, SEV_RANK, lev };
+  const API = { LANGS, langOf, extOf, tokenize, render, lint, suggest, predictGhost, expandSnippet, parseJSON, reindent, addImportEdit, esc, lineOf, SEV_RANK, lev };
   root.EC = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

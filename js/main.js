@@ -122,10 +122,21 @@ function closeContextMenu() {
 document.addEventListener("click", () => closeContextMenu());
 async function renderProjects() {
   const fn = (await getProjectsIndex()).sort((arg42, arg43) => arg43.updatedAt - arg42.updatedAt), projectsArea = document.getElementById("projectsArea"), projectsCount = document.getElementById("projectsCount");
-  projectsCount.textContent = fn.length ? fn.length + (fn.length === 1 ? " project" : " projects") : "";
+  projectsCount.textContent = fn.length ? fn.length + (fn.length === 1 ? " proyecto" : " proyectos") : "";
+  const wsc = document.getElementById("wsContinue");
+  if (wsc) wsc.innerHTML = "";
   if (!fn.length) {
-    projectsArea.innerHTML = `<div class="empty-projects">A\xFAn no tienes proyectos guardados. Crea uno nuevo o sube un addon para empezar.</div>`;
+    projectsArea.innerHTML = `<div class="empty-projects"><img src="/img/logo.png" alt=""><b>Aún no tienes proyectos</b><span>Crea tu primer addon: te pediremos el nombre, el logo y los packs que necesitas.</span><button class="px-btn green" id="emptyCreate">+ Nuevo proyecto</button></div>`;
+    const ec = document.getElementById("emptyCreate");
+    ec && ec.addEventListener("click", () => openWizard());
     return;
+  }
+  if (wsc) {
+    const top = fn[0], topData = await getProjectData(top.id), tags = topData && topData.root ? scanProjectTags(topData.root) : [];
+    const ago = fdAgo(top.updatedAt), old = Date.now() - top.updatedAt > 864e5;
+    const nm = String(top.name).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    wsc.innerHTML = '<div class="ws-cont"><img class="ws-cont-logo" src="' + (top.cover || "/img/logo.png") + '" alt=""><div class="ws-cont-info"><small>' + (old ? "Dejaste este proyecto sin terminar" : "Tu proyecto más reciente") + "</small><h2>" + nm + "</h2><p>Última edición " + ago + '</p><div class="project-tags">' + tags.map((t) => '<span class="tag-bubble ' + t.cls + '">' + t.label + "</span>").join("") + '</div></div><button class="px-btn green" id="wsContBtn">Continuar con \u00AB' + nm + '\u00BB \u203A</button></div>';
+    document.getElementById("wsContBtn").addEventListener("click", () => { window.location.href = openTargetFor(top.id, topData); });
   }
   const divEl2 = document.createElement("div");
   divEl2.className = "projects-grid";
@@ -155,7 +166,26 @@ async function renderProjects() {
       });
     }), divEl2.appendChild(divEl3);
   }
-  projectsArea.innerHTML = "", projectsArea.appendChild(divEl2);
+  projectsArea.innerHTML = "";
+  if (fn.length > 4) {
+    const q = document.createElement("input");
+    q.className = "ws-search";
+    q.type = "search";
+    q.placeholder = "Buscar proyecto…";
+    q.addEventListener("input", () => { const v = q.value.trim().toLowerCase(); divEl2.querySelectorAll(".project-card").forEach((c) => { c.style.display = !v || (c.querySelector(".project-name").textContent || "").toLowerCase().includes(v) ? "" : "none"; }); });
+    projectsArea.appendChild(q);
+  }
+  projectsArea.appendChild(divEl2);
+}
+function fdAgo(t) {
+  const m = Math.max(1, Math.round((Date.now() - t) / 6e4));
+  if (m < 60) return "hace " + m + " min";
+  const h = Math.round(m / 60);
+  if (h < 24) return "hace " + h + (h === 1 ? " hora" : " horas");
+  const d = Math.round(h / 24);
+  if (d < 30) return "hace " + d + (d === 1 ? " día" : " días");
+  const mo = Math.round(d / 30);
+  return "hace " + mo + (mo === 1 ? " mes" : " meses");
 }
 function showRenameModal(arg51) {
   showModal('\n    <div class="modal">\n      <h3>Renombrar proyecto</h3>\n      <p>Escribe un nuevo nombre para tu proyecto.</p>\n      <input type="text" id="renameInput" value="' + arg51.name + '">\n      <div class="modal-actions">\n        <button class="btn btn-ghost" id="renameCancel">Cancel</button>\n        <button class="btn btn-primary" id="renameConfirm">Save</button>\n      </div>\n    </div>\n  ', ((arg50) => {
@@ -361,18 +391,54 @@ function countAll(arg84) {
     } else v47 += 1;
   }), { "folders": v46, "files": v47 };
 }
+const FILE_ICON_BY_EXT = {
+  js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "react",
+  ts: "typescript", mts: "typescript", cts: "typescript", tsx: "react_ts",
+  json: "json", jsonc: "json", mcmeta: "json", html: "html", htm: "html",
+  xml: "xml", css: "css", scss: "sass", sass: "sass", md: "markdown",
+  py: "python", yml: "yaml", yaml: "yaml", sh: "console", txt: "document",
+  mcfunction: "minecraft", lang: "minecraft", material: "settings",
+  bbmodel: "3d", obj: "3d", fbx: "3d", glb: "3d", gltf: "3d",
+  png: "image", jpg: "image", jpeg: "image", gif: "image", webp: "image",
+  bmp: "image", ico: "image", tga: "image", svg: "svg", ogg: "audio",
+  wav: "audio", mp3: "audio", fsb: "audio", mp4: "video", zip: "zip",
+  mcpack: "zip", mcaddon: "zip", mcworld: "zip", ttf: "font", otf: "font",
+  woff: "font", woff2: "font", mcstructure: "database", nbt: "database",
+  dat: "database", ldb: "database", bin: "document", pdf: "pdf"
+};
+const FOLDER_ICON_BY_NAME = {
+  scripts: "folder-scripts", textures: "folder-images", models: "folder-blender",
+  entities: "folder-components", entity: "folder-components", items: "folder-resource",
+  blocks: "folder-resource", recipes: "folder-functions", loot_tables: "folder-database",
+  animations: "folder-animation", animation_controllers: "folder-animation",
+  render_controllers: "folder-shader", particles: "folder-animation", sounds: "folder-audio",
+  texts: "folder-i18n", functions: "folder-functions", ui: "folder-ui",
+  attachables: "folder-components", spawn_rules: "folder-config", biomes: "folder-content",
+  features: "folder-features", materials: "folder-theme", behavior_packs: "folder-resource",
+  resource_packs: "folder-resource", bp: "folder-resource", rp: "folder-resource",
+  components: "folder-components", json: "folder-json", src: "folder-scripts", docs: "folder-content"
+};
+function fileIconImg(name) {
+  return '<div class="file-badge img"><img src="/img/file-icons/' + name + '.svg" alt="" draggable="false" loading="lazy"></div>';
+}
+function folderIconName(name) {
+  return FOLDER_ICON_BY_NAME[String(name || "").toLowerCase()] || "folder-base";
+}
+function folderIconMarkup(name) {
+  return '<img src="/img/file-icons/' + folderIconName(name) + '.svg" alt="" draggable="false" loading="lazy">';
+}
+function folderIconImg(name) {
+  return '<div class="rnode-icon img">' + folderIconMarkup(name) + '</div>';
+}
 function fileBadgeHtml(arg85) {
-  if (arg85.isModel) return '<div class="file-badge" style="background:var(--model);color:#fff">' + ICONS.cube + "</div>";
+  if (arg85.isModel) return fileIconImg("3d");
+  if (String(arg85.name || "").toLowerCase() === "manifest.json") return fileIconImg("minecraft");
   const v49 = getExt(arg85.name);
   if (IMAGE_EXTS.includes(v49)) {
     if (arg85.content) return '<img class="thumb" src="' + arg85.content + '" alt="' + arg85.name + '">';
-    return '<div class="file-badge" style="background:#a855f7;color:#fff">' + ICONS.image + "</div>";
+    return fileIconImg(v49 === "svg" ? "svg" : "image");
   }
-  if (FILE_TYPES[v49]) {
-    const v50 = FILE_TYPES[v49];
-    return '<div class="file-badge" style="background:' + v50.bg + ";color:" + v50.color + '">' + v50.label + "</div>";
-  }
-  return '<div class="rnode-icon">' + ICONS.file + "</div>";
+  return fileIconImg(FILE_ICON_BY_EXT[v49] || "document");
 }
 function renderResultNode(arg87, arg88) {
   const divEl5 = document.createElement("div");
@@ -382,13 +448,13 @@ function renderResultNode(arg87, arg88) {
   const divEl7 = document.createElement("div");
   divEl7.className = "rchevron" + (arg87.type === "file" ? " hidden" : ""), divEl7.innerHTML = ICONS.chevron, divEl6.appendChild(divEl7);
   let v51 = null;
-  arg87.type === "folder" ? (v51 = document.createElement("div"), v51.className = "rnode-icon", v51.innerHTML = arg87.open ? ICONS.folderOpen : ICONS.folderClosed, divEl6.appendChild(v51)) : divEl6.insertAdjacentHTML("beforeend", fileBadgeHtml(arg87));
+  arg87.type === "folder" ? (v51 = document.createElement("div"), v51.className = "rnode-icon img", v51.innerHTML = folderIconMarkup(arg87.name), divEl6.appendChild(v51)) : divEl6.insertAdjacentHTML("beforeend", fileBadgeHtml(arg87));
   const divEl8 = document.createElement("div");
   divEl8.className = "rnode-name", divEl8.textContent = arg87.name, divEl6.appendChild(divEl8);
   if (arg87.type === "folder") {
     const divEl9 = document.createElement("div");
     divEl9.className = "rnode-count", divEl9.textContent = arg87.children.length, divEl6.appendChild(divEl9), divEl6.addEventListener("click", () => {
-      arg87.open = !arg87.open, divEl5.classList.toggle("open", arg87.open), v51.innerHTML = arg87.open ? ICONS.folderOpen : ICONS.folderClosed;
+      arg87.open = !arg87.open, divEl5.classList.toggle("open", arg87.open), v51.innerHTML = folderIconMarkup(arg87.name);
     });
   }
   divEl5.appendChild(divEl6);
@@ -419,11 +485,26 @@ document.getElementById("addonInput").addEventListener("change", (arg94) => {
 });
 const PACK_DEFS = [{ "key": "behavior", "title": "Behavior Pack", "icon": ICONS.wrench, "desc": "Create new gameplay mechanics and change Minecraft's behavior.", "full": true, "dep": { "key": "bpDependsRp", "label": "Register the behavior pack as a dependency of the resource pack" } }, { "key": "resource", "title": "Resource Pack", "icon": ICONS.image, "desc": "Used to change the look and sound of Minecraft.", "full": false, "dep": { "key": "rpDependsBp", "label": "Register the resource pack as a dependency of the behavior pack" } }, { "key": "skin", "title": "Skin Pack", "icon": ICONS.person, "desc": "Offers new appearances a player can choose for their character.", "full": false }, { "key": "world", "title": "World Template", "icon": ICONS.globe, "desc": "Create a world that users can use to experience your project.", "full": true }], EXPERIMENTAL_DEFS = [{ "key": "upcomingCreator", "title": "Upcoming Creator Features", "icon": ICONS.clock, "desc": "Enables autocompletion for upcoming experimental creator features." }, { "key": "experimentalCamera", "title": "Experimental Creator Camera Features", "icon": ICONS.camera, "desc": "Enables autocompletion for experimental camera features." }, { "key": "betaApis", "title": "Beta APIs", "icon": ICONS.brackets, "desc": "Enables beta-phase script modules and allows creating scripts with autocompletion." }, { "key": "renderDragon", "title": "Render Dragon Features for Creators", "icon": ICONS.dragon, "desc": "Enables creation of deferred rendering configuration files." }, { "key": "educationEdition", "title": "Enable Education Edition", "icon": ICONS.gradCap, "desc": "Enables autocompletion for education features such as material reducer recipes." }], INDIVIDUAL_FILES_DEFS = [{ "key": "tick", "name": "tick.json", "pack": "Behavior Pack", "target": "bp", "folder": "", "desc": "Defines which functions run on each tick.", "content": { "values": [] } }, { "key": "player", "name": "player.json", "pack": "Behavior Pack", "target": "bp", "folder": "entities", "desc": "Edits the default player behavior.", "content": { "format_version": "1.20.0", "minecraft:entity": { "description": { "identifier": "minecraft:player" }, "components": {} } } }, { "key": "blocks", "name": "blocks.json", "pack": "Resource Pack", "target": "rp", "folder": "", "desc": "Defines how block faces are combined.", "content": {} }, { "key": "itemTexture", "name": "item_texture.json", "pack": "Resource Pack", "target": "rp", "folder": "textures", "desc": "Assigns textures to items.", "content": { "resource_pack_name": "pack", "texture_name": "atlas.items", "texture_data": {} } }, { "key": "terrainTexture", "name": "terrain_texture.json", "pack": "Resource Pack", "target": "rp", "folder": "textures", "desc": "Assigns textures to block faces.", "content": { "resource_pack_name": "pack", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4, "texture_data": {} } }, { "key": "flipbook", "name": "flipbook_textures.json", "pack": "Resource Pack", "target": "rp", "folder": "textures", "desc": "Used to animate block textures.", "content": [] }, { "key": "biomes", "name": "biomes_client.json", "pack": "Resource Pack", "target": "rp", "folder": "", "desc": "Defines how each biome's effects are rendered.", "content": { "biomes": {} } }, { "key": "sounds", "name": "sounds.json", "pack": "Resource Pack", "target": "rp", "folder": "", "desc": "Defines sounds for specific game functions.", "content": { "individual_event_sounds": { "events": {} } } }, { "key": "soundDefs", "name": "sound_definitions.json", "pack": "Resource Pack", "target": "rp", "folder": "sounds", "desc": "Registers sound ids for use in the project.", "content": { "format_version": "1.14.0", "sound_definitions": {} } }, { "key": "splashes", "name": "splashes.json", "pack": "Resource Pack", "target": "rp", "folder": "texts", "desc": "Defines the splash messages on the title screen.", "content": { "splashes": ["Made with FireDex!"] } }];
 document.getElementById("createBtn").addEventListener("click", () => openWizard());
+if (/[?&]new=1\b/.test(location.search)) { history.replaceState(null, "", location.pathname); setTimeout(openWizard, 60); }
+function fdIconFromUrl(src, size) {
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const x = c.getContext("2d"), m = Math.min(img.width, img.height);
+      x.imageSmoothingQuality = "high";
+      x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
+      res(c.toDataURL("image/png"));
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
 function openWizard() {
-  const obj5 = { "packs": { "behavior": true, "resource": true, "skin": false, "world": false }, "deps": { "bpDependsRp": false, "rpDependsBp": false }, "experimental": {}, "files": {}, "name": "New Project", "description": "", "prefix": "", "author": "FireDex", "targetVersion": MC_VERSIONS[MC_VERSIONS.length - 1], "cover": null, "manifestFlag": false, "dedicatedFlag": false, "expOpen": false, "filesOpen": false };
-  showModal('\n    <div class="modal">\n      <div class="wizard-header">\n        <h3>Crear proyecto</h3>\n        <button class="wizard-close" id="wizClose">' + ICONS.close + '</button>\n      </div>\n      <div class="wizard-scroll" id="wizScroll"></div>\n      <div class="wizard-footer">\n        <button class="btn btn-ghost" id="wizCancel">Cancel</button>\n        <button class="btn btn-primary" id="wizCreate">' + ICONS.plus + " Create</button>\n      </div>\n    </div>\n  ", ((arg95) => {
-    renderWizardBody(arg95, obj5), arg95.querySelector("#wizClose").onclick = closeModal, arg95.querySelector("#wizCancel").onclick = closeModal, arg95.querySelector("#wizCreate").onclick = () => submitWizard(obj5);
-  }), "wizard-overlay");
+  const st = { "packs": { "behavior": true, "resource": true, "skin": false, "world": false }, "deps": { "bpDependsRp": true, "rpDependsBp": false }, "experimental": {}, "files": {}, "name": "", "description": "", "prefix": "", "author": "", "targetVersion": MC_VERSIONS[MC_VERSIONS.length - 1], "cover": null, "manifestFlag": true, "dedicatedFlag": false, "advOpen": false, "err": "" };
+  try { st.author = localStorage.getItem("fd_author") || ""; } catch (e) { }
+  showModal('<div class="np-screen" id="npRoot"></div>', (ov) => { renderNewProject(ov.querySelector("#npRoot"), st); }, "np-overlay");
 }
 function statusToggleHtml(arg96) {
   return arg96 ? '<span class="status-toggle on">' + ICONS.checkCircle + "Active</span>" : '<span class="status-toggle">' + ICONS.circleEmpty + "Inactive</span>";
@@ -440,64 +521,60 @@ function packCardHtml(arg97, arg98) {
 function miniCardHtml(arg99, arg100, arg101, arg102) {
   return '\n    <div class="mini-card' + (arg100 ? " active" : "") + '" data-' + arg101 + '="' + arg99.key + '">\n      <div class="mini-card-top">\n        <div class="icon-circle">' + (arg99.icon || ICONS.file) + '</div>\n        <div>\n          <div class="mini-card-title">' + (arg99.title || arg99.name) + "</div>\n          " + (arg102 ? '<div class="mini-card-tag">' + arg102 + "</div>" : "") + '\n        </div>\n      </div>\n      <div class="mini-status' + (arg100 ? " on" : "") + '">' + (arg100 ? ICONS.checkCircle : ICONS.circleEmpty) + (arg100 ? "Active" : "Inactive") + '</div>\n      <p class="mini-desc">' + arg99.desc + "</p>\n    </div>\n  ";
 }
-function renderWizardBody(arg107, arg108) {
-  const wizScrollEl = arg107.querySelector("#wizScroll"), v59 = wizScrollEl.scrollTop, fn3 = PACK_DEFS.map((arg103) => packCardHtml(arg103, arg108)).join(""), fn4 = EXPERIMENTAL_DEFS.map((arg104) => miniCardHtml(arg104, !!arg108.experimental[arg104.key], "exp")).join(""), fn5 = INDIVIDUAL_FILES_DEFS.map((arg105) => miniCardHtml(arg105, !!arg108.files[arg105.key], "file", arg105.pack)).join(""), v60 = arg108.cover ? '<img src="' + arg108.cover + '" alt="cover">' : ICONS.image;
-  wizScrollEl.innerHTML = '\n    <div class="section-title">Pack type</div>\n    <div class="pack-grid">' + fn3 + '</div>\n\n    <div class="section-title">Ajustes experimentales</div>\n    <div class="collapse-box' + (arg108.expOpen ? " open" : "") + '" id="expBox">\n      <div class="collapse-head" id="expHead">Experimental Gameplay ' + ICONS.chevronDown + '</div>\n      <div class="collapse-body-wrap"><div class="collapse-body-inner"><div class="collapse-body">' + fn4 + '</div></div></div>\n    </div>\n\n    <div class="section-title">Archivos individuales</div>\n    <div class="collapse-box' + (arg108.filesOpen ? " open" : "") + '" id="filesBox">\n      <div class="collapse-head" id="filesHead">Individual Files ' + ICONS.chevronDown + '</div>\n      <div class="collapse-body-wrap"><div class="collapse-body-inner"><div class="collapse-body">' + fn5 + '</div></div></div>\n    </div>\n\n    <div class="section-title">Detalles del proyecto</div>\n    <div class="cover-row">\n      <div class="cover-picker" id="coverPicker">' + v60 + '</div>\n      <div class="form-col">\n        <label>Nombre del proyecto</label>\n        <input type="text" id="wizName" value="' + arg108.name + '">\n      </div>\n    </div>\n\n    <div class="form-row">\n      <div class="form-col">\n        <label>Project Description (optional)</label>\n        <textarea id="wizDesc">' + arg108.description + '</textarea>\n      </div>\n    </div>\n\n    <div class="form-row">\n      <div class="form-col">\n        <label>Prefijo del proyecto</label>\n        <input type="text" id="wizPrefix" value="' + arg108.prefix + '" placeholder="prefix">\n      </div>\n      <div class="form-col">\n        <label>Autor del proyecto</label>\n        <input type="text" id="wizAuthor" value="' + arg108.author + '">\n      </div>\n      <div class="form-col">\n        <label>Destino del proyecto</label>\n        <select id="wizVersion">\n          ' + MC_VERSIONS.map((arg106) => '<option value="' + arg106 + '"' + (arg106 === arg108.targetVersion ? " selected" : "") + ">" + arg106 + "</option>").join("") + '\n        </select>\n      </div>\n    </div>\n\n    <div class="toggle-line">\n      <span>Add pack name/description directly to the manifest</span>\n      <div class="pill-switch' + (arg108.manifestFlag ? " on" : "") + '" id="manifestToggle"></div>\n    </div>\n    <div class="toggle-line">\n      <span>Proyecto para servidores dedicados de Bedrock</span>\n      <div class="pill-switch' + (arg108.dedicatedFlag ? " on" : "") + '" id="dedicatedToggle"></div>\n    </div>\n  ', wizScrollEl.scrollTop = v59, wireWizardEvents(arg107, arg108);
+function npTree(st) {
+  const L = [], n = (st.name || "Mi addon").trim() || "Mi addon";
+  const icon = "pack_icon.png" + (st.cover ? "" : "  (logo de FireDex)");
+  if (st.packs.behavior) { L.push("BP/", "  manifest.json", "  " + icon, "  scripts/"); INDIVIDUAL_FILES_DEFS.forEach((d) => { if (st.files[d.key] && d.target === "bp") L.push("  " + (d.folder ? d.folder + "/" : "") + d.name); }); }
+  if (st.packs.resource) { L.push("RP/", "  manifest.json", "  " + icon, "  textures/"); INDIVIDUAL_FILES_DEFS.forEach((d) => { if (st.files[d.key] && d.target !== "bp") L.push("  " + (d.folder ? d.folder + "/" : "") + d.name); }); }
+  if (st.packs.skin) L.push("SP/", "  manifest.json", "  skins.json", "  " + icon);
+  if (st.packs.world) L.push("World/", "  manifest.json", "  world_icon.png");
+  L.push("README.md");
+  return n + "\n" + L.join("\n");
 }
-function wireWizardEvents(arg120, arg121) {
-  arg120.querySelectorAll("[data-pack]").forEach((arg110) => {
-    arg110.addEventListener("click", (arg109) => {
-      if (arg109.target.closest("[data-dep]")) return;
-      const v61 = arg110.getAttribute("data-pack");
-      arg121.packs[v61] = !arg121.packs[v61], renderWizardBody(arg120, arg121);
-    });
-  }), arg120.querySelectorAll("[data-dep]").forEach((arg112) => {
-    arg112.addEventListener("click", (arg111) => {
-      arg111.stopPropagation();
-      const v62 = arg112.getAttribute("data-dep");
-      arg121.deps[v62] = !arg121.deps[v62], renderWizardBody(arg120, arg121);
-    });
-  }), arg120.querySelectorAll("[data-exp]").forEach((arg113) => {
-    arg113.addEventListener("click", () => {
-      const v63 = arg113.getAttribute("data-exp");
-      arg121.experimental[v63] = !arg121.experimental[v63], renderWizardBody(arg120, arg121);
-    });
-  }), arg120.querySelectorAll("[data-file]").forEach((arg114) => {
-    arg114.addEventListener("click", () => {
-      const v64 = arg114.getAttribute("data-file");
-      arg121.files[v64] = !arg121.files[v64], renderWizardBody(arg120, arg121);
-    });
-  }), arg120.querySelector("#expHead").addEventListener("click", () => {
-    arg121.expOpen = !arg121.expOpen, renderWizardBody(arg120, arg121);
-  }), arg120.querySelector("#filesHead").addEventListener("click", () => {
-    arg121.filesOpen = !arg121.filesOpen, renderWizardBody(arg120, arg121);
-  }), arg120.querySelector("#coverPicker").addEventListener("click", () => {
-    const coverInput = document.getElementById("coverInput");
-    coverInput.onchange = () => {
-      const v65 = coverInput.files[0];
-      if (v65) {
-        const v66 = new FileReader();
-        v66.onload = () => {
-          arg121.cover = v66.result, renderWizardBody(arg120, arg121);
-        }, v66.readAsDataURL(v65);
-      }
-      coverInput.value = "";
-    }, coverInput.click();
-  }), arg120.querySelector("#wizName").addEventListener("input", (arg115) => {
-    arg121.name = arg115.target.value;
-  }), arg120.querySelector("#wizDesc").addEventListener("input", (arg116) => {
-    arg121.description = arg116.target.value;
-  }), arg120.querySelector("#wizPrefix").addEventListener("input", (arg117) => {
-    arg121.prefix = arg117.target.value;
-  }), arg120.querySelector("#wizAuthor").addEventListener("input", (arg118) => {
-    arg121.author = arg118.target.value;
-  }), arg120.querySelector("#wizVersion").addEventListener("change", (arg119) => {
-    arg121.targetVersion = arg119.target.value;
-  }), arg120.querySelector("#manifestToggle").addEventListener("click", () => {
-    arg121.manifestFlag = !arg121.manifestFlag, renderWizardBody(arg120, arg121);
-  }), arg120.querySelector("#dedicatedToggle").addEventListener("click", () => {
-    arg121.dedicatedFlag = !arg121.dedicatedFlag, renderWizardBody(arg120, arg121);
-  });
+function renderNewProject(el, st) {
+  const sc = el.scrollTop, packs = PACK_DEFS.map((d) => packCardHtml(d, st)).join(""), files = INDIVIDUAL_FILES_DEFS.map((d) => miniCardHtml(d, !!st.files[d.key], "file", d.pack)).join("");
+  const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  el.innerHTML = '<div class="np-top"><button class="np-back" id="npBack" type="button">' + ICONS.close + '<span>Cerrar</span></button><div><h2>Nuevo proyecto</h2><p>Rellena los datos de tu addon. Podrás cambiarlos después.</p></div></div>' +
+    '<div class="np-body"><div class="np-col">' +
+    '<section class="np-card"><h3><i>1</i>Identidad</h3><div class="np-ident"><button class="np-logo" id="npLogo" type="button" title="Subir logo"><img src="' + (st.cover || "/img/logo.png") + '" alt="Logo"><span>' + (st.cover ? "Cambiar logo" : "Subir logo") + '</span></button><div class="np-fields"><label><span>Nombre del addon <b>*</b></span><input id="npName" maxlength="60" placeholder="Ej: Robots del Nether" value="' + esc2(st.name) + '" autocomplete="off"></label><label>Descripción<textarea id="npDesc" rows="3" maxlength="200" placeholder="¿De qué trata tu addon?">' + esc2(st.description) + "</textarea></label></div></div>" +
+    '<p class="np-hint">' + (st.cover ? 'Logo propio cargado. <button class="np-link" id="npNoLogo" type="button">Usar el logo de FireDex</button>' : "Si no subes una imagen se usa el logo de FireDex como pack_icon.png.") + '</p><div class="np-two"><label>Autor<input id="npAuthor" maxlength="40" placeholder="Tu nombre o estudio" value="' + esc2(st.author) + '" autocomplete="off"></label><label>Prefijo / namespace<input id="npPrefix" maxlength="24" placeholder="ej: mimod" value="' + esc2(st.prefix) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div></section>' +
+    '<section class="np-card"><h3><i>2</i>Qué vas a crear</h3><div class="pack-grid">' + packs + "</div></section></div>" +
+    '<div class="np-col"><section class="np-card"><h3><i>3</i>Versión de Minecraft</h3><label>Versión objetivo<select id="npVer">' + MC_VERSIONS.slice().reverse().map((v) => '<option value="' + v + '"' + (v === st.targetVersion ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label><button class="np-switch' + (st.dedicatedFlag ? " on" : "") + '" id="npDed" type="button"><span></span>Preparar para servidores dedicados (Bedrock Dedicated Server)</button></section>' +
+    '<section class="np-card"><h3><i>4</i>Vista previa</h3><pre class="np-tree" id="npTree">' + esc2(npTree(st)) + "</pre></section>" +
+    '<section class="np-card np-adv' + (st.advOpen ? " open" : "") + '"><button class="np-advh" id="npAdv" type="button">Archivos iniciales opcionales ' + ICONS.chevronDown + '</button><div class="np-advb"><div class="np-files">' + files + "</div></div></section></div></div>" +
+    '<div class="np-foot"><span class="np-err" id="npErr">' + esc2(st.err) + '</span><button class="btn btn-ghost" id="npCancel" type="button">Cancelar</button><button class="btn btn-primary" id="npCreate" type="button">' + ICONS.plus + " Crear proyecto</button></div>";
+  el.scrollTop = sc;
+  const $q = (x) => el.querySelector(x), rr = () => renderNewProject(el, st);
+  const upTree = () => { $q("#npTree").textContent = npTree(st); };
+  $q("#npBack").onclick = $q("#npCancel").onclick = closeModal;
+  $q("#npName").oninput = (e) => { st.name = e.target.value; st.err = ""; $q("#npErr").textContent = ""; upTree(); };
+  $q("#npDesc").oninput = (e) => { st.description = e.target.value; };
+  $q("#npAuthor").oninput = (e) => { st.author = e.target.value; };
+  $q("#npPrefix").oninput = (e) => { st.prefix = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); e.target.value = st.prefix; };
+  $q("#npVer").onchange = (e) => { st.targetVersion = e.target.value; };
+  $q("#npDed").onclick = () => { st.dedicatedFlag = !st.dedicatedFlag; rr(); };
+  $q("#npAdv").onclick = () => { st.advOpen = !st.advOpen; rr(); };
+  const nl = $q("#npNoLogo"); if (nl) nl.onclick = () => { st.cover = null; rr(); };
+  $q("#npLogo").onclick = () => {
+    const ci = document.getElementById("coverInput");
+    ci.onchange = () => {
+      const f = ci.files[0];
+      if (f) { const r = new FileReader(); r.onload = () => { fdIconFromUrl(r.result, 256).then((u) => { st.cover = u || r.result; rr(); }); }; r.readAsDataURL(f); }
+      ci.value = "";
+    };
+    ci.click();
+  };
+  el.querySelectorAll("[data-pack]").forEach((c) => c.addEventListener("click", (e) => { if (e.target.closest("[data-dep]")) return; const k = c.getAttribute("data-pack"); st.packs[k] = !st.packs[k]; rr(); }));
+  el.querySelectorAll("[data-dep]").forEach((c) => c.addEventListener("click", (e) => { e.stopPropagation(); const k = c.getAttribute("data-dep"); st.deps[k] = !st.deps[k]; rr(); }));
+  el.querySelectorAll("[data-file]").forEach((c) => c.addEventListener("click", () => { const k = c.getAttribute("data-file"); st.files[k] = !st.files[k]; rr(); }));
+  $q("#npCreate").onclick = () => {
+    const fail = (m, sel) => { st.err = m; rr(); const i = el.querySelector(sel); i && i.focus(); };
+    if (!st.name.trim()) return fail("Escribe un nombre para tu addon.", "#npName");
+    if (!st.packs.behavior && !st.packs.resource && !st.packs.skin && !st.packs.world) return fail("Elige al menos un tipo de pack.", "#npName");
+    $q("#npCreate").disabled = true;
+    submitWizard(st);
+  };
+  setTimeout(() => { const i = $q("#npName"); if (i && !st.name) i.focus(); }, 30);
 }
 function addFolderNode(arg122, arg123) {
   const obj6 = { "id": genId(), "type": "folder", "name": arg123, "open": true, "children": [] };
@@ -520,7 +597,7 @@ function buildProjectFromWizard(arg133) {
   let v74 = null, v75 = null;
   if (arg133.packs.behavior) {
     v74 = addFolderNode(obj7, "BP");
-    const obj8 = { "format_version": 2, "header": { "name": arg133.manifestFlag ? v73 : "pack.name", "description": arg133.manifestFlag ? arg133.description : "pack.description", "uuid": v69, "version": [1, 0, 0], "min_engine_version": fn7 }, "modules": [{ "type": "data", "uuid": genUUID(), "version": [1, 0, 0] }] };
+    const obj8 = { "format_version": 2, "header": { "name": arg133.manifestFlag ? v73 : "pack.name", "description": arg133.manifestFlag ? arg133.description : "pack.description", "uuid": v69, "version": [1, 0, 0], "min_engine_version": fn7 }, "modules": [{ "type": "data", "uuid": genUUID(), "version": [1, 0, 0] }], "metadata": { "authors": [arg133.author || "FireDex"] } };
     if (arg133.deps.bpDependsRp && arg133.packs.resource) obj8.dependencies = [{ "uuid": v70, "version": [1, 0, 0] }];
     addFileNode(v74, "manifest.json", JSON.stringify(obj8, null, 2));
     if (arg133.cover) addFileNode(v74, "pack_icon.png", arg133.cover);
@@ -528,7 +605,7 @@ function buildProjectFromWizard(arg133) {
   }
   if (arg133.packs.resource) {
     v75 = addFolderNode(obj7, "RP");
-    const obj9 = { "format_version": 2, "header": { "name": arg133.manifestFlag ? v73 : "pack.name", "description": arg133.manifestFlag ? arg133.description : "pack.description", "uuid": v70, "version": [1, 0, 0], "min_engine_version": fn7 }, "modules": [{ "type": "resources", "uuid": genUUID(), "version": [1, 0, 0] }] };
+    const obj9 = { "format_version": 2, "header": { "name": arg133.manifestFlag ? v73 : "pack.name", "description": arg133.manifestFlag ? arg133.description : "pack.description", "uuid": v70, "version": [1, 0, 0], "min_engine_version": fn7 }, "modules": [{ "type": "resources", "uuid": genUUID(), "version": [1, 0, 0] }], "metadata": { "authors": [arg133.author || "FireDex"] } };
     if (arg133.deps.rpDependsBp && arg133.packs.behavior) obj9.dependencies = [{ "uuid": v69, "version": [1, 0, 0] }];
     addFileNode(v75, "manifest.json", JSON.stringify(obj9, null, 2));
     if (arg133.cover) addFileNode(v75, "pack_icon.png", arg133.cover);
@@ -550,12 +627,15 @@ function buildProjectFromWizard(arg133) {
     if (!v78) return;
     const v79 = getOrCreateSubfolder(v78, arg132.folder);
     addFileNode(v79, arg132.name, JSON.stringify(arg132.content, null, 2));
-  }), addFileNode(obj7, "README.md", "# " + v73 + "\n\nAuthor: " + (arg133.author || "FireDex") + "\nTarget version: " + arg133.targetVersion + "\n" + (arg133.dedicatedFlag ? "Configured for Bedrock Dedicated Servers.\n" : "") + "\nProject generated with FireDex.\n"), obj7;
+  }), addFileNode(obj7, "README.md", "# " + v73 + "\n\n" + (arg133.description ? arg133.description + "\n\n" : "") + "Author: " + (arg133.author || "FireDex") + "\n" + (arg133.prefix ? "Namespace: " + arg133.prefix + "\n" : "") + "Target version: " + arg133.targetVersion + "\n" + (arg133.dedicatedFlag ? "Configured for Bedrock Dedicated Servers.\n" : "") + "\nProject generated with FireDex.\n"), obj7;
 }
 async function submitWizard(arg134) {
-  arg134.name = (arg134.name || "").trim() || "New Project";
+  arg134.name = (arg134.name || "").trim() || "Mi addon";
+  try { localStorage.setItem("fd_author", arg134.author || ""); } catch (e) { }
+  const own = arg134.cover;
+  arg134.cover = own || await fdIconFromUrl("/img/logo.png", 256);
   const v80 = buildProjectFromWizard(arg134), v81 = genId();
-  await saveProjectData(v81, arg134.name, v80), await registerProject(v81, arg134.name, arg134.cover), window.location.href = "/edit/?id=" + v81;
+  await saveProjectData(v81, arg134.name, v80), await registerProject(v81, arg134.name, own || null), window.location.href = "/edit/?id=" + v81;
 }
 renderProjects();
 function fdUid() {

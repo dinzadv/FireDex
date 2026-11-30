@@ -87,6 +87,105 @@ const BADGES = {
   txt: { bg: "#6b7089", fg: "#fff", t: "TXT" },
   bbmodel: { bg: "#2dd4bf", fg: "#04211d", t: "BB" }
 };
+const FILE_ICON_BY_EXT = {
+  js: "javascript",
+  mjs: "javascript",
+  cjs: "javascript",
+  jsx: "react",
+  ts: "typescript",
+  mts: "typescript",
+  cts: "typescript",
+  tsx: "react_ts",
+  json: "json",
+  jsonc: "json",
+  mcmeta: "json",
+  html: "html",
+  htm: "html",
+  xml: "xml",
+  css: "css",
+  scss: "sass",
+  sass: "sass",
+  md: "markdown",
+  py: "python",
+  yml: "yaml",
+  yaml: "yaml",
+  sh: "console",
+  txt: "document",
+  mcfunction: "minecraft",
+  lang: "minecraft",
+  material: "settings",
+  bbmodel: "3d",
+  obj: "3d",
+  fbx: "3d",
+  glb: "3d",
+  gltf: "3d",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  gif: "image",
+  webp: "image",
+  bmp: "image",
+  ico: "image",
+  tga: "image",
+  svg: "svg",
+  ogg: "audio",
+  wav: "audio",
+  mp3: "audio",
+  fsb: "audio",
+  mp4: "video",
+  zip: "zip",
+  mcpack: "zip",
+  mcaddon: "zip",
+  mcworld: "zip",
+  ttf: "font",
+  otf: "font",
+  woff: "font",
+  woff2: "font",
+  mcstructure: "database",
+  nbt: "database",
+  dat: "database",
+  ldb: "database",
+  bin: "document",
+  pdf: "pdf"
+};
+const FOLDER_ICON_BY_NAME = {
+  scripts: "folder-scripts",
+  textures: "folder-images",
+  models: "folder-blender",
+  entities: "folder-components",
+  entity: "folder-components",
+  items: "folder-resource",
+  blocks: "folder-resource",
+  recipes: "folder-functions",
+  loot_tables: "folder-database",
+  animations: "folder-animation",
+  animation_controllers: "folder-animation",
+  render_controllers: "folder-shader",
+  particles: "folder-animation",
+  sounds: "folder-audio",
+  texts: "folder-i18n",
+  functions: "folder-functions",
+  ui: "folder-ui",
+  attachables: "folder-components",
+  spawn_rules: "folder-config",
+  biomes: "folder-content",
+  features: "folder-features",
+  materials: "folder-theme",
+  behavior_packs: "folder-resource",
+  resource_packs: "folder-resource",
+  bp: "folder-resource",
+  rp: "folder-resource",
+  components: "folder-components",
+  json: "folder-json",
+  src: "folder-scripts",
+  docs: "folder-content"
+};
+function fileIconName(m, node) {
+  const lower = String(node && node.name || "").toLowerCase();
+  if (lower === "manifest.json") return "minecraft";
+  if (m.isModel) return "3d";
+  return FILE_ICON_BY_EXT[m.ext] || "document";
+}
 function pathOf(node) {
   return typeof node === "object" && node.id ? getNodePath(node.id) || node.name : String(node);
 }
@@ -162,14 +261,16 @@ function EXT_KNOWN(ext) {
 }
 function fileIconHtml(node, size) {
   const m = fileMeta(node);
-  const cls = "fi" + (size ? " " + size : "");
+  const cls = "fi img" + (size ? " " + size : "");
   if (m.isImage && node.content && node.content.startsWith("data:")) return '<img class="fi-thumb ' + (size || "") + '" src="' + node.content + '" alt="">';
+  const icon = fileIconName(m, node);
+  if (icon) return '<span class="' + cls + '"><img src="/img/file-icons/' + icon + '.svg" alt="" draggable="false" loading="lazy"></span>';
   const inner = m.icon && ICONS[m.icon] ? ICONS[m.icon] : escapeHtml(m.label);
-  return '<span class="' + cls + (m.icon ? " ico" : "") + (m.label.length > 2 ? " l3" : "") + '" style="--fbg:' + m.bg + ";--ffg:" + m.color + '">' + inner + "</span>";
+  return '<span class="' + cls.replace(" img", "") + (m.icon ? " ico" : "") + (m.label.length > 2 ? " l3" : "") + '" style="--fbg:' + m.bg + ";--ffg:" + m.color + '">' + inner + "</span>";
 }
 function folderIconHtml(node) {
-  const c = FOLDER_COLORS[node.name.toLowerCase()] || "";
-  return '<span class="fo" ' + (c ? 'style="--fc:' + c + '"' : "") + ">" + (node.open ? ICONS.folderOpen : ICONS.folderClosed) + "</span>";
+  const name = FOLDER_ICON_BY_NAME[node.name.toLowerCase()] || "folder-base";
+  return '<span class="fo img"><img src="/img/file-icons/' + name + '.svg" alt="" draggable="false" loading="lazy"></span>';
 }
 function renderFileIcon(node) {
   return fileIconHtml(node);
@@ -248,8 +349,8 @@ let state = null, selectedId = null, activeFileId = null, openMenuEl = null, upl
 function uid() {
   return "n" + Math.random().toString(36).slice(2, 10);
 }
-function defaultProject() {
-  return { "name": "Minecraft Bedrock Addon Project", "root": { "id": "root", "type": "folder", "name": "root", "open": true, "children": [{ "id": uid(), "type": "folder", "name": "addon", "open": true, "children": [{ "id": uid(), "type": "folder", "name": "scripts", "open": false, "children": [{ "id": uid(), "type": "file", "name": "main.js", "content": 'import { world, system } from "@minecraft/server";\n\nconst ADDON_TAG = "my_addon";\n\nworld.afterEvents.playerSpawn.subscribe((event) => {\n  const player = event.player;\n  if (!player.hasTag(ADDON_TAG)) {\n    player.addTag(ADDON_TAG);\n    player.sendMessage("\xA7b[Addon] \xA7fWelcome, addon loaded successfully.");\n  }\n});\n\nsystem.runInterval(() => {\n  for (const player of world.getPlayers()) {\n    if (player.isSneaking) {\n      player.onScreenDisplay.setActionBar("\xA77Stealth mode active");\n    }\n  }\n}, 20);\n' }] }, { "id": uid(), "type": "folder", "name": "textures", "open": false, "children": [{ "id": uid(), "type": "file", "name": "pack_icon.png", "content": "" }] }, { "id": uid(), "type": "file", "name": "manifest.json", "content": '{\n  "format_version": 2,\n  "header": {\n    "name": "My Addon",\n    "description": "Provisional behavior addon",\n    "uuid": "8f2b6f2a-9d3a-4b7a-9e1c-3a2f1b6d4a10",\n    "version": [1, 0, 0],\n    "min_engine_version": [1, 21, 0]\n  },\n  "modules": [\n    {\n      "type": "data",\n      "uuid": "1c4a7e9b-5f2d-4c6a-8b3e-2d5f9a0e7c31",\n      "version": [1, 0, 0]\n    },\n    {\n      "type": "script",\n      "language": "javascript",\n      "uuid": "6d3e8f1a-2b4c-4a9d-9f7e-4c1a8b2d6e52",\n      "entry": "scripts/main.js",\n      "version": [1, 0, 0]\n    }\n  ],\n  "dependencies": [\n    { "module_name": "@minecraft/server", "version": "2.11.0" }\n  ]\n}\n' }] }, { "id": uid(), "type": "file", "name": "README.md", "content": "# My Addon\n\nProvisional structure of an addon for Minecraft Bedrock.\n\n## Content\n- addon/manifest.json \u2014 behavior pack configuration.\n- addon/scripts/main.js \u2014 main addon logic.\n- addon/textures/ \u2014 addon graphical assets.\n" }] } };
+function getUrlProjectId() {
+  return new URLSearchParams(window.location.search).get("id");
 }
 async function getProjectsIndex() {
   try {
@@ -289,10 +390,11 @@ async function loadOrCreateProject() {
     const result3 = await getProjectData(v97);
     if (result3) return localStorage.setItem("devstudio_active_project", v97), history.replaceState(null, "", window.location.pathname + "?id=" + v97 + "&name=" + encodeURIComponent(result3.name || "")), { "id": v97, "name": result3.name, "root": result3.root };
   }
-  const v98 = uid(), v99 = defaultProject();
-  return v99.id = v98, await saveProjectData({ "id": v98, "name": v99.name, "root": v99.root }), await updateIndexEntry(v98, { "name": v99.name, "updatedAt": Date.now() }), localStorage.setItem("devstudio_active_project", v98), history.replaceState(null, "", window.location.pathname + "?id=" + v98 + "&name=" + encodeURIComponent(v99.name || "")), v99;
+  location.replace(getUrlProjectId() || result2.length ? "/" : "/?new=1");
+  return new Promise(() => { });
 }
 async function saveState() {
+  window.FD_CHECK && FD_CHECK.schedule();
   await saveProjectData({ "id": state.id, "name": state.name, "root": state.root }), await updateIndexEntry(state.id, { "name": state.name, "updatedAt": Date.now() });
 }
 function findNode(arg96, arg97 = state.root) {
@@ -738,6 +840,7 @@ function treeHtml(n, depth, q) {
   if (renamingId === n.id) h += '<input class="tr-input" value="' + escapeHtml(n.name) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
   else h += '<span class="tr-name">' + escapeHtml(n.name) + "</span>";
   if (isF) h += '<span class="tr-count">' + countFiles(n) + "</span>";
+  { const sv = window.FD_CHECK && FD_CHECK.sevOf(n); if (sv) h += '<span class="tr-dg dg-' + sv + '" title="' + (sv === "error" ? "Tiene errores" : "Tiene avisos") + '"></span>'; }
   h += '<button class="tr-more" data-more type="button" aria-label="Opciones">' + ICONS.more + "</button></div>";
   if (open) h += '<div class="tr-kids">' + n.children.filter((c) => filterTree(c, q)).map((c) => treeHtml(c, depth + 1, q)).join("") + "</div>";
   return h + "</div>";

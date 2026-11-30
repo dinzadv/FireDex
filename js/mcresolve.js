@@ -1,17 +1,11 @@
-/* FireDex · resolvedor de texturas de Minecraft Bedrock.
- * Lee blocks.json + terrain_texture.json + item_texture.json del resource pack
- * oficial (Mojang/bedrock-samples) y produce un manifest compacto:
- *   blocks[id] = "textures/blocks/stone"                       (todas las caras iguales)
- *   blocks[id] = { up, down, side, north, south, east, west }  (solo las caras que difieren)
- *   tints[path] = [ "#79c05a", "full" | "overlay" ]
- * Se usa igual en el navegador (fallback sin /mc/manifest.json) y en Node (tools/sync-mc-assets.mjs). */
+
+
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.FD_MCRESOLVE = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // JSON de Mojang: tolera comentarios // y /* */ y comas finales.
   function parseLoose(text) {
     if (typeof text !== "string") return text;
     try {
@@ -41,7 +35,6 @@
     }
   }
 
-  // Una entrada de texture_data -> { path, tint, mode }
   function texRef(entry) {
     if (!entry) return null;
     let t = entry.textures;
@@ -86,7 +79,6 @@
 
   const F6 = ["up", "down", "north", "south", "east", "west"];
 
-  // blocks.json -> caras por bloque (como claves de terrain_texture)
   function blockFaces(ent) {
     const tx = ent && ent.textures;
     if (!tx) return null;
@@ -108,7 +100,6 @@
     return f;
   }
 
-  // Compacta 6 caras en lo mínimo
   function pack(faces) {
     const u = faces.up, d = faces.down, n = faces.north, s = faces.south, e = faces.east, w = faces.west;
     if (u === d && u === n && u === s && u === e && u === w) return u;
@@ -156,7 +147,7 @@
       });
       if (!ok) {
         miss++;
-        // completa con lo que sí exista
+
         const any = F6.map((k) => res[k]).find(Boolean);
         if (!any) return;
         F6.forEach((k) => {

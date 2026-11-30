@@ -1,0 +1,3 @@
+body.pg-tool .ed-app{display:none}
+body.pg-tool .overlay{padding:0;align-items:stretch;justify-content:stretch;background:var(--bg)}
+body.pg-tool .mb-app{width:100vw!important;max-width:none;height:100dvh;border-radius:0;border:0}

@@ -18,6 +18,7 @@
   --radius-md:14px;
   --radius-sm:11px;
   --radius-pill:999px;
+  --sb-thumb:#3a3a44;
 }
 * {
   box-sizing: border-box;
@@ -314,6 +315,17 @@ body {
 .file-badge svg {
   width: 11px;
   height: 11px;
+}
+.file-badge.img,
+.rnode-icon.img {
+  background: transparent;
+}
+.file-badge.img img,
+.rnode-icon.img img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
 }
 .node-thumb {
   width: 20px;

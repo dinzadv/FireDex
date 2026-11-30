@@ -2,7 +2,7 @@
   const hooks = (window.FD_STRUCT_HOOKS = window.FD_STRUCT_HOOKS || []);
   const T = (s) => (window.FD_I18N ? FD_I18N.t(s) : s);
   const CAP = 120000;
-  const TRANS = /glass|leaves|ice$|water|lava|barrier|bars|flower|torch|grass$|fern|vine|sapling|rose|tulip|dandelion|web|rail|ladder|sign|door|fence|pane|portal|candle|button|lever|banner|carpet|slab|stairs|bed$|chest|barrel|skull|head|pot$|lantern|chain|bell|wall|plate|gate|rod|lever|anvil|cauldron|hopper|snow_layer|mushroom|roots|fungus|reeds|bush|orchid|allium|azure|cornflower|daisy|dead|sugar_cane/;
+  const TRANS = /glass|leaves|ice$|water|lava|barrier|bars|flower|torch|grass$|fern|vine|sapling|rose|tulip|dandelion|web|rail|ladder|sign|door|fence|pane|portal|candle|button|lever|banner|carpet|slab|stairs|bed$|chest|barrel|skull|head|pot$|lantern|chain|bell|anvil|cauldron|hopper|snow_layer|mushroom|roots|fungus|reeds|bush|orchid|allium|azure|cornflower|daisy|dead|sugar_cane/;
     const FACES = [
     { n: [0, 1, 0], o: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1], sh: 1 },
     { n: [0, -1, 0], o: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1], sh: 0.5 },
@@ -51,14 +51,14 @@
     const base = A.baseOf(str), e = A.tx(base);
     return { base, e };
   }
-  // Textura de una cara concreta (up/down/north/south/east/west) con su tinte ya aplicado
+
   const DIRN = [[0, 1, 0, "up"], [0, -1, 0, "down"], [1, 0, 0, "east"], [-1, 0, 0, "west"], [0, 0, 1, "south"], [0, 0, -1, "north"]];
   function faceTile(e, fi) {
     if (!e || !e.faces) return e && (e.tile || e.img) || null;
     const f = e.faces[DIRN[fi][3]];
     return f && f.tile || null;
   }
-  // Dibuja un paralelogramo texturizado: origen (ox,oy,oz) + u + v en coordenadas de mundo
+
   function texQuad(g, dpr, o, u, v, img, rect, shade) {
     proj(o[0], o[1], o[2], P2, 0);
     proj(o[0] + u[0], o[1] + u[1], o[2] + u[2], P2, 2);
@@ -118,7 +118,7 @@
     const x0 = b ? b.x0 : 0, x1 = b ? b.x1 : S.sx - 1, z0 = b ? b.z0 : 0, z1 = b ? b.z1 : S.sz - 1;
     if (b) y0 = Math.max(y0, b.y0);
     const gridA = S.grid, sy = S.sy, sz = S.sz;
-    const opq = new Uint8Array(S.pal.length), col = [], colS = [], info = [], mods = [], ctxN = [];
+    const opq = new Uint8Array(S.pal.length), col = [], colS = [], info = [], mods = [];
     S.pal.forEach((str, i) => {
       if (!i) return;
       const base = A.baseOf(str);
@@ -128,7 +128,6 @@
       col[i] = A.rgbOf(base);
       colS[i] = A.rgbSide ? A.rgbSide(base) : col[i];
       mods[i] = window.FD_MC ? FD_MC.model(base, str) : null;
-      ctxN[i] = window.FD_MC && FD_MC.needsCtx ? FD_MC.needsCtx(base) : false;
     });
     const gx = M.sy * M.cp, gy = -M.sp, gz = M.cy * M.cp;
     const xs = [], ys = [], zs = [];
@@ -154,14 +153,7 @@
           proj(x + 0.5, y + 0.5, z + 0.5, tmp, 0);
           if (tmp[0] < -margin || tmp[0] > W + margin || tmp[1] < -margin || tmp[1] > H + margin) continue;
           const en = info[id];
-          let mod = !flat ? mods[id] : null;
-          if (!flat && ctxN[id]) {
-            const nbf = (dx, dy, dz) => {
-              const c2 = cell(x + dx, y + dy, z + dz);
-              return c2 ? S.pal[c2] : "";
-            };
-            mod = FD_MC.model(A.baseOf(S.pal[id]), S.pal[id], nbf);
-          }
+          const mod = !flat ? mods[id] : null;
           const c = col[id] || [128, 128, 128], cs = colS[id] || c;
           if (mod) {
             const ob = [x, y, z];
@@ -266,37 +258,6 @@
         g.stroke();
       }
     }
-    {
-      const P = (x, y, z) => {
-        const r = pt(x, y, z);
-        return [r[0], r[1]];
-      };
-      const edges = (x0, y0, z0, x1, y1, z1, col, dash) => {
-        const c = [];
-        for (let i = 0; i < 8; i++) c.push(P(i & 1 ? x1 + 1 : x0, i & 2 ? y1 + 1 : y0, i & 4 ? z1 + 1 : z0));
-        g.save();
-        g.strokeStyle = col;
-        g.lineWidth = 2;
-        g.setLineDash(dash || []);
-        g.beginPath();
-        [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([p, q]) => {
-          g.moveTo(c[p][0], c[p][1]);
-          g.lineTo(c[q][0], c[q][1]);
-        });
-        g.stroke();
-        g.restore();
-      };
-      if (S.sel && edit()) {
-        const b = A.selBox();
-        edges(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, "#ffd54a");
-      }
-      if (cam.mode === "paste" && S.clip && hover) {
-        const t = target(hover);
-        edges(t[0], t[1], t[2], t[0] + S.clip.w - 1, t[1] + S.clip.h - 1, t[2] + S.clip.d - 1, "#4dd0ff", [6, 4]);
-      }
-      if (cam.mode === "select") note = T("Tap two corners to select a box");
-      else if (cam.mode === "paste") note = T("Tap where to paste");
-    }
     if (hint) hint.textContent = note;
   }
   function redraw() {
@@ -327,17 +288,6 @@
     if (x < 0 || z < 0 || x >= S.sx || z >= S.sz) return null;
     return { ground: true, x, y: planeY, z };
   }
-  let selAnchor = null;
-  const edit = () => window.FD_STRUCT_EDIT;
-  function target(h) {
-    let x = h.x, y = h.y, z = h.z;
-    if (!h.ground) {
-      x += h.n[0];
-      y += h.n[1];
-      z += h.n[2];
-    }
-    return [x, y, z];
-  }
   function act(h) {
     const S = A.S;
     if (!h) return;
@@ -355,45 +305,20 @@
       A.afterEdit();
       return;
     }
-    if (cam.mode === "select") {
-      const c = h.ground ? [h.x, h.y, h.z] : [h.x, h.y, h.z];
-      if (!selAnchor || !S.sel) {
-        selAnchor = c;
-        edit().setSel({ x0: c[0], x1: c[0], y0: c[1], y1: c[1], z0: c[2], z1: c[2] });
-      } else {
-        const a = selAnchor;
-        selAnchor = null;
-        edit().setSel({ x0: Math.min(a[0], c[0]), x1: Math.max(a[0], c[0]), y0: Math.min(a[1], c[1]), y1: Math.max(a[1], c[1]), z0: Math.min(a[2], c[2]), z1: Math.max(a[2], c[2]) });
-      }
-      return;
-    }
-    let [x, y, z] = target(h);
-    if (cam.mode === "paste") {
-      if (!S.clip) {
-        A.toast(T("Nothing copied yet"));
-        return;
-      }
-      A.pasteAt(x, z, y);
-      A.afterEdit();
-      return;
+    let x = h.x, y = h.y, z = h.z;
+    if (!h.ground) {
+      x += h.n[0];
+      y += h.n[1];
+      z += h.n[2];
     }
     if (!A.inb(x, y, z)) {
-      S.expShift = [0, 0, 0];
-      if (!A.expandFor(x, y, z)) {
-        A.toast(T("Outside the structure size"));
-        return;
-      }
-      const sh = S.expShift || [0, 0, 0];
-      x += sh[0];
-      y += sh[1];
-      z += sh[2];
+      A.toast(T("Outside the structure size"));
+      return;
     }
     if (S.grid[A.gi(x, y, z)]) return;
-    S.placeCtx = { n: h.ground ? [0, 1, 0] : h.n, yaw: cam.yaw };
     A.beginOp();
     A.place(x, y, z, A.palIdx(S.cur));
     A.endOp();
-    S.placeCtx = null;
     A.afterEdit();
   }
 
@@ -477,9 +402,43 @@
   }
 
   function mkBar() {
+    bar = document.createElement("div");
+    bar.className = "s3-bar";
+    bar.innerHTML = `<div class="s3-seg" id="s3Mode"><button data-m="place" title="${T("Place blocks")}">${ic("place")}<span>${T("Place")}</span></button><button data-m="remove" title="${T("Remove blocks")}">${ic("remove")}<span>${T("Remove")}</span></button><button data-m="pick" title="${T("Pick block")}">${ic("pick")}<span>${T("Pick")}</span></button></div>
+<button class="s3-b" id="s3Cut" title="${T("Cut at current layer")}">${ic("cut")}<span>${T("Layer")}</span></button>
+<button class="s3-b" id="s3Rot" title="${T("Rotate view")}">${ic("rot")}</button>
+<button class="s3-b" id="s3Reset" title="${T("Reset camera")}">${ic("reset")}</button>`;
+    cv.parentElement.appendChild(bar);
     hint = document.createElement("div");
     hint.className = "s3-hint";
     cv.parentElement.appendChild(hint);
+    const sync = () => {
+      bar.querySelectorAll("#s3Mode button").forEach((b) => b.classList.toggle("on", b.dataset.m === cam.mode));
+      bar.querySelector("#s3Cut").classList.toggle("on", !!A.S.cut);
+    };
+    bar.querySelector("#s3Mode").onclick = (e) => {
+      const b = e.target.closest("[data-m]");
+      if (b) {
+        cam.mode = b.dataset.m;
+        sync();
+      }
+    };
+    bar.querySelector("#s3Cut").onclick = () => {
+      A.S.cut = !A.S.cut;
+      const c = root.querySelector("#stCut");
+      if (c) c.checked = A.S.cut;
+      sync();
+      redraw();
+    };
+    bar.querySelector("#s3Rot").onclick = () => {
+      cam.yaw += Math.PI / 2;
+      redraw();
+    };
+    bar.querySelector("#s3Reset").onclick = () => {
+      Object.assign(cam, { yaw: 0.78, pitch: 0.62, zoom: 1, px: 0, py: 0 });
+      redraw();
+    };
+    sync();
   }
 
   function show(v) {
@@ -504,5 +463,5 @@
     on = !!api.S.mode3;
     if (on) redraw();
   });
-  window.FD_S3 = { redraw, show, cam, setMode: (m) => { cam.mode = m; },  get hits() { return nF; } };
+  window.FD_S3 = { redraw, show, cam, get hits() { return nF; } };
 })();

@@ -17,7 +17,7 @@ const indentUnit = () => " ".repeat(editorSettings.tabSize || 2);
 function ensureDom() {
   if (ta) return;
   const host = $("#editorEl");
-  host.innerHTML = '<div class="ed-code" id="codeView" hidden><div class="ed-scroll" id="scrollEl"><div class="ed-doc" id="docEl"><div class="ed-gutter" id="gutterEl"><pre class="ed-nums" id="numsEl"></pre><div class="ed-marks" id="marksEl"></div></div><div class="ed-wrap" id="wrapEl"><div class="ed-curline" id="curLine"></div><pre class="ed-hl" id="hlEl" aria-hidden="true"></pre><textarea id="codeArea" class="ed-ta" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="enter" aria-label="Editor de c\xF3digo"></textarea></div></div></div></div><div class="ed-other" id="otherView" hidden></div>';
+  host.innerHTML = '<div class="ed-code" id="codeView" hidden><div class="ed-scroll" id="scrollEl"><div class="ed-doc" id="docEl"><div class="ed-gutter" id="gutterEl"><pre class="ed-nums" id="numsEl"></pre><div class="ed-marks" id="marksEl"></div></div><div class="ed-wrap" id="wrapEl"><div class="ed-curline" id="curLine"></div><pre class="ed-hl" id="hlEl" aria-hidden="true"></pre><div id="ghostEl" class="ed-ghost" aria-hidden="true" hidden></div><textarea id="codeArea" class="ed-ta" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="enter" aria-label="Editor de c\xF3digo"></textarea></div></div></div></div><div class="ed-other" id="otherView" hidden></div>';
   codeView = $("#codeView");
   otherView = $("#otherView");
   scrollEl = $("#scrollEl");
@@ -67,7 +67,7 @@ function layoutEditor() {
 function applySettings(first) {
   const app = $("#app");
   app.style.setProperty("--fs", editorSettings.fontSize + "px");
-  app.style.setProperty("--lh", Math.round(editorSettings.fontSize * 1.6) + "px");
+  app.style.setProperty("--lh", Math.round(editorSettings.fontSize * 1.45) + "px");
   app.style.setProperty("--tab", editorSettings.tabSize);
   app.classList.toggle("no-nums", !editorSettings.lineNumbers);
   if (!first && ta) {
@@ -479,6 +479,14 @@ function runLint() {
     diags = editorSettings.lint ? EC.lint(ta.value, lang, { acorn: window.acorn, toks, name: curNode.name }) : [];
   } catch (e) {
     diags = [];
+  }
+  if (editorSettings.lint && window.FD_CHECK && curNode) {
+    try {
+      const cid = curNode.id, cv = ta.value;
+      FD_CHECK.setOverrides(() => { const o = {}; o[cid] = cv; return o; });
+      FD_CHECK.run();
+      diags = diags.concat(FD_CHECK.forNode(cid)).sort((a, b) => a.from - b.from || EC.SEV_RANK[b.sev] - EC.SEV_RANK[a.sev]);
+    } catch (e) { }
   }
   paint();
   renderStatus();
@@ -899,6 +907,8 @@ function updateCursor() {
     m.className = "st-msg" + (d ? " sev-" + d.sev : "");
     m.innerHTML = d ? '<span class="st-ic">' + (d.sev === "error" ? ICONS.err : d.sev === "warn" ? ICONS.warnTri : ICONS.infoC) + '</span><span class="st-tx">' + escapeHtml(d.msg) + "</span>" : "";
   }
+  if (!ac.open) scheduleGhost();
+  else clearGhost();
 }
 function diagAtCaret() {
   if (!diags.length || !ta) return null;
@@ -1011,11 +1021,51 @@ function applyFix(d) {
   ensureCaretVisible();
 }
 const KIND_INFO = { m: ["\u0192", "k-m", "m\xE9todo"], p: ["P", "k-p", "propiedad"], e: ["\u26A1", "k-e", "evento"], c: ["C", "k-c", "clase"], k: ["K", "k-k", "constante"], s: ["S", "k-s", "fragmento"], v: ["V", "k-v", "variable"], w: ["W", "k-w", "palabra clave"], f: ["/", "k-f", "comando"] };
+const ghost = { text: "", from: 0, t: null };
+function clearGhost() {
+  clearTimeout(ghost.t);
+  ghost.text = "";
+  const el = $("#ghostEl");
+  if (el) {
+    el.textContent = "";
+    el.hidden = true;
+  }
+}
+function scheduleGhost() {
+  clearTimeout(ghost.t);
+  ghost.t = setTimeout(updateGhost, 45);
+}
+function updateGhost() {
+  if (!ta || !curNode || ta.selectionStart !== ta.selectionEnd || ac.open) {
+    clearGhost();
+    return;
+  }
+  const src = ta.value, caret = ta.selectionStart;
+  if (!EC.predictGhost) {
+    clearGhost();
+    return;
+  }
+  const pred = EC.predictGhost(src, caret, lang);
+  if (!pred || !pred.text) {
+    clearGhost();
+    return;
+  }
+  ghost.text = pred.text;
+  ghost.from = caret;
+  const el = $("#ghostEl");
+  if (!el) return;
+  el.textContent = pred.text;
+  const p = caretXY(caret);
+  el.style.left = p.x + "px";
+  el.style.top = p.y + "px";
+  el.hidden = false;
+}
 function closeAc() {
   ac.open = false;
   ac.items = [];
   const e = $("#acEl");
   if (e) e.hidden = true;
+  scheduleGhost();
 }
 function maybeSuggest(force) {
   clearTimeout(acT);
@@ -1048,6 +1098,7 @@ function doSuggest(force) {
   ac.items = res.items;
   ac.idx = 0;
   ac.open = true;
+  clearGhost();
   renderAc();
   positionAc();
 }
@@ -1351,6 +1402,7 @@ function bindEditor() {
   });
   scrollEl.addEventListener("scroll", () => {
     if (ac.open && !isTouch()) positionAc();
+    if (ghost.text) updateGhost();
     closeDiagPopover();
   }, { passive: true });
   marks.addEventListener("click", (e) => {
@@ -1458,10 +1510,24 @@ function onKeyDown(e) {
   }
   if (k === "Tab" && !mod) {
     e.preventDefault();
+    if (ghost.text) {
+      const gText = ghost.text;
+      clearGhost();
+      ta.setRangeText(gText, ta.selectionStart, ta.selectionEnd, "end");
+      changed("edit");
+      paint();
+      updateCursor();
+      return;
+    }
     indentSel(e.shiftKey);
     return;
   }
   if (k === "Escape") {
+    if (ghost.text) {
+      e.preventDefault();
+      clearGhost();
+      return;
+    }
     if (findOpen) closeFind();
     closeSnip();
   }
