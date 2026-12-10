@@ -3223,8 +3223,10 @@ button {
 
 /* ===== v2: barra FireCode AI, menu inferior, tactil ===== */
 img[src$="ic1.jpg"] { border-radius: 22%; object-fit: cover; }
+@media (min-width: 861px) {
 .ed-side { width: var(--side-w, 284px); }
 .ed-app.side-hidden .ed-side { margin-left: calc(var(--side-w, 284px) * -1); }
+}
 .ed-ai-row {
   display: flex; align-items: center; gap: 10px;
   margin: 8px 10px 2px; padding: 9px 12px;
@@ -3256,13 +3258,13 @@ img[src$="ic1.jpg"] { border-radius: 22%; object-fit: cover; }
 .ed-side-resize { position: absolute; top: 0; bottom: 0; right: -3px; width: 7px; cursor: col-resize; z-index: 70; touch-action: none; }
 .ed-side-resize:hover, body.side-dragging .ed-side-resize { background: rgba(76,141,255,.45); }
 body.side-dragging { user-select: none; cursor: col-resize; }
-.ed-side { position: relative; }
+@media (min-width: 861px) { .ed-side { position: relative; } }
 @media (max-width: 860px) { .ed-side-resize { display: none; } }
 
 /* tactil: objetivos de toque grandes */
 @media (pointer: coarse), (max-width: 860px) {
-  .tr-row { min-height: 46px; }
-  .tr-more { width: 44px; height: 44px; border-radius: 12px; margin-right: 2px; opacity: 1; }
+  .tr-row { min-height: 38px; }
+  .tr-more { width: 40px; height: 40px; margin: -4px 0; border-radius: 12px; margin-right: 2px; opacity: 1; }
   .tr-more svg { width: 22px; height: 22px; }
   .tr-chev { width: 26px; height: 26px; }
   .ed-ibtn { width: 44px; height: 44px; }
@@ -3274,3 +3276,13 @@ body.side-dragging { user-select: none; cursor: col-resize; }
   .ed-tab { min-height: 42px; }
   .ed-search input { height: 44px; }
 }
+/* IA: avatar de nube en cada respuesta */
+.chat-msg.assistant { gap: 10px; align-items: flex-start; }
+.chat-msg.assistant .chat-bubble { flex: 1; max-width: calc(100% - 38px); }
+.chat-av { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(76,141,255,.14); border: 1px solid rgba(76,141,255,.35); margin-top: 1px; }
+.chat-av svg { width: 20px; height: 20px; display: block; }
+.chat-av.busy { animation: chatAvPulse 1.2s ease-in-out infinite; }
+.chat-av.busy svg { animation: chatAvBob 1.2s ease-in-out infinite; }
+@keyframes chatAvPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(76,141,255,.55); } 50% { box-shadow: 0 0 0 7px rgba(76,141,255,0); } }
+@keyframes chatAvBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.chat-typing { display: flex; align-items: center; gap: 8px; color: var(--text-dim); font-size: 13px; padding-top: 5px !important; }

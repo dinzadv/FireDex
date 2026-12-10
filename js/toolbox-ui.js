@@ -36,21 +36,24 @@
     return '<section class="tbx-sec"><h3>' + esc(title) + "</h3><" + tag + ">" + items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</" + tag + "></section>";
   }
 
+  var ACCENT = {"textures": "#c075f0", "blocks": "#c8a06a", "hud": "#6cc4e8", "mobs": "#52c25a", "structures": "#3fc0b0", "models": "#ff8f3f", "uuid": "#a07cf2", "jsonfmt": "#f0a24a", "colors": "#ee7aa0", "snippets": "#5bb6ff", "manifest": "#ffc233", "imgjson": "#ff7f9e"};
   function renderDetail(t) {
     var m = meta(t.id), d = (m && m.d) || {};
-    var banner = m && m.banner ? '<img src="' + esc(url(m.banner)) + '" alt="" draggable="false">' : '<div class="tbx-banner-ico">' + t.icon + "</div>";
+    var acc = ACCENT[t.id] || "#4c8dff";
+    var banner = m && m.banner ? '<img src="' + esc(url(m.banner)) + '" alt="" draggable="false">' : "";
     var main = overlay.querySelector("#tbxDetail");
     main.innerHTML =
-      '<div class="tbx-scroll">' +
-        '<figure class="tbx-banner">' + banner + "</figure>" +
-        '<div class="tbx-title"><h2>' + esc(nameOf(t)) + "</h2>" + (isBeta(t) ? '<span class="tbx-beta">BETA</span>' : "") + "</div>" +
-        '<div class="tbx-by"><span>By FireDex Team</span><i class="tbx-ver" title="' + tx("Verified", "Verificado") + '">' + ico("verified") + "</i></div>" +
+      '<div class="tbx-scroll" style="--acc:' + acc + '">' +
+        '<div class="tbx-hero"><figure class="tbx-banner">' + banner + '</figure><div class="tbx-cover">' + t.icon + "</div></div>" +
+        '<div class="tbx-body">' +
+        '<div class="tbx-head"><div class="tbx-title"><h2>' + esc(nameOf(t)) + "</h2>" + (isBeta(t) ? '<span class="tbx-beta">BETA</span>' : "") + "</div>" +
+        '<div class="tbx-by"><span>By</span><img class="tbx-by-logo" src="' + esc(url("img/logo-192.png")) + '" alt=""><span>FireDex Team</span><i class="tbx-ver" title="' + tx("Verified", "Verificado") + '">' + ico("verified") + "</i></div></div>" +
         '<p class="tbx-lead">' + esc(sumOf(t)) + "</p>" +
         '<div class="tbx-actions"><button type="button" class="tbx-open" id="tbxOpen">' + tx("Open", "Abrir") + "</button></div>" +
         section(tx("What it does", "Qué hace"), d.what, false) +
         section(tx("How to use it", "Cómo se usa"), d.steps, true) +
         section(tx("Tips", "Consejos"), d.tips, false) +
-      "</div>" +
+      "</div></div>" +
       '<div class="tbx-sticky"><button type="button" class="tbx-open" id="tbxOpen2">' + tx("Open", "Abrir") + " · " + esc(nameOf(t)) + "</button></div>";
     var go = function () { openTool(t); };
     main.querySelector("#tbxOpen").onclick = go;

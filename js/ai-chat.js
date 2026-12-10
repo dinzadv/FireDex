@@ -57,6 +57,7 @@
       ["Create a Bedrock script", "Crea un script de Bedrock"],
       ["Starting…", "Empezando…"],
       ["Thinking…", "Pensando…"],
+      ["Responding…", "Respondiendo…"],
       ["Thinking complete", "Pensamiento completado"],
       ["Reading files…", "Leyendo archivos…"],
       ["AI can make mistakes. Review the code before using it.", "La IA puede equivocarse. Revisa el código antes de usarlo."],
@@ -795,10 +796,18 @@
     return card;
   }
 
+  function aiAvatar(busy) {
+    const a = el("span", "chat-av" + (busy ? " busy" : ""));
+    a.innerHTML = ICON.chat;
+    a.setAttribute("aria-hidden", "true");
+    return a;
+  }
+
   function messageNode(m, index) {
     if (m.hidden) return null;
     const row = el("div", "chat-msg " + (m.role === "user" ? "user" : "assistant") + (m.error ? " error" : ""));
     const bubble = el("div", "chat-bubble" + (m.plan ? " has-plan" : "") + (m.streaming ? " streaming" : ""));
+    if (m.role === "assistant") row.appendChild(aiAvatar(!!m.streaming));
     if (m.role === "assistant") {
       if (m.error) {
         const head = el("div", "chat-who");
@@ -878,9 +887,10 @@
     }
     if (sending && !messages.some((m) => m.streaming && !m.hidden)) {
       const row = el("div", "chat-msg assistant");
+      row.appendChild(aiAvatar(true));
       const bubble = el("div", "chat-bubble chat-typing");
       bubble.appendChild(el("span", "chat-dot"));
-      bubble.appendChild(el("span", "", sendingLabel || T("Thinking…")));
+      bubble.appendChild(el("span", "", sendingLabel || T("Responding…")));
       row.appendChild(bubble);
       els.body.appendChild(row);
     }

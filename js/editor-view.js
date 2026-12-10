@@ -1697,6 +1697,7 @@ function showSettingsModal() {
     const prev = () => { const f = FONT_STACKS[editorSettings.fontFamily] || FONT_STACKS.jetbrains, p = $("#fontPrev", m); if (p) { p.style.setProperty("--mono", f.css); p.style.setProperty("--fs", editorSettings.fontSize + "px"); p.style.webkitFontSmoothing = f.pixel ? "none" : ""; } };
     $("#fontSel", m).onchange = (ev) => {
       editorSettings.fontFamily = ev.target.value;
+      editorSettings.fontSet = true;
       const f = FONT_STACKS[editorSettings.fontFamily];
       editorSettings.fontSize = f.size;
       $("#fsVal", m).textContent = editorSettings.fontSize;

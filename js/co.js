@@ -45,11 +45,14 @@ const FONT_STACKS = {
   consolas: { name: "Consolas", css: 'Consolas, "Cascadia Code", "Courier New", monospace', size: 14 },
   system: { name: "Sistema", css: 'ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Liberation Mono", monospace', size: 14 }
 };
-const EDITOR_DEFAULTS = { fontFamily: "jetbrains", autocomplete: true, autoClose: true, lineNumbers: true, fontSize: 14, tabSize: 2, autoSave: true, lint: true, mcHints: true };
+const EDITOR_DEFAULTS = { fontFamily: "minecraft", autocomplete: true, autoClose: true, lineNumbers: true, fontSize: 16, tabSize: 2, autoSave: true, lint: true, mcHints: true };
 let editorSettings = loadEditorSettings();
 function loadEditorSettings() {
   try {
-    return Object.assign({}, EDITOR_DEFAULTS, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
+    const sv = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    const st = Object.assign({}, EDITOR_DEFAULTS, sv);
+    if (!sv.fontSet) { st.fontFamily = "minecraft"; st.fontSize = 16; }
+    return st;
   } catch (e) {
     return Object.assign({}, EDITOR_DEFAULTS);
   }
@@ -189,7 +192,7 @@ const FOLDER_ICON_BY_NAME = {
   docs: "folder-content"
 };
 function fileIconName(m, node) {
-  return FD_FI.fileName(node && node.name, m.path, m.isModel);
+  return FD_FI.fileName(node && node.name, m.path, m.isModel, node && node.content);
 }
 function pathOf(node) {
   return typeof node === "object" && node.id ? getNodePath(node.id) || node.name : String(node);
@@ -517,7 +520,7 @@ function deleteProjectModal() {
 function moveFileModal(arg125) {
   const list6 = [];
   (function helper(arg119, arg120) {
-    arg119.type === "folder" && (list6.push({ "id": arg119.id, "name": arg119.id === "root" ? state.name : arg119.name, "depth": arg120 }), arg119.children.forEach((arg118) => {
+    arg119.type === "folder" && (list6.push({ "node": arg119, "id": arg119.id, "name": arg119.id === "root" ? state.name : arg119.name, "depth": arg120 }), arg119.children.forEach((arg118) => {
       if (arg118.type === "folder") helper(arg118, arg120 + 1);
     }));
   })(state.root, 0);
@@ -526,8 +529,8 @@ function moveFileModal(arg125) {
     const folderPickListEl = arg124.querySelector("#folderPickList");
     list6.forEach((arg122) => {
       const divEl7 = document.createElement("div");
-      divEl7.className = "folder-pick-item" + (arg122.id === v112 ? " active" : ""), divEl7.style.paddingLeft = 13 + arg122.depth * 16 + "px", divEl7.innerHTML = ICONS_CLASSIC.folderClosed + "<span>" + arg122.name + "</span>", divEl7.onclick = () => {
-        v112 = arg122.id, folderPickListEl.querySelectorAll(".folder-pick-item").forEach((arg121) => arg121.classList.remove("active")), divEl7.classList.add("active");
+      divEl7.className = "folder-pick-item" + (arg122.id === v112 ? " active" : ""), divEl7.style.paddingLeft = 13 + arg122.depth * 16 + "px", divEl7.innerHTML = '<img class="fp-ico" alt="" draggable="false" src="' + FD_FI.folderUrl(arg122.node, arg122.id === v112) + '"><span>' + arg122.name + "</span>", divEl7.onclick = () => {
+        v112 = arg122.id, folderPickListEl.querySelectorAll(".folder-pick-item").forEach((arg121) => { arg121.classList.remove("active"); const im = arg121.querySelector(".fp-ico"); if (im) im.src = im.src.replace(/-open\.svg$/, ".svg"); }), divEl7.classList.add("active"), divEl7.querySelector(".fp-ico").src = FD_FI.folderUrl(arg122.node, true);
       }, folderPickListEl.appendChild(divEl7);
     }), arg124.querySelector("#moveCancel").onclick = closeModal, arg124.querySelector("#moveConfirm").onclick = () => {
       const v113 = findNode(arg125), v114 = findParent(arg125), v115 = findNode(v112);

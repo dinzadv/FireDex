@@ -33,8 +33,27 @@
     "3d": "models", mcfunction: "functions", lang: "texts", css: "css", html: "html", sass: "css", font: "fonts", database: "data"
   };
   function extOf(n) { var i = n.lastIndexOf("."); return i > 0 || (i === 0 && n.length > 1) ? n.slice(i + 1).toLowerCase() : ""; }
-  function fileName(name, path, isModel) {
+  /* detecta el tipo de un JSON de Minecraft por su contenido */
+  function detect(content) {
+    if (typeof content !== "string" || content.length < 8 || content.charAt(0) === "d" && content.indexOf("data:") === 0) return null;
+    var h = content.slice(0, 6000);
+    if (/"minecraft:(client_)?entity"/.test(h)) return "entity";
+    if (/"minecraft:block"/.test(h)) return "block";
+    if (/"minecraft:item"/.test(h)) return "item";
+    if (/"minecraft:recipe_/.test(h)) return "recipe";
+    if (/"minecraft:geometry"/.test(h)) return "3d";
+    if (/"animation_controllers"/.test(h)) return "animation";
+    if (/"animations"\s*:/.test(h) && /"format_version"/.test(h)) return "animation";
+    if (/"pools"\s*:/.test(h)) return "loot";
+    if (/"minecraft:spawn_rules"/.test(h)) return "spawn";
+    if (/"minecraft:feature|"minecraft:[a-z_]+_feature"/.test(h)) return "feature";
+    return null;
+  }
+  var KIND_ICON = { entity: "entity", block: "minecraft", item: "minecraft", recipe: "minecraft", "3d": "3d", animation: "animation", loot: "loot", spawn: "entity", feature: "json" };
+  var KIND_FOLDER = { entity: "entities", block: "blocks", item: "items", recipe: "recipes", "3d": "models", animation: "animations", loot: "loot", spawn: "spawn", feature: "features" };
+  function fileName(name, path, isModel, content) {
     var l = String(name || "").toLowerCase(), p = String(path || name || "").toLowerCase();
+    if (l !== "manifest.json" && /\.json$/.test(l) && content) { var dk = detect(content); if (dk) return KIND_ICON[dk]; }
     if (l === "manifest.json") return "manifest";
     if (l === "level.dat" || l === "level.dat_old" || l === "levelname.txt") return "level";
     if (isModel || /\.(geo|model)\.json$/.test(l)) return "3d";
@@ -60,7 +79,8 @@
     var cnt = {}, best = null, n = 0;
     kids.forEach(function (k) {
       if (k.type === "folder") return;
-      var t = BY_CONTENT[fileName(k.name, k.name, false)]; if (!t) return;
+      var dk = /\.json$/.test(String(k.name).toLowerCase()) && k.content ? detect(k.content) : null;
+      var t = dk ? KIND_FOLDER[dk] : BY_CONTENT[fileName(k.name, k.name, false)]; if (!t) return;
       cnt[t] = (cnt[t] || 0) + 1; n++;
     });
     Object.keys(cnt).forEach(function (t) { if (!best || cnt[t] > cnt[best]) best = cnt[t] === undefined ? best : t; });
