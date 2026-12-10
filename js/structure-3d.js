@@ -51,14 +51,14 @@
     const base = A.baseOf(str), e = A.tx(base);
     return { base, e };
   }
-
+  // Textura de una cara concreta (up/down/north/south/east/west) con su tinte ya aplicado
   const DIRN = [[0, 1, 0, "up"], [0, -1, 0, "down"], [1, 0, 0, "east"], [-1, 0, 0, "west"], [0, 0, 1, "south"], [0, 0, -1, "north"]];
   function faceTile(e, fi) {
     if (!e || !e.faces) return e && (e.tile || e.img) || null;
     const f = e.faces[DIRN[fi][3]];
     return f && f.tile || null;
   }
-
+  // Dibuja un paralelogramo texturizado: origen (ox,oy,oz) + u + v en coordenadas de mundo
   function texQuad(g, dpr, o, u, v, img, rect, shade) {
     proj(o[0], o[1], o[2], P2, 0);
     proj(o[0] + u[0], o[1] + u[1], o[2] + u[2], P2, 2);

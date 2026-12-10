@@ -2,31 +2,31 @@
 <html lang="es" class="hm-root"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#111114">
 <title>Inicio · FireDex</title><meta name="description" content="FireDex: editor de código, modelador 3D y animaciones para addons de Minecraft Bedrock, todo en tu navegador.">
-<link rel="icon" type="image/png" href="/img/logo-64.png"><link rel="apple-touch-icon" href="/img/logo-192.png">
-<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/pixel.css"><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/home.css">
-<script src="/js/diag.js"></script><script src="/js/i18n.js"></script></head>
+<link rel="icon" type="image/png" href="img/logo-64.png"><link rel="apple-touch-icon" href="img/logo-192.png">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/pixel.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/home.css">
+<script src="js/paths.js"></script><script src="js/diag.js"></script><script src="js/i18n.js"></script></head>
 <body class="hm">
 <div class="hm-app" id="hmApp">
 
-  
+  <!-- Barra de actividad: las opciones aparecen a la izquierda en iconos -->
   <nav class="hm-act" id="hmAct" aria-label="Secciones"></nav>
 
-  
+  <!-- Panel lateral -->
   <aside class="hm-side" aria-label="Panel">
     <div class="hm-side-h" id="hmSideH"></div>
     <div class="hm-side-b" id="hmSideB"></div>
   </aside>
 
-  
+  <!-- Zona principal -->
   <main class="hm-main">
     <div class="hm-tabs" id="hmTabs" role="tablist"></div>
     <div class="hm-views">
 
-      
+      <!-- Bienvenida -->
       <section class="hm-view" data-v="inicio">
         <div class="hm-welcome">
           <div class="hm-hero">
-            <img src="/img/logo.png" alt="">
+            <img src="img/logo.png" alt="">
             <div><h1>FireDex</h1><p>Editor de addons para Minecraft Bedrock, todo en tu navegador.</p></div>
           </div>
           <div class="hm-cols">
@@ -75,15 +75,15 @@
         </div>
       </section>
 
-      
+      <!-- Herramientas -->
       <section class="hm-view" data-v="tools">
         <div class="hm-welcome">
           <div class="hm-blk">
             <h2 class="hm-h">Herramientas</h2>
             <div class="hm-tools">
               <button class="hm-tool" type="button" data-click="#newModelBtn"><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5 12 12l8-4.5M12 12v9"/></svg></span><div><h3>Modelador 3D</h3><p>Crea modelos y animaciones Bedrock sin necesidad de un addon.</p></div></button>
-              <a class="hm-tool" href="/edit/#toolbox"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Animator</h3><p>Reproduce imágenes, GIF y sprite sheets como animación a pantalla completa.</p></div></a>
-              <a class="hm-tool" href="/edit/#toolbox"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div><h3>ToolBox<span class="badge">En el editor</span></h3><p>Validador de manifest, generador de UUID, versiones y APIs, recetas, loot tables y más.</p></div></a>
+              <a class="hm-tool" href="edit/#toolbox"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Animator</h3><p>Reproduce imágenes, GIF y sprite sheets como animación a pantalla completa.</p></div></a>
+              <a class="hm-tool" href="edit/#toolbox"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div><h3>ToolBox<span class="badge">En el editor</span></h3><p>Validador de manifest, generador de UUID, versiones y APIs, recetas, loot tables y más.</p></div></a>
               <button class="hm-tool" type="button" data-go="comandos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg></span><div><h3>Comandos</h3><p>Sintaxis, ejemplo y botón de copiar para cada comando.</p></div></button>
               <button class="hm-tool" type="button" data-go="guia"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></span><div><h3>Guía</h3><p>Estructura de carpetas y buenas prácticas de un addon.</p></div></button>
             </div>
@@ -91,22 +91,22 @@
         </div>
       </section>
 
-      
+      <!-- Secciones que cargan su contenido dentro del mismo inicio -->
       <section class="hm-view frame" data-v="comandos"></section>
       <section class="hm-view frame" data-v="guia"></section>
       <section class="hm-view frame" data-v="legal"></section>
     </div>
   </main>
 
-  
+  <!-- Barra de estado -->
   <footer class="hm-stat">
     <span>FireDex</span>
     <button type="button" id="versionCard">v1.0.0 · Formatos compatibles</button>
     <span class="sp"></span>
-    <a data-go="legal-terms" href="/terms/">Términos y condiciones</a>
-    <a class="opt" data-go="legal-privacy" href="/privacy/">Privacidad</a>
-    <a class="opt" data-go="legal-cookies" href="/cookies/">Cookies</a>
-    <a class="opt" data-go="legal-legal" href="/legal/">Aviso legal</a>
+    <a data-go="legal-terms" href="terms/">Términos y condiciones</a>
+    <a class="opt" data-go="legal-privacy" href="privacy/">Privacidad</a>
+    <a class="opt" data-go="legal-cookies" href="cookies/">Cookies</a>
+    <a class="opt" data-go="legal-legal" href="legal/">Aviso legal</a>
     <a class="opt" href="mailto:mcforgemx@gmail.com">mcforgemx@gmail.com</a>
   </footer>
 </div>
@@ -114,10 +114,12 @@
 <input type="file" id="addonInput" accept=".mcaddon,.mcpack,.zip" style="display:none">
 <input type="file" id="coverInput" accept="image/*" style="display:none">
 
-<script src="/js/vendor/jszip.min.js"></script>
-<script src="/assets/icons.js"></script>
-<script src="/js/main.js"></script>
-<script src="/js/cookies.js"></script>
+<script src="js/vendor/jszip.min.js"></script>
+<script src="assets/icons.js"></script>
+<script src="js/file-icons.js"></script>
+<script src="js/line-icons.js"></script>
+<script src="js/main.js"></script>
+<script src="js/cookies.js"></script>
 <script>
 (function () {
   "use strict";
@@ -136,13 +138,13 @@
   };
   var svg = function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; };
   var NAV = [["inicio", "Inicio", "home"], ["tools", "Herramientas", "wrench"], ["comandos", "Comandos", "terminal"], ["guia", "Guía", "book"], ["legal", "Términos y legal", "doc"]];
-  var LEGAL = [["terms", "Términos y condiciones", "/terms/"], ["privacy", "Privacidad", "/privacy/"], ["cookies", "Cookies", "/cookies/"], ["legal", "Aviso legal", "/legal/"]];
+  var LEGAL = [["terms", "Términos y condiciones", "terms/"], ["privacy", "Privacidad", "privacy/"], ["cookies", "Cookies", "cookies/"], ["legal", "Aviso legal", "legal/"]];
   var GUIDE = [["inicio", "Inicio rápido"], ["proyectos", "Proyectos y datos"], ["addon", "Estructura de un addon"], ["editor", "Editor de código"], ["modelador", "Modelador 3D"], ["animaciones", "Animaciones"], ["integracion", "Integración con el addon"], ["atajos", "Atajos"], ["dev", "Para desarrolladores"], ["problemas", "Problemas y límites"], ["tools", "Herramientas"]];
   var TITLES = { inicio: "Inicio", tools: "Herramientas", comandos: "Comandos", guia: "Guía", legal: "Términos y legal" };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  $("#hmAct").innerHTML = '<a class="hm-brand" href="/" title="FireDex"><img src="/img/logo.png" alt="FireDex"></a>' +
+  $("#hmAct").innerHTML = '<a class="hm-brand" href="./" title="FireDex"><img src="img/logo.png" alt="FireDex"></a>' +
     NAV.map(function (n) { return '<button class="hm-ab" type="button" data-go="' + n[0] + '" data-nav="' + n[0] + '" title="' + n[1] + '" aria-label="' + n[1] + '">' + svg(n[2]) + '</button>'; }).join("") +
     '<span class="sp"></span><button class="hm-ab" type="button" id="hmSettings" title="Ajustes" aria-label="Ajustes">' + svg("gear") + '</button>';
 
@@ -164,7 +166,7 @@
         '<div class="hm-grp">Legal</div>' + LEGAL.map(function (l) { return item(l[1], "doc", 'data-go="legal-' + l[0] + '"'); }).join("");
     } else if (st.v === "tools") {
       b = '<div class="hm-grp">Disponibles</div>' + item("Modelador 3D", "cube", 'data-click="#newModelBtn"') +
-        '<a class="hm-it" href="/edit/#toolbox">' + svg("film") + '<span>Animator</span></a><a class="hm-it" href="/edit/#toolbox">' + svg("wrench") + '<span>ToolBox</span></a>' +
+        '<a class="hm-it" href="edit/#toolbox">' + svg("film") + '<span>Animator</span></a><a class="hm-it" href="edit/#toolbox">' + svg("wrench") + '<span>ToolBox</span></a>' +
         '<div class="hm-note">El ToolBox vive dentro del editor: incluye el validador de manifest, el generador de UUID, versiones y APIs, recetas, loot tables y más.</div>';
     } else if (st.v === "comandos") {
       b = '<div class="hm-grp">Referencia</div>' + item("Lista de comandos", "terminal", "", 1) + '<div class="hm-note">Más de 30 comandos con sintaxis, ejemplo y botón de copiar.</div>';
@@ -191,8 +193,8 @@
     var st = parse();
     $$(".hm-ab[data-nav]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-nav") === st.v); });
     $$(".hm-view").forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-v") === st.v); });
-    if (st.v === "comandos") frame("comandos", "/commands/?embed=1");
-    if (st.v === "guia") frame("guia", "/guide/?embed=1" + (st.s ? "#" + st.s : ""));
+    if (st.v === "comandos") frame("comandos", "commands/?embed=1");
+    if (st.v === "guia") frame("guia", "guide/?embed=1" + (st.s ? "#" + st.s : ""));
     if (st.v === "legal") frame("legal", LEGAL.filter(function (l) { return l[0] === st.s; })[0][2] + "?embed=1");
     side(st); tabs(st);
     document.title = (st.v === "inicio" ? "Inicio" : TITLES[st.v]) + " · FireDex";
@@ -207,6 +209,7 @@
   });
   window.addEventListener("hashchange", render);
 
+  /* Ajustes */
   function lang() { return window.FD_I18N ? window.FD_I18N.get() : "es"; }
   function settings() {
     if ($(".hm-modal-back")) return;

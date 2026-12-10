@@ -1,9 +1,16 @@
-
-
+/* FireDex · assets de Minecraft para el creador de estructuras.
+ *
+ * Orden de búsqueda de cada archivo:
+ *   1) /mc/…  → repositorio propio dentro de la web (lo genera tools/sync-mc-assets.mjs)
+ *   2) jsDelivr  → Mojang/bedrock-samples (sin límite de API, con CORS)
+ *   3) raw.githubusercontent.com → último recurso
+ * Si /mc/manifest.json no existe, el manifest se construye al vuelo con blocks.json +
+ * terrain_texture.json del resource pack oficial, así que funciona incluso sin repositorio local.
+ */
 (function () {
   "use strict";
   const R = window.FD_MCRESOLVE;
-  const LOCAL = "/mc/";
+  const LOCAL = FD_URL("mc/");
   const CDN = [
     "https://cdn.jsdelivr.net/gh/Mojang/bedrock-samples@main/resource_pack/",
     "https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/"
@@ -22,11 +29,12 @@
     raf = requestAnimationFrame(() => {
       raf = 0;
       hooks.forEach((f) => {
-        try { f(); } catch (e) {   }
+        try { f(); } catch (e) { /* un hook roto no debe romper el resto */ }
       });
     });
   }
 
+  // ---------- red ----------
   const getText = (u) => fetch(u).then((r) => {
     if (!r.ok) throw new Error(u + " " + r.status);
     return r.text();
@@ -41,7 +49,7 @@
         localOk = true;
         origin = "local";
       }
-    } catch (e) {   }
+    } catch (e) { /* sin repositorio local */ }
     if (!localOk) {
       try {
         const rel = ["blocks.json", "textures/terrain_texture.json", "textures/item_texture.json"];
@@ -50,12 +58,13 @@
           M = R.buildManifest({ blocks: t[0], terrain: t[1], items: t[2] });
           origin = "cdn";
         }
-      } catch (e) {   }
+      } catch (e) { /* se usará la lista antigua de nombres */ }
     }
     if (M.files) fileSet = new Set(M.files);
     fire();
   })();
 
+  // ---------- imágenes ----------
   const IMG = new Map();
   function tryImg(u) {
     return new Promise((res) => {
@@ -69,7 +78,7 @@
       i.src = u;
     });
   }
-
+  // path sin extensión, p. ej. "textures/blocks/stone". guess=true → nombre adivinado (se omite si el repo lo lista y no existe)
   function loadImg(path, guess) {
     if (!path) return Promise.resolve(null);
     if (guess && fileSet && !fileSet.has(path)) return Promise.resolve(null);
@@ -84,6 +93,7 @@
     return p;
   }
 
+  // ---------- tiles (cuadrado) y tintes ----------
   const mkCanvas = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -96,7 +106,7 @@
     const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c || "");
     return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [255, 255, 255];
   }
-
+  // Devuelve un canvas/imagen cuadrado listo para dibujar (recorta tiras animadas y aplica tinte)
   function tileOf(img, tint, mode) {
     if (!img) return null;
     const key = tint ? tint + "|" + mode : "";
@@ -121,7 +131,7 @@
           }
           g.putImageData(d, 0, 0);
         } catch (e) {
-          out = square ? img : c;
+          out = square ? img : c; // canvas contaminado: sin tinte
         }
       }
     }
@@ -157,8 +167,9 @@
     }
   }
 
+  // ---------- resolución de bloques ----------
   const dd = () => window.FD_STRUCT_DATA;
-
+  // nombres que en blocks.json aparecen con la clave antigua
   const ALIAS = { grass_block: ["grass"], mycelium: ["mycelium"], dirt_path: ["grass_path"], oak_planks: ["planks"], stone_bricks: ["stonebrick"], brick_block: ["brick_block"] };
   function candidates(id) {
     const out = [], seen = new Set();
@@ -235,6 +246,7 @@
     e.url = faces.up.img && faces.up.img.__url;
   }
 
+  // ---------- formas ----------
   const CROSS = /^(sapling|.*_sapling|.*_tulip|dandelion|poppy|blue_orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|wither_rose|torchflower|red_flower|yellow_flower|tallgrass|short_grass|fern|deadbush|dead_bush|torch|redstone_torch|soul_torch|brown_mushroom|red_mushroom|sweet_berry_bush|reeds|sugar_cane|bush|firefly_bush|crimson_roots|warped_roots|hanging_roots|nether_sprouts|crimson_fungus|warped_fungus)$/;
   function shapeOf(id) {
     if (/^(chest|trapped_chest|ender_chest)$/.test(id)) return "chest";
@@ -255,7 +267,7 @@
     });
     return o;
   }
-
+  // rota k·90° en horizontal alrededor del centro del bloque (este→sur→oeste→norte)
   const rotP = (p, k) => {
     let x = p[0] - 0.5, z = p[2] - 0.5;
     for (let i = 0; i < k; i++) {
@@ -281,6 +293,7 @@
   const DIRK = { east: 0, south: 1, west: 2, north: 3 };
   const FACEK = { north: 0, east: 1, south: 2, west: 3 };
 
+  // Marcos de cara de un cubo completo (misma convención que el visor 3D)
   const CUBE = {
     up: { n: [0, 1, 0], o: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] },
     down: { n: [0, -1, 0], o: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1] },
@@ -298,6 +311,7 @@
     return n[a] > 0 ? o[a] >= 0.999 : o[a] <= 0.001;
   }
 
+  // Caras de una caja con textura de bloque (se recorta como en el juego)
   function blockFaces(box, faces) {
     const out = [];
     F6.forEach((dir) => {
@@ -318,6 +332,7 @@
     return out;
   }
 
+  // Caras de una caja de modelo de entidad (despliegue estándar de Minecraft; frente = norte)
   function entFaces(box, img, k) {
     const sc = (img.naturalWidth || img.width) / 64;
     const [u0, v0, W, H, D] = box.uv;
@@ -351,6 +366,7 @@
     return e;
   }
 
+  // Devuelve { faces:[…], quads:[…] } o null si es un cubo normal o aún no hay textura.
   const MC = new Map();
   const chestPath = (id) => "textures/entity/chest/" + (id === "trapped_chest" ? "trapped" : id === "ender_chest" ? "ender" : "normal");
   function model(base, st) {
@@ -404,6 +420,7 @@
     return { faces, quads: null };
   }
 
+  // ---------- iconos isométricos para la paleta ----------
   const ICON = new Map();
   function icon(base, st) {
     const e = entry(base), id = e.id, shape = shapeOf(id);
@@ -441,13 +458,14 @@
       r.canvas = c;
       try {
         r.url = c.toDataURL("image/png");
-      } catch (err) {   }
+      } catch (err) { /* canvas contaminado */ }
       fire();
       return r;
     }).catch(() => r);
     return r;
   }
 
+  // ---------- items ----------
   const ITM = new Map();
   function item(name) {
     let r = ITM.get(name);
@@ -464,6 +482,7 @@
     return r;
   }
 
+  // ---------- diagnóstico: FD_MC.coverage() en la consola ----------
   async function coverage(list) {
     await ready;
     const ids = (list || (dd() ? dd().BLOCKS : [])).map(short);

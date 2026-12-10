@@ -25,6 +25,7 @@
   });
 })();
 
+/* Modo incrustado: las páginas se muestran dentro del nuevo inicio sin cabecera ni pie */
 (function () {
   try {
     if (!/[?&]embed=1/.test(location.search)) return;
@@ -34,10 +35,12 @@
       var a = e.target.closest && e.target.closest('a[href]');
       if (!a) return;
       var h = a.getAttribute('href') || '';
-      if (h.charAt(0) !== '/' || h.indexOf('//') === 0) return;
+      if (!h || h.charAt(0) === '#' || /^[a-z][a-z0-9+.-]*:/i.test(h) || h.indexOf('//') === 0) return;
+      var u = new URL(h, location.href), rp = new URL(window.FD_ROOT || '/', location.href).pathname;
+      if (u.origin !== location.origin || u.pathname.indexOf(rp) !== 0) return;
       e.preventDefault();
-      var path = h.split('#')[0].split('?')[0];
-      parent.location.href = (h.indexOf('#') < 0 && MAP[path]) ? MAP[path] : h;
+      var path = '/' + u.pathname.slice(rp.length);
+      parent.location.href = (!u.hash && MAP[path]) ? new URL('.' + MAP[path], window.FD_ROOT || location.href).href : u.href;
     }, true);
   } catch (err) {}
 })();

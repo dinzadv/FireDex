@@ -37,7 +37,14 @@ Object.assign(ICONS, {
   term: sv('<path d="m5 8 4 4-4 4M12 17h7"/>'),
   snapshot: sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')
 });
-const EDITOR_DEFAULTS = { autocomplete: true, autoClose: true, lineNumbers: true, fontSize: 14, tabSize: 2, autoSave: true, lint: true, mcHints: true };
+Object.assign(ICONS, window.FD_LINE.ICONS);
+const FONT_STACKS = {
+  jetbrains: { name: "JetBrains Mono", css: '"JetBrains Mono", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace', size: 14 },
+  minecraft: { name: "Minecraft", css: '"Minecraft Mono", "JetBrains Mono", Consolas, monospace', size: 16, pixel: true },
+  consolas: { name: "Consolas", css: 'Consolas, "Cascadia Code", "Courier New", monospace', size: 14 },
+  system: { name: "Sistema", css: 'ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Liberation Mono", monospace', size: 14 }
+};
+const EDITOR_DEFAULTS = { fontFamily: "jetbrains", autocomplete: true, autoClose: true, lineNumbers: true, fontSize: 14, tabSize: 2, autoSave: true, lint: true, mcHints: true };
 let editorSettings = loadEditorSettings();
 function loadEditorSettings() {
   try {
@@ -181,10 +188,7 @@ const FOLDER_ICON_BY_NAME = {
   docs: "folder-content"
 };
 function fileIconName(m, node) {
-  const lower = String(node && node.name || "").toLowerCase();
-  if (lower === "manifest.json") return "minecraft";
-  if (m.isModel) return "3d";
-  return FILE_ICON_BY_EXT[m.ext] || "document";
+  return FD_FI.fileName(node && node.name, m.path, m.isModel);
 }
 function pathOf(node) {
   return typeof node === "object" && node.id ? getNodePath(node.id) || node.name : String(node);
@@ -264,13 +268,12 @@ function fileIconHtml(node, size) {
   const cls = "fi img" + (size ? " " + size : "");
   if (m.isImage && node.content && node.content.startsWith("data:")) return '<img class="fi-thumb ' + (size || "") + '" src="' + node.content + '" alt="">';
   const icon = fileIconName(m, node);
-  if (icon) return '<span class="' + cls + '"><img src="/img/file-icons/' + icon + '.svg" alt="" draggable="false" loading="lazy"></span>';
+  if (icon) return '<span class="' + cls + '"><img src="' + FD_FI.DIR + icon + '.svg" alt="" draggable="false" loading="lazy"></span>';
   const inner = m.icon && ICONS[m.icon] ? ICONS[m.icon] : escapeHtml(m.label);
   return '<span class="' + cls.replace(" img", "") + (m.icon ? " ico" : "") + (m.label.length > 2 ? " l3" : "") + '" style="--fbg:' + m.bg + ";--ffg:" + m.color + '">' + inner + "</span>";
 }
 function folderIconHtml(node) {
-  const name = FOLDER_ICON_BY_NAME[node.name.toLowerCase()] || "folder-base";
-  return '<span class="fo img"><img src="/img/file-icons/' + name + '.svg" alt="" draggable="false" loading="lazy"></span>';
+  return '<span class="fo img"><img src="' + FD_FI.folderUrl(node, !!node.open) + '" alt="" draggable="false" loading="lazy"></span>';
 }
 function renderFileIcon(node) {
   return fileIconHtml(node);
@@ -390,7 +393,7 @@ async function loadOrCreateProject() {
     const result3 = await getProjectData(v97);
     if (result3) return localStorage.setItem("devstudio_active_project", v97), history.replaceState(null, "", window.location.pathname + "?id=" + v97 + "&name=" + encodeURIComponent(result3.name || "")), { "id": v97, "name": result3.name, "root": result3.root };
   }
-  location.replace(getUrlProjectId() || result2.length ? "/" : "/?new=1");
+  location.replace(getUrlProjectId() || result2.length ? FD_URL("") : FD_URL("?new=1"));
   return new Promise(() => { });
 }
 async function saveState() {
@@ -487,7 +490,7 @@ function deleteProjectModal() {
             localStorage.getItem("devstudio_active_project") === state.id && localStorage.removeItem("devstudio_active_project");
             continue;
           case "1":
-            window.location.href = "/";
+            window.location.href = FD_URL("");
             continue;
           case "2":
             await removeIndexEntry(state.id);
@@ -552,7 +555,7 @@ let cachedDefaultLogo = null;
 async function getDefaultLogoBase64() {
   if (cachedDefaultLogo !== null) return cachedDefaultLogo;
   try {
-    const result4 = await fetch("/img/logo-192.png");
+    const result4 = await fetch(FD_FI.asset("img/logo-192.png"));
     if (!result4.ok) throw new Error("logo not found");
     const result5 = await result4.blob();
     cachedDefaultLogo = await new Promise((arg129, arg130) => {

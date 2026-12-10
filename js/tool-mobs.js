@@ -16,7 +16,7 @@
 
   function open() {
     if (!PAGE() && typeof state !== "undefined" && state && state.id) {
-      const go = () => { location.href = "/mobs/?id=" + encodeURIComponent(state.id); };
+      const go = () => { location.href = FD_URL("mobs/?id=") + + encodeURIComponent(state.id); };
       saveState().then(go, go);
       return;
     }

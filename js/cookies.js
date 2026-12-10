@@ -24,7 +24,7 @@
     d.id = "fdck";
     d.setAttribute("role", "dialog");
     d.setAttribute("aria-label", "Aviso de cookies");
-    d.innerHTML = '<img src="/img/cookie.png" alt=""><div><b>Cookies y almacenamiento local</b><p>FireDex no usa cookies de publicidad ni de seguimiento. Solo guarda tus proyectos y ajustes en este navegador para que el editor funcione.</p><div class="r"><button class="ok" type="button">Entendido</button><a href="/cookies/">M\xE1s informaci\xF3n</a></div></div>';
+    d.innerHTML = '<img src="' + FD_URL("img/cookie.png") + '" alt=""><div><b>Cookies y almacenamiento local</b><p>FireDex no usa cookies de publicidad ni de seguimiento. Solo guarda tus proyectos y ajustes en este navegador para que el editor funcione.</p><div class="r"><button class="ok" type="button">Entendido</button><a href="/cookies/">M\xE1s informaci\xF3n</a></div></div>';
     d.querySelector(".ok").onclick = function() {
       set("1");
       d.remove();

@@ -66,6 +66,15 @@ function layoutEditor() {
 }
 function applySettings(first) {
   const app = $("#app");
+  const ff = FONT_STACKS[editorSettings.fontFamily] || FONT_STACKS.jetbrains;
+  app.style.setProperty("--mono", ff.css);
+  app.classList.toggle("font-pixel", !!ff.pixel);
+  if (document.fonts && document.fonts.load) {
+    const fam = ff.pixel ? "Minecraft Mono" : ff.name;
+    Promise.all([document.fonts.load(editorSettings.fontSize + 'px "' + fam + '"'), document.fonts.load('700 ' + editorSettings.fontSize + 'px "' + fam + '"')]).catch(() => { }).then(() => {
+      if (ta) { measure(); paint(); updateCursor(); layoutEditor(); }
+    });
+  }
   app.style.setProperty("--fs", editorSettings.fontSize + "px");
   app.style.setProperty("--lh", Math.round(editorSettings.fontSize * 1.45) + "px");
   app.style.setProperty("--tab", editorSettings.tabSize);
@@ -177,7 +186,7 @@ function openModelViewer() {
   if (!curNode) return;
   flushEditor();
   saveState().then(() => {
-    location.href = "/model/?id=" + encodeURIComponent(state.id) + "&file=" + encodeURIComponent(curNode.id) + "&name=" + encodeURIComponent(state.name || "");
+    location.href = FD_URL("model/?id=") + + encodeURIComponent(state.id) + "&file=" + encodeURIComponent(curNode.id) + "&name=" + encodeURIComponent(state.name || "");
   });
 }
 function renderChrome() {
@@ -1669,7 +1678,7 @@ function moveCaretBy(dx, dy) {
 }
 function showSettingsModal() {
   const tg = (id, label, desc, key) => '<div class="toggle-line"><div><span>' + label + "</span><small>" + desc + '</small></div><div class="pill-switch' + (editorSettings[key] ? " on" : "") + '" id="' + id + '" data-key="' + key + '" role="switch" tabindex="0"></div></div>';
-  showModal('<div class="modal set-modal"><h3>Ajustes del editor</h3><p>Se guardan en este dispositivo.</p>' + tg("tgAc", "Sugerencias de c\xF3digo", "API de Minecraft, JS/TS y fragmentos", "autocomplete") + tg("tgPair", "Cerrar par\xE9ntesis y comillas", 'Autocompleta (), [], {}, "" y ``', "autoClose") + tg("tgLint", "Advertencias y errores", "Rojo = error, amarillo = posible problema", "lint") + tg("tgNum", "N\xFAmeros de l\xEDnea", "", "lineNumbers") + tg("tgSave", "Guardado autom\xE1tico", "Guarda 0,7 s despu\xE9s de escribir", "autoSave") + '<div class="toggle-line"><div><span>Tama\xF1o de letra</span></div><div class="stepper"><button type="button" id="fsMinus">\u2212</button><b id="fsVal">' + editorSettings.fontSize + '</b><button type="button" id="fsPlus">+</button></div></div><div class="toggle-line"><div><span>Sangr\xEDa</span></div><div class="seg"><button type="button" data-tab="2" class="' + (editorSettings.tabSize === 2 ? "on" : "") + '">2</button><button type="button" data-tab="4" class="' + (editorSettings.tabSize === 4 ? "on" : "") + '">4</button></div></div><div class="toggle-line"><div><span>Idioma</span><small>Language</small></div><div class="seg" id="langSeg"><button type="button" data-lang="en" class="' + (window.FD_I18N.get() === "en" ? "on" : "") + '">English</button><button type="button" data-lang="es" class="' + (window.FD_I18N.get() === "es" ? "on" : "") + '">Espa\xF1ol</button></div></div><div class="modal-actions"><button class="btn btn-primary" id="settingsClose">Listo</button></div></div>', (m) => {
+  showModal('<div class="modal set-modal"><h3>Ajustes del editor</h3><p>Se guardan en este dispositivo.</p>' + tg("tgAc", "Sugerencias de c\xF3digo", "API de Minecraft, JS/TS y fragmentos", "autocomplete") + tg("tgPair", "Cerrar par\xE9ntesis y comillas", 'Autocompleta (), [], {}, "" y ``', "autoClose") + tg("tgLint", "Advertencias y errores", "Rojo = error, amarillo = posible problema", "lint") + tg("tgNum", "N\xFAmeros de l\xEDnea", "", "lineNumbers") + tg("tgSave", "Guardado autom\xE1tico", "Guarda 0,7 s despu\xE9s de escribir", "autoSave") + '<div class="toggle-line"><div><span>Fuente</span><small>Se aplica al c\xF3digo y a los n\xFAmeros de l\xEDnea</small></div><select class="set-select" id="fontSel">' + Object.keys(FONT_STACKS).map((k) => '<option value="' + k + '"' + (editorSettings.fontFamily === k ? " selected" : "") + ">" + FONT_STACKS[k].name + "</option>").join("") + '</select></div><div class="set-font-preview" id="fontPrev">let hp = 20; // {}[] 0123</div><div class="toggle-line"><div><span>Tama\xF1o de letra</span></div><div class="stepper"><button type="button" id="fsMinus">\u2212</button><b id="fsVal">' + editorSettings.fontSize + '</b><button type="button" id="fsPlus">+</button></div></div><div class="toggle-line"><div><span>Sangr\xEDa</span></div><div class="seg"><button type="button" data-tab="2" class="' + (editorSettings.tabSize === 2 ? "on" : "") + '">2</button><button type="button" data-tab="4" class="' + (editorSettings.tabSize === 4 ? "on" : "") + '">4</button></div></div><div class="toggle-line"><div><span>Idioma</span><small>Language</small></div><div class="seg" id="langSeg"><button type="button" data-lang="en" class="' + (window.FD_I18N.get() === "en" ? "on" : "") + '">English</button><button type="button" data-lang="es" class="' + (window.FD_I18N.get() === "es" ? "on" : "") + '">Espa\xF1ol</button></div></div><div class="modal-actions"><button class="btn btn-primary" id="settingsClose">Listo</button></div></div>', (m) => {
     m.querySelectorAll(".pill-switch").forEach((p) => p.addEventListener("click", () => {
       const key = p.dataset.key;
       editorSettings[key] = !editorSettings[key];
@@ -1683,7 +1692,19 @@ function showSettingsModal() {
       $("#fsVal", m).textContent = editorSettings.fontSize;
       saveEditorSettings();
       applySettings();
+      prev();
     };
+    const prev = () => { const f = FONT_STACKS[editorSettings.fontFamily] || FONT_STACKS.jetbrains, p = $("#fontPrev", m); if (p) { p.style.setProperty("--mono", f.css); p.style.setProperty("--fs", editorSettings.fontSize + "px"); p.style.webkitFontSmoothing = f.pixel ? "none" : ""; } };
+    $("#fontSel", m).onchange = (ev) => {
+      editorSettings.fontFamily = ev.target.value;
+      const f = FONT_STACKS[editorSettings.fontFamily];
+      editorSettings.fontSize = f.size;
+      $("#fsVal", m).textContent = editorSettings.fontSize;
+      saveEditorSettings();
+      applySettings();
+      prev();
+    };
+    prev();
     $("#fsMinus", m).onclick = () => fs(-1);
     $("#fsPlus", m).onclick = () => fs(1);
     m.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {

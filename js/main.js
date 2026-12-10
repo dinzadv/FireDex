@@ -1,4 +1,5 @@
 const ICONS = { "folderClosed": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>', "folderOpen": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.2A2 2 0 0 1 5 6.2h3.6l1.8 2.1H19a2 2 0 0 1 1.94 2.47l-1.18 5.1A2 2 0 0 1 17.8 17.4H5.4a2 2 0 0 1-1.95-1.56L2.06 10.2A2 2 0 0 1 3 8.2Z"/><path d="M3 8.2 5.4 6.2"/></svg>', "file": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-6-5Z"/><path d="M13 3v5h6"/></svg>', "image": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-9 9"/></svg>', "cube": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/></svg>', "chevron": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>', "chevronDown": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>', "warn": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".2" fill="currentColor"/></svg>', "info": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg>', "package": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>', "wrench": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.8 2.8-2-2 2.8-2.8Z"/></svg>', "person": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>', "globe": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg>', "clock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>', "camera": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1-1.5h7L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9Z"/><circle cx="12" cy="13" r="3.2"/></svg>', "brackets": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>', "gradCap": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5-10-5Z"/><path d="M6 11v4c0 1.5 2.7 3 6 3s6-1.5 6-3v-4"/></svg>', "dragon": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-9 9"/><path d="M17 3.5v3M15.5 5h3"/></svg>', "close": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>', "checkCircle": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3L16 10"/></svg>', "circleEmpty": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>', "plus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>', "dots": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>', "edit": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', "download": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>', "trash": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg>' }, FILE_TYPES = { "js": { "bg": "#f0db4f", "color": "#1c1c1c", "label": "JS" }, "mjs": { "bg": "#f0db4f", "color": "#1c1c1c", "label": "JS" }, "cjs": { "bg": "#f0db4f", "color": "#1c1c1c", "label": "JS" }, "jsx": { "bg": "#61dafb", "color": "#0b1b26", "label": "JSX" }, "ts": { "bg": "#3178c6", "color": "#fff", "label": "TS" }, "tsx": { "bg": "#3178c6", "color": "#fff", "label": "TSX" }, "json": { "bg": "#f2a24b", "color": "#1c1c1c", "label": "{ }" }, "html": { "bg": "#e34c26", "color": "#fff", "label": "<>" }, "htm": { "bg": "#e34c26", "color": "#fff", "label": "<>" }, "css": { "bg": "#2965f1", "color": "#fff", "label": "#" }, "scss": { "bg": "#c76494", "color": "#fff", "label": "#" }, "md": { "bg": "#63b3ed", "color": "#0b1220", "label": "M\u2193" }, "py": { "bg": "#3572a5", "color": "#fff", "label": "Py" }, "yml": { "bg": "#a8324a", "color": "#fff", "label": "YML" }, "yaml": { "bg": "#a8324a", "color": "#fff", "label": "YML" }, "txt": { "bg": "#5a5a62", "color": "#fff", "label": "TXT" }, "sh": { "bg": "#4eaa25", "color": "#fff", "label": "SH" }, "lang": { "bg": "#20c997", "color": "#0b1220", "label": "LANG" }, "material": { "bg": "#e879f9", "color": "#1c0a1c", "label": "MTL" } }, IMAGE_EXTS = ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico"], MODEL_EXTS = ["obj", "fbx", "glb", "gltf", "bbmodel"], TEXT_EXTS = ["json", "js", "mjs", "cjs", "ts", "tsx", "jsx", "md", "txt", "css", "html", "htm", "yml", "yaml", "lang", "mcfunction", "xml", "cfg", "ini", "sh"], MC_VERSIONS = ["1.20.80", "1.20.90", "1.21.0", "1.21.20", "1.21.40", "1.21.60", "1.21.80", "1.21.90", "1.21.100", "1.21.120", "1.21.130"], DB_NAME = "devstudio_db", DB_VERSION = 1, STORE_INDEX = "projects_index", STORE_DATA = "projects_data";
+Object.assign(ICONS, window.FD_LINE.ICONS);
 let dbPromise = null, activeContextMenu = null;
 function openDB() {
   if (dbPromise) return dbPromise;
@@ -126,7 +127,7 @@ async function renderProjects() {
   const wsc = document.getElementById("wsContinue");
   if (wsc) wsc.innerHTML = "";
   if (!fn.length) {
-    projectsArea.innerHTML = `<div class="empty-projects"><img src="/img/logo.png" alt=""><b>Aún no tienes proyectos</b><span>Crea tu primer addon: te pediremos el nombre, el logo y los packs que necesitas.</span><button class="px-btn green" id="emptyCreate">+ Nuevo proyecto</button></div>`;
+    projectsArea.innerHTML = `<div class="empty-projects"><img src="${FD_URL('img/logo.png')}" alt=""><b>Aún no tienes proyectos</b><span>Crea tu primer addon: te pediremos el nombre, el logo y los packs que necesitas.</span><button class="px-btn green" id="emptyCreate">+ Nuevo proyecto</button></div>`;
     const ec = document.getElementById("emptyCreate");
     ec && ec.addEventListener("click", () => openWizard());
     return;
@@ -135,7 +136,7 @@ async function renderProjects() {
     const top = fn[0], topData = await getProjectData(top.id), tags = topData && topData.root ? scanProjectTags(topData.root) : [];
     const ago = fdAgo(top.updatedAt), old = Date.now() - top.updatedAt > 864e5;
     const nm = String(top.name).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    wsc.innerHTML = '<div class="ws-cont"><img class="ws-cont-logo" src="' + (top.cover || "/img/logo.png") + '" alt=""><div class="ws-cont-info"><small>' + (old ? "Dejaste este proyecto sin terminar" : "Tu proyecto más reciente") + "</small><h2>" + nm + "</h2><p>Última edición " + ago + '</p><div class="project-tags">' + tags.map((t) => '<span class="tag-bubble ' + t.cls + '">' + t.label + "</span>").join("") + '</div></div><button class="px-btn green" id="wsContBtn">Continuar con \u00AB' + nm + '\u00BB \u203A</button></div>';
+    wsc.innerHTML = '<div class="ws-cont"><img class="ws-cont-logo" src="' + (top.cover || FD_URL("img/logo.png")) + '" alt=""><div class="ws-cont-info"><small>' + (old ? "Dejaste este proyecto sin terminar" : "Tu proyecto más reciente") + "</small><h2>" + nm + "</h2><p>Última edición " + ago + '</p><div class="project-tags">' + tags.map((t) => '<span class="tag-bubble ' + t.cls + '">' + t.label + "</span>").join("") + '</div></div><button class="px-btn green" id="wsContBtn">Continuar con \u00AB' + nm + '\u00BB \u203A</button></div>';
     document.getElementById("wsContBtn").addEventListener("click", () => { window.location.href = openTargetFor(top.id, topData); });
   }
   const divEl2 = document.createElement("div");
@@ -419,26 +420,24 @@ const FOLDER_ICON_BY_NAME = {
   components: "folder-components", json: "folder-json", src: "folder-scripts", docs: "folder-content"
 };
 function fileIconImg(name) {
-  return '<div class="file-badge img"><img src="/img/file-icons/' + name + '.svg" alt="" draggable="false" loading="lazy"></div>';
+  return '<div class="file-badge img"><img src="' + FD_FI.DIR + name + '.svg" alt="" draggable="false" loading="lazy"></div>';
 }
 function folderIconName(name) {
   return FOLDER_ICON_BY_NAME[String(name || "").toLowerCase()] || "folder-base";
 }
-function folderIconMarkup(name) {
-  return '<img src="/img/file-icons/' + folderIconName(name) + '.svg" alt="" draggable="false" loading="lazy">';
+function folderIconMarkup(node, open) {
+  return '<img src="' + FD_FI.folderUrl(typeof node === "string" ? { name: node, children: [] } : node, !!open) + '" alt="" draggable="false" loading="lazy">';
 }
 function folderIconImg(name) {
   return '<div class="rnode-icon img">' + folderIconMarkup(name) + '</div>';
 }
 function fileBadgeHtml(arg85) {
-  if (arg85.isModel) return fileIconImg("3d");
-  if (String(arg85.name || "").toLowerCase() === "manifest.json") return fileIconImg("minecraft");
   const v49 = getExt(arg85.name);
   if (IMAGE_EXTS.includes(v49)) {
     if (arg85.content) return '<img class="thumb" src="' + arg85.content + '" alt="' + arg85.name + '">';
     return fileIconImg(v49 === "svg" ? "svg" : "image");
   }
-  return fileIconImg(FILE_ICON_BY_EXT[v49] || "document");
+  return fileIconImg(FD_FI.fileName(arg85.name, arg85.name, arg85.isModel));
 }
 function renderResultNode(arg87, arg88) {
   const divEl5 = document.createElement("div");
@@ -448,13 +447,13 @@ function renderResultNode(arg87, arg88) {
   const divEl7 = document.createElement("div");
   divEl7.className = "rchevron" + (arg87.type === "file" ? " hidden" : ""), divEl7.innerHTML = ICONS.chevron, divEl6.appendChild(divEl7);
   let v51 = null;
-  arg87.type === "folder" ? (v51 = document.createElement("div"), v51.className = "rnode-icon img", v51.innerHTML = folderIconMarkup(arg87.name), divEl6.appendChild(v51)) : divEl6.insertAdjacentHTML("beforeend", fileBadgeHtml(arg87));
+  arg87.type === "folder" ? (v51 = document.createElement("div"), v51.className = "rnode-icon img", v51.innerHTML = folderIconMarkup(arg87, arg87.open), divEl6.appendChild(v51)) : divEl6.insertAdjacentHTML("beforeend", fileBadgeHtml(arg87));
   const divEl8 = document.createElement("div");
   divEl8.className = "rnode-name", divEl8.textContent = arg87.name, divEl6.appendChild(divEl8);
   if (arg87.type === "folder") {
     const divEl9 = document.createElement("div");
     divEl9.className = "rnode-count", divEl9.textContent = arg87.children.length, divEl6.appendChild(divEl9), divEl6.addEventListener("click", () => {
-      arg87.open = !arg87.open, divEl5.classList.toggle("open", arg87.open), v51.innerHTML = folderIconMarkup(arg87.name);
+      arg87.open = !arg87.open, divEl5.classList.toggle("open", arg87.open), v51.innerHTML = folderIconMarkup(arg87, arg87.open);
     });
   }
   divEl5.appendChild(divEl6);
@@ -474,7 +473,7 @@ function showResultModal(arg91, arg92, arg93) {
     const resultTreeEl = arg90.querySelector("#resultTree");
     arg92.children.forEach((arg89) => resultTreeEl.appendChild(renderResultNode(arg89, 0))), arg90.querySelector("#resultClose").onclick = closeModal, arg90.querySelector("#resultCreate").onclick = async () => {
       const v53 = genId(), obj4 = { "id": "root", "type": "folder", "name": "root", "open": true, "children": arg92.children };
-      await saveProjectData(v53, arg91, obj4), await registerProject(v53, arg91, arg93), window.location.href = "/edit/?id=" + v53;
+      await saveProjectData(v53, arg91, obj4), await registerProject(v53, arg91, arg93), window.location.href = FD_URL("edit/?id=") + v53;
     };
   }));
 }
@@ -536,7 +535,7 @@ function renderNewProject(el, st) {
   const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   el.innerHTML = '<div class="np-top"><button class="np-back" id="npBack" type="button">' + ICONS.close + '<span>Cerrar</span></button><div><h2>Nuevo proyecto</h2><p>Rellena los datos de tu addon. Podrás cambiarlos después.</p></div></div>' +
     '<div class="np-body"><div class="np-col">' +
-    '<section class="np-card"><h3><i>1</i>Identidad</h3><div class="np-ident"><button class="np-logo" id="npLogo" type="button" title="Subir logo"><img src="' + (st.cover || "/img/logo.png") + '" alt="Logo"><span>' + (st.cover ? "Cambiar logo" : "Subir logo") + '</span></button><div class="np-fields"><label><span>Nombre del addon <b>*</b></span><input id="npName" maxlength="60" placeholder="Ej: Robots del Nether" value="' + esc2(st.name) + '" autocomplete="off"></label><label>Descripción<textarea id="npDesc" rows="3" maxlength="200" placeholder="¿De qué trata tu addon?">' + esc2(st.description) + "</textarea></label></div></div>" +
+    '<section class="np-card"><h3><i>1</i>Identidad</h3><div class="np-ident"><button class="np-logo" id="npLogo" type="button" title="Subir logo"><img src="' + (st.cover || FD_URL("img/logo.png")) + '" alt="Logo"><span>' + (st.cover ? "Cambiar logo" : "Subir logo") + '</span></button><div class="np-fields"><label><span>Nombre del addon <b>*</b></span><input id="npName" maxlength="60" placeholder="Ej: Robots del Nether" value="' + esc2(st.name) + '" autocomplete="off"></label><label>Descripción<textarea id="npDesc" rows="3" maxlength="200" placeholder="¿De qué trata tu addon?">' + esc2(st.description) + "</textarea></label></div></div>" +
     '<p class="np-hint">' + (st.cover ? 'Logo propio cargado. <button class="np-link" id="npNoLogo" type="button">Usar el logo de FireDex</button>' : "Si no subes una imagen se usa el logo de FireDex como pack_icon.png.") + '</p><div class="np-two"><label>Autor<input id="npAuthor" maxlength="40" placeholder="Tu nombre o estudio" value="' + esc2(st.author) + '" autocomplete="off"></label><label>Prefijo / namespace<input id="npPrefix" maxlength="24" placeholder="ej: mimod" value="' + esc2(st.prefix) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div></section>' +
     '<section class="np-card"><h3><i>2</i>Qué vas a crear</h3><div class="pack-grid">' + packs + "</div></section></div>" +
     '<div class="np-col"><section class="np-card"><h3><i>3</i>Versión de Minecraft</h3><label>Versión objetivo<select id="npVer">' + MC_VERSIONS.slice().reverse().map((v) => '<option value="' + v + '"' + (v === st.targetVersion ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label><button class="np-switch' + (st.dedicatedFlag ? " on" : "") + '" id="npDed" type="button"><span></span>Preparar para servidores dedicados (Bedrock Dedicated Server)</button></section>' +
@@ -633,9 +632,9 @@ async function submitWizard(arg134) {
   arg134.name = (arg134.name || "").trim() || "Mi addon";
   try { localStorage.setItem("fd_author", arg134.author || ""); } catch (e) { }
   const own = arg134.cover;
-  arg134.cover = own || await fdIconFromUrl("/img/logo.png", 256);
+  arg134.cover = own || await fdIconFromUrl(FD_URL("img/logo.png"), 256);
   const v80 = buildProjectFromWizard(arg134), v81 = genId();
-  await saveProjectData(v81, arg134.name, v80), await registerProject(v81, arg134.name, own || null), window.location.href = "/edit/?id=" + v81;
+  await saveProjectData(v81, arg134.name, v80), await registerProject(v81, arg134.name, own || null), window.location.href = FD_URL("edit/?id=") + v81;
 }
 renderProjects();
 function fdUid() {
@@ -653,9 +652,9 @@ function fdFirstGeo(n) {
 function openTargetFor(id, data) {
   if (data && data.root && data.root.kind === "model") {
     const g = fdFirstGeo(data.root);
-    if (g) return "/model/?id=" + encodeURIComponent(id) + "&file=" + encodeURIComponent(g.id);
+    if (g) return FD_URL("model/?id=") + encodeURIComponent(id) + "&file=" + encodeURIComponent(g.id);
   }
-  return "/edit/?id=" + id;
+  return FD_URL("edit/?id=") + id;
 }
 function fdSlug(n) {
   return (n || "modelo").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "modelo";
@@ -676,7 +675,7 @@ async function createModelProject(name) {
   ] };
   await saveProjectData(id, name, root);
   await registerProject(id, name, null);
-  window.location.href = "/model/?id=" + encodeURIComponent(id) + "&file=" + encodeURIComponent(geoNode.id);
+  window.location.href = FD_URL("model/?id=") + encodeURIComponent(id) + "&file=" + encodeURIComponent(geoNode.id);
 }
 (function() {
   const b = document.getElementById("newModelBtn");

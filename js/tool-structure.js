@@ -968,7 +968,7 @@
   function open() {
     if (!window.FD_PAGE_MODE && typeof state !== "undefined" && state && state.id) {
       const go = () => {
-        location.href = "/structures/?id=" + encodeURIComponent(state.id);
+        location.href = FD_URL("structures/?id=") + + encodeURIComponent(state.id);
       };
       saveState().then(go, go);
       return;

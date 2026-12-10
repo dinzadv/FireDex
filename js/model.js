@@ -2337,7 +2337,7 @@ const ic = (n) => '<i data-i="' + n + '">' + pxSvg(n) + "</i>";
     S.standalone = !!(S.project && S.project.root && S.project.root.kind === "model");
     if (S.standalone) {
       const bk = $("#backBtn");
-      bk.href = "/";
+      bk.href = FD_URL("");
       bk.title = "Volver al inicio";
     }
     $("#fileName").textContent = S.node.name;

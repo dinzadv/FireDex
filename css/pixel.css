@@ -1,3 +1,11 @@
+/* Fuentes del proyecto (rutas relativas a css/) */
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecraft"; src: url("../fonts/minecraft.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecraft Mono"; src: url("../fonts/minecraft-mono.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecrafter"; src: url("../fonts/minecrafter/Minecrafter.Reg.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecrafter Alt"; src: url("../fonts/minecrafter/Minecrafter.Alt.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+
 @import "https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap";
 :root {
   --bg:#14151c;
@@ -710,3 +718,6 @@ body:not(.px-page) {
   align-items: center;
   gap: 4px;
 }
+
+/* Titulos con la fuente Minecrafter (solo mayusculas) */
+.px, .mc-title { font-family: "Minecrafter", "Lilita One", "Nunito", sans-serif; text-transform: uppercase; letter-spacing: .06em; }

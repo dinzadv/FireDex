@@ -247,7 +247,7 @@
   function boot() {
     document.documentElement.lang = lang;
     Promise.all(FILES.map(function(f) {
-      return fetch("/js/i18n/" + f + ".json", { cache: "no-cache" }).then(function(r) {
+      return fetch(FD_URL("js/i18n/" + f) + ".json", { cache: "no-cache" }).then(function(r) {
         return r.ok ? r.json() : [];
       }).catch(function() {
         return [];

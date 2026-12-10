@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const C = window.FD_MOBS_CORE, D = window.FD_MOBS_DATA;
-  const LOCAL = "/mc/mobs/";
+  const LOCAL = FD_URL("mc/mobs/");
   const CDN = ["https://cdn.jsdelivr.net/gh/Mojang/bedrock-samples@main/", "https://raw.githubusercontent.com/Mojang/bedrock-samples/main/"];
   const LIST_URL = "https://data.jsdelivr.com/v1/packages/gh/Mojang/bedrock-samples@main?structure=flat";
   const KEEP = /^(behavior_pack\/(entities|spawn_rules|loot_tables|trading)\/|resource_pack\/(entity|models|animations|animation_controllers|render_controllers|textures\/entity|textures\/models)\/)/;
