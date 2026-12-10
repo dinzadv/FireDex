@@ -174,7 +174,7 @@ function moreItems() {
     { label: "Posici\xF3n siguiente", icon: ICONS.fwd, onClick: () => navGo(1) }
   ];
   if (curMeta && curMeta.isModel) items.unshift({ label: "Abrir en visor 3D", icon: ICONS.cube, onClick: openModelViewer });
-  items.push({ sep: true }, { label: "Descargar archivo", icon: ICONS.download, onClick: () => activeFileId && downloadFile(activeFileId) }, { label: "Cerrar otras pesta\xF1as", icon: ICONS.close, onClick: () => {
+  items.push({ sep: true }, { label: window.FD_CONSOLE && FD_CONSOLE.state === "open" ? "Cerrar Consola" : "Abrir Consola", icon: ICONS.console, onClick: () => { if (!window.FD_CONSOLE) return; FD_CONSOLE.state === "open" ? FD_CONSOLE.close() : FD_CONSOLE.open(); } }, { label: "FireCode AI", icon: ICONS.aiBlue, onClick: () => window.FD_AI && FD_AI.open() }, { sep: true }, { label: "Descargar archivo", icon: ICONS.download, onClick: () => activeFileId && downloadFile(activeFileId) }, { label: "Cerrar otras pesta\xF1as", icon: ICONS.close, onClick: () => {
     flushEditor();
     openTabs = openTabs.filter((i) => i === activeFileId);
     saveTabs();
@@ -186,7 +186,7 @@ function openModelViewer() {
   if (!curNode) return;
   flushEditor();
   saveState().then(() => {
-    location.href = FD_URL("model/?id=") + + encodeURIComponent(state.id) + "&file=" + encodeURIComponent(curNode.id) + "&name=" + encodeURIComponent(state.name || "");
+    location.href = FD_URL("model/?id=") + encodeURIComponent(state.id) + "&file=" + encodeURIComponent(curNode.id) + "&name=" + encodeURIComponent(state.name || "");
   });
 }
 function renderChrome() {

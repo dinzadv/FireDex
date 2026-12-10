@@ -250,7 +250,7 @@
   }
   function open(keep) {
     if (!PAGE() && typeof state !== "undefined" && state && state.id) {
-      location.href = FD_URL("ui/?id=") + + encodeURIComponent(state.id);
+      location.href = FD_URL("ui/?id=") + encodeURIComponent(state.id);
       return;
     }
     if (PAGE() && !keep && !hist.length) loadDraft();

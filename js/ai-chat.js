@@ -30,6 +30,7 @@
     sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'
   };
+  ICON.chat = (window.FD_LINE && window.FD_LINE.ICONS.aiBlue) || ICON.chat;
   const T = (s) => (window.FD_I18N && typeof window.FD_I18N.t === "function" ? window.FD_I18N.t(s) : s);
   const AG = window.FD_AI_AGENT;
 
@@ -1598,9 +1599,9 @@
     const head = el("div", "chat-head");
     const title = el("div", "chat-title");
     const logo = el("span", "chat-logo");
-    logo.innerHTML = ICON.chat;
+    logo.innerHTML = '<img src="' + (window.FD_URL ? FD_URL("img/logo.png") : "../img/logo.png") + '" alt="FireDex">';
     const txt = el("div");
-    txt.appendChild(el("b", "", T("AI assistant")));
+    txt.appendChild(el("b", "", "FireCode AI"));
     txt.appendChild(el("small", "", T("Minecraft Bedrock · FireDex")));
     title.appendChild(logo);
     title.appendChild(txt);
@@ -1750,6 +1751,7 @@
     const side = els.panel.closest && els.panel.closest(".ed-side");
     if (side) side.classList.toggle("ai-open", on);
     els.btn.classList.toggle("on", on);
+    els.btn.hidden = on;
     els.btn.setAttribute("aria-pressed", on ? "true" : "false");
     if (on) {
       renderMessages();
@@ -1764,8 +1766,10 @@
     const tree = document.getElementById("treeEl");
     const search = side && side.querySelector(".ed-search");
     if (!side || !btn || !foot || !tree || !search) return;
-    const icon = btn.querySelector("span");
+    const icon = btn.querySelector(".ai-ico");
     if (icon) icon.innerHTML = ICON.chat;
+    const go = btn.querySelector(".ai-go");
+    if (go && window.FD_LINE) go.innerHTML = FD_LINE.ICONS.chevron;
     const panel = buildPanel();
     els.search = search;
     els.tree = tree;

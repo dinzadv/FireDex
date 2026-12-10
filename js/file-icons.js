@@ -73,7 +73,8 @@
   window.FD_FI = {
     ROOT: ROOT, DIR: DIR, extOf: extOf,
     fileName: fileName, folderName: folderName, folderVariant: folderVariant,
-    fileUrl: function (n, p, m) { return DIR + fileName(n, p, m) + ".svg"; },
+    url: function (name) { return name === "minecraft" ? ROOT + "img/icons/ic1.jpg" : DIR + name + ".svg"; },
+    fileUrl: function (n, p, m) { return FD_FI.url(fileName(n, p, m)); },
     folderUrl: function (node, open) { return DIR + folderName(node, open) + ".svg"; },
     asset: function (rel) { return ROOT + String(rel).replace(/^\/+/, ""); }
   };

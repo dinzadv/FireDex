@@ -6,7 +6,7 @@
   }
   window.FD_PAGE_MODE = true;
   window.FD_PAGE_BACK = () => {
-    location.href = FD_URL("edit/?id=") + + encodeURIComponent(id);
+    location.href = FD_URL("edit/?id=") + encodeURIComponent(id);
   };
   let tries = 0;
   const t = setInterval(() => {

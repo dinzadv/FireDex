@@ -9,70 +9,88 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h8M4 18h6"/><path d="m15 16 2.2 2.2L22 13.5"/></svg>';
   const toast = (m) => { if (typeof showToast === "function") showToast(m); };
-  const DOCK_KEY = "fd_content_log_live_dock";
-  let filter = "all", open = false, lastSig = null, cleared = false;
-  let dockOpen = (() => { try { const v = localStorage.getItem(DOCK_KEY); return v === null ? true : v === "1"; } catch (e) { return true; } })();
+  const STATE_KEY = "fd_console_state", HEIGHT_KEY = "fd_console_h";
+  const L = () => (window.FD_I18N && FD_I18N.get && FD_I18N.get() === "es" ? "es" : "en");
+  const TX = (en, es) => (L() === "es" ? es : en);
+  const IC = (n) => (window.FD_LINE && FD_LINE.ICONS[n]) || "";
+  let filter = "all", open = false, lastSig = null, cleared = false, lastErr = -1;
+  const rd = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let cState = rd(STATE_KEY, "min");
+  if (cState !== "open" && cState !== "min" && cState !== "closed") cState = "min";
 
-  function setDockOpen(v) {
-    dockOpen = !!v;
-    try { localStorage.setItem(DOCK_KEY, dockOpen ? "1" : "0"); } catch (e) {}
+  /* closed = oculta · min = solo barra con contadores · open = consola completa */
+  function setState(st, silent) {
+    cState = st;
+    if (!silent) wr(STATE_KEY, st);
     const d = $("#lgDock");
-    if (d) d.hidden = !dockOpen;
-    const b = $("#liveLogBtn");
-    if (b) b.classList.toggle("on", dockOpen);
-    if (dockOpen) renderDock();
+    if (d) {
+      d.hidden = st === "closed";
+      d.dataset.state = st;
+      const mb = $("#lgDockMin", d);
+      if (mb) {
+        mb.innerHTML = st === "open" ? IC("minus") : IC("up");
+        mb.title = st === "open" ? TX("Minimize", "Minimizar") : TX("Expand", "Expandir");
+      }
+    }
+    document.body.classList.toggle("lg-console-open", st === "open");
+    if (st !== "closed") renderDock();
+    updateMore();
   }
+  function applyHeight() {
+    const h = Math.max(120, Math.min(+rd(HEIGHT_KEY, 240) || 240, Math.round(window.innerHeight * 0.7)));
+    const d = $("#lgDock");
+    if (d) d.style.setProperty("--lg-h", h + "px");
+  }
+  function updateMore() {
+    const b = $("#moreBtn");
+    if (!b) return;
+    const res = FD_CHECK.last;
+    b.classList.toggle("has-logs", !!(res && res.counts && res.counts.error && cState === "closed"));
+  }
+  window.FD_CONSOLE = {
+    get state() { return cState; },
+    open: () => setState("open"),
+    close: () => setState("closed"),
+    minimize: () => setState("min"),
+    toggle: () => setState(cState === "open" ? "closed" : "open")
+  };
 
   function badge(res) {
-    const n = res.counts.error + res.counts.warn;
-    ["#logBtn .lg-badge", "#liveLogBtn .lg-badge"].forEach((sel) => {
-      const b = $(sel);
-      if (!b) return;
-      b.hidden = !n;
-      b.textContent = n > 99 ? "99+" : n;
-      b.className = "lg-badge " + (res.counts.error ? "e" : "w");
-    });
+    const d = $("#lgDock");
+    if (!d) return;
+    const n = res.counts.error;
+    d.classList.toggle("has-err", !!n);
+    if (lastErr >= 0 && n > lastErr && cState !== "open") {
+      d.classList.remove("flash");
+      void d.offsetWidth;
+      d.classList.add("flash");
+    }
+    lastErr = n;
+    updateMore();
   }
 
   function mount() {
-    const foot = $(".ed-side-foot");
-    if (foot && !$("#logBtn")) {
-      const b = document.createElement("button");
-      b.className = "ed-foot-btn";
-      b.id = "logBtn";
-      b.type = "button";
-      b.innerHTML = "<span>" + ICON + "</span><small>Content Log</small><i class=\"lg-badge\" hidden></i>";
-      foot.insertBefore(b, $("#settingsBtn") || null);
-      b.addEventListener("click", openLog);
-
-      const live = document.createElement("button");
-      live.className = "ed-foot-btn" + (dockOpen ? " on" : "");
-      live.id = "liveLogBtn";
-      live.type = "button";
-      live.title = "Mostrar/ocultar Content Log en tiempo real";
-      live.innerHTML = '<span class="lg-live-ico"><i></i></span><small>Live Log</small><i class="lg-badge" hidden></i>';
-      foot.insertBefore(live, $("#settingsBtn") || null);
-      live.addEventListener("click", () => setDockOpen(!dockOpen));
-    }
-
     const main = $(".ed-main");
     const status = $("#statusEl");
     if (main && status && !$("#lgDock")) {
       const dock = document.createElement("section");
       dock.id = "lgDock";
       dock.className = "lg-dock";
-      dock.hidden = !dockOpen;
       dock.innerHTML =
-        '<div class="lg-dock-bar">' +
-          '<span class="lg-dock-title"><i class="lg-pulse"></i> Content Log · LIVE</span>' +
+        '<div class="lg-resize" id="lgResize" role="separator" aria-orientation="horizontal"></div>' +
+        '<div class="lg-dock-bar" id="lgBar">' +
+          '<span class="lg-dock-title"><span class="lg-dock-ico">' + IC("console") + '</span><b>' + TX("Console", "Consola") + '</b><i class="lg-pulse"></i></span>' +
           '<span class="lg-dock-sum" id="lgDockSum"></span>' +
           '<span class="lg-dock-sp"></span>' +
           '<select id="lgDockLvl" class="lg-dock-sel" title="content_log_gui_level">' +
             '<option value="error">error</option><option value="warning">warning</option><option value="inform">inform</option><option value="verbose">verbose</option>' +
           '</select>' +
-          '<button type="button" class="lg-dock-btn" id="lgDockClear" title="Clear">Clear</button>' +
-          '<button type="button" class="lg-dock-btn" id="lgDockFull" title="Abrir historial completo">Historial</button>' +
-          '<button type="button" class="lg-dock-btn" id="lgDockClose" title="Ocultar">&#10005;</button>' +
+          '<button type="button" class="lg-dock-btn lg-opt" id="lgDockClear">' + TX("Clear", "Limpiar") + '</button>' +
+          '<button type="button" class="lg-dock-btn lg-opt" id="lgDockCopy">' + TX("Copy", "Copiar") + '</button>' +
+          '<button type="button" class="lg-dock-btn lg-opt" id="lgDockFull">' + TX("History", "Historial") + '</button>' +
+          '<button type="button" class="lg-dock-ib" id="lgDockMin"></button>' +
+          '<button type="button" class="lg-dock-ib" id="lgDockClose" title="' + TX("Close console", "Cerrar consola") + '" aria-label="' + TX("Close console", "Cerrar consola") + '">' + IC("close") + '</button>' +
         '</div>' +
         '<div class="lg-dock-body" id="lgDockList"></div>';
       main.insertBefore(dock, status);
@@ -84,14 +102,59 @@
           if (entry && entry.id) goto(entry);
         }
       });
+      $("#lgBar", dock).addEventListener("click", (e) => {
+        if (e.target.closest("button,select")) return;
+        setState(cState === "open" ? "min" : "open");
+      });
       $("#lgDockLvl", dock).onchange = (e) => {
         FD_CHECK.setSettings({ content_log_gui_level: e.target.value });
         renderDock();
         if (open && $("#lgRoot")) renderLog();
       };
       $("#lgDockClear", dock).onclick = () => { cleared = true; renderDock(); };
+      $("#lgDockCopy", dock).onclick = () => {
+        const txt = FD_CHECK.exportContentLogText ? FD_CHECK.exportContentLogText((FD_CHECK.settings || {}).content_log_gui_level || "inform") : "";
+        if (!txt) { toast(TX("Nothing to copy", "No hay nada que copiar")); return; }
+        if (typeof copyToClipboard === "function") copyToClipboard(txt);
+        else if (navigator.clipboard) navigator.clipboard.writeText(txt);
+        toast(TX("Console copied", "Consola copiada"));
+      };
       $("#lgDockFull", dock).onclick = openLog;
-      $("#lgDockClose", dock).onclick = () => setDockOpen(false);
+      $("#lgDockMin", dock).onclick = () => setState(cState === "open" ? "min" : "open");
+      $("#lgDockClose", dock).onclick = () => setState("closed");
+      // redimensionar arrastrando el borde superior
+      const rz = $("#lgResize", dock);
+      let sy = 0, sh = 0, drag = false;
+      const mv = (e) => {
+        if (!drag) return;
+        const h = Math.max(120, Math.min(sh + (sy - e.clientY), Math.round(window.innerHeight * 0.7)));
+        dock.style.setProperty("--lg-h", h + "px");
+      };
+      const up = () => {
+        if (!drag) return;
+        drag = false;
+        document.body.classList.remove("lg-dragging");
+        wr(HEIGHT_KEY, String(parseInt(dock.style.getPropertyValue("--lg-h")) || 240));
+        window.removeEventListener("pointermove", mv);
+        window.removeEventListener("pointerup", up);
+      };
+      rz.addEventListener("pointerdown", (e) => {
+        if (cState !== "open") return;
+        drag = true; sy = e.clientY; sh = dock.getBoundingClientRect().height - 36;
+        document.body.classList.add("lg-dragging");
+        e.preventDefault();
+        window.addEventListener("pointermove", mv);
+        window.addEventListener("pointerup", up);
+      });
+      applyHeight();
+      setState(cState, true);
+    }
+    // atajo: Ctrl + ` abre/cierra la consola
+    if (!window.__fdConsoleKey) {
+      window.__fdConsoleKey = true;
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "`" || e.code === "Backquote")) { e.preventDefault(); window.FD_CONSOLE.toggle(); }
+      });
     }
   }
 
@@ -106,16 +169,17 @@
 
     const list = cleared ? [] : (res.entries || []).filter((e) => (FD_CHECK.LEVELS[e.level] ?? 1) >= minRank);
     $("#lgDockSum", dock).innerHTML =
-      (res.counts.error ? '<span class="e">' + res.counts.error + " error</span>" : "") +
-      (res.counts.warn ? '<span class="w">' + res.counts.warn + " warning</span>" : "") +
-      (!res.counts.error && !res.counts.warn ? '<span class="ok">0 errors</span>' : "");
+      (res.counts.error ? '<span class="e">' + res.counts.error + " error" + (res.counts.error > 1 ? "s" : "") + "</span>" : "") +
+      (res.counts.warn ? '<span class="w">' + res.counts.warn + " warning" + (res.counts.warn > 1 ? "s" : "") + "</span>" : "") +
+      (!res.counts.error && !res.counts.warn ? '<span class="ok">' + TX("No problems", "Sin problemas") + "</span>" : "");
+    if (cState !== "open") return;
 
     const body = $("#lgDockList", dock);
     if (!list.length) {
-      body.innerHTML = '<div class="lg-dock-empty">' + (cleared ? "Log limpiado. Edita cualquier archivo para ver entradas en tiempo real." : "No errors were found.") + "</div>";
+      body.innerHTML = '<div class="lg-dock-empty">' + (cleared ? TX("Console cleared. Edit any file to see new entries.", "Consola limpia. Edita cualquier archivo para ver nuevas entradas.") : TX("No errors were found.", "No se encontraron errores.")) + "</div>";
       return;
     }
-    body.innerHTML = list.slice(0, 150).map((d) => {
+    body.innerHTML = list.slice(0, 200).map((d) => {
       const idx = res.entries.indexOf(d);
       const loc = d.id ? " <span class=\"lg-dloc\">(" + esc(d.path) + ":" + d.line + ")</span>" : "";
       return '<button type="button" class="lg-drow sev-' + esc(d.level) + (d.id ? "" : " no-file") + '" data-i="' + idx + '">' +
@@ -297,5 +361,6 @@
     if (typeof state !== "undefined" && state && state.root) { clearInterval(iv); mount(); FD_CHECK.run(); }
     else if (++tries > 120) clearInterval(iv);
   }, 150);
-  window.FD_LOG = { open: openLog, toggleLive: () => setDockOpen(!dockOpen) };
+  window.FD_LOG = { open: openLog, toggleLive: () => window.FD_CONSOLE.toggle() };
+  if (window.FD_I18N) FD_I18N.add([["Open Console", "Abrir Consola"], ["Close Console", "Cerrar Consola"]]);
 })();

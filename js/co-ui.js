@@ -229,4 +229,4 @@ function openModelsTool() {
     });
   }));
 }
-document.getElementById("toolboxBtn").addEventListener("click", showToolboxModal);
+document.getElementById("toolboxBtn").addEventListener("click", () => showToolboxModal());

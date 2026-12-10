@@ -37,6 +37,7 @@ Object.assign(ICONS, {
   term: sv('<path d="m5 8 4 4-4 4M12 17h7"/>'),
   snapshot: sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')
 });
+const ICONS_CLASSIC = Object.assign({}, ICONS);
 Object.assign(ICONS, window.FD_LINE.ICONS);
 const FONT_STACKS = {
   jetbrains: { name: "JetBrains Mono", css: '"JetBrains Mono", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace', size: 14 },
@@ -268,7 +269,7 @@ function fileIconHtml(node, size) {
   const cls = "fi img" + (size ? " " + size : "");
   if (m.isImage && node.content && node.content.startsWith("data:")) return '<img class="fi-thumb ' + (size || "") + '" src="' + node.content + '" alt="">';
   const icon = fileIconName(m, node);
-  if (icon) return '<span class="' + cls + '"><img src="' + FD_FI.DIR + icon + '.svg" alt="" draggable="false" loading="lazy"></span>';
+  if (icon) return '<span class="' + cls + '"><img src="' + FD_FI.url(icon) + '" alt="" draggable="false" loading="lazy"></span>';
   const inner = m.icon && ICONS[m.icon] ? ICONS[m.icon] : escapeHtml(m.label);
   return '<span class="' + cls.replace(" img", "") + (m.icon ? " ico" : "") + (m.label.length > 2 ? " l3" : "") + '" style="--fbg:' + m.bg + ";--ffg:" + m.color + '">' + inner + "</span>";
 }
@@ -525,7 +526,7 @@ function moveFileModal(arg125) {
     const folderPickListEl = arg124.querySelector("#folderPickList");
     list6.forEach((arg122) => {
       const divEl7 = document.createElement("div");
-      divEl7.className = "folder-pick-item" + (arg122.id === v112 ? " active" : ""), divEl7.style.paddingLeft = 13 + arg122.depth * 16 + "px", divEl7.innerHTML = ICONS.folderClosed + "<span>" + arg122.name + "</span>", divEl7.onclick = () => {
+      divEl7.className = "folder-pick-item" + (arg122.id === v112 ? " active" : ""), divEl7.style.paddingLeft = 13 + arg122.depth * 16 + "px", divEl7.innerHTML = ICONS_CLASSIC.folderClosed + "<span>" + arg122.name + "</span>", divEl7.onclick = () => {
         v112 = arg122.id, folderPickListEl.querySelectorAll(".folder-pick-item").forEach((arg121) => arg121.classList.remove("active")), divEl7.classList.add("active");
       }, folderPickListEl.appendChild(divEl7);
     }), arg124.querySelector("#moveCancel").onclick = closeModal, arg124.querySelector("#moveConfirm").onclick = () => {
@@ -540,7 +541,7 @@ function moveFileModal(arg125) {
 }
 function showDownloadFormatModal() {
   let v116 = "mcaddon";
-  showModal('\n    <div class="modal" style="width:420px;">\n      <h3>Formato de descarga</h3>\n      <p>Elige el formato para exportar el proyecto:</p>\n      <div class="fmt-grid">\n        <div class="fmt-card active" data-fmt="mcaddon">\n          <div class="fmt-icon"><img src="../img/icons/ic1.jpg" alt="MCAddon"></div>\n          <div class="fmt-info">\n            <span class="fmt-name">.mcaddon</span>\n            <span class="fmt-desc">Addon de Minecraft</span>\n          </div>\n        </div>\n        <div class="fmt-card" data-fmt="zip">\n          <div class="fmt-icon">' + ICONS.package + '</div>\n          <div class="fmt-info">\n            <span class="fmt-name">.zip</span>\n            <span class="fmt-desc">Archivo comprimido</span>\n          </div>\n        </div>\n        <div class="fmt-card" data-fmt="mcpack">\n          <div class="fmt-icon"><img src="../img/icons/ic1.jpg" alt="MCPack"></div>\n          <div class="fmt-info">\n            <span class="fmt-name">.mcpack</span>\n            <span class="fmt-desc">Paquete de Minecraft</span>\n          </div>\n        </div>\n        <div class="fmt-card" data-fmt="mcworld">\n          <div class="fmt-icon"><img src="../img/icons/ic1.jpg" alt="MCWorld"></div>\n          <div class="fmt-info">\n            <span class="fmt-name">.mcworld</span>\n            <span class="fmt-desc">Mundo de Minecraft</span>\n          </div>\n        </div>\n      </div>\n      <div class="modal-actions">\n        <button class="btn btn-ghost" id="dlFormatClose">Cerrar</button>\n        <button class="btn btn-primary" id="dlFormatConfirm">Descargar</button>\n      </div>\n    </div>\n  ', ((arg128) => {
+  showModal('\n    <div class="modal" style="width:420px;">\n      <h3>Formato de descarga</h3>\n      <p>Elige el formato para exportar el proyecto:</p>\n      <div class="fmt-grid">\n        <div class="fmt-card active" data-fmt="mcaddon">\n          <div class="fmt-icon"><img src="../img/icons/ic1.jpg" alt="MCAddon"></div>\n          <div class="fmt-info">\n            <span class="fmt-name">.mcaddon</span>\n            <span class="fmt-desc">Addon de Minecraft</span>\n          </div>\n        </div>\n        <div class="fmt-card" data-fmt="zip">\n          <div class="fmt-icon">' + ICONS_CLASSIC.package + '</div>\n          <div class="fmt-info">\n            <span class="fmt-name">.zip</span>\n            <span class="fmt-desc">Archivo comprimido</span>\n          </div>\n        </div>\n        <div class="fmt-card" data-fmt="mcpack">\n          <div class="fmt-icon"><img src="../img/icons/ic1.jpg" alt="MCPack"></div>\n          <div class="fmt-info">\n            <span class="fmt-name">.mcpack</span>\n            <span class="fmt-desc">Paquete de Minecraft</span>\n          </div>\n        </div>\n        <div class="fmt-card" data-fmt="mcworld">\n          <div class="fmt-icon"><img src="../img/icons/ic1.jpg" alt="MCWorld"></div>\n          <div class="fmt-info">\n            <span class="fmt-name">.mcworld</span>\n            <span class="fmt-desc">Mundo de Minecraft</span>\n          </div>\n        </div>\n      </div>\n      <div class="modal-actions">\n        <button class="btn btn-ghost" id="dlFormatClose">Cerrar</button>\n        <button class="btn btn-primary" id="dlFormatConfirm">Descargar</button>\n      </div>\n    </div>\n  ', ((arg128) => {
     const v117 = arg128.querySelectorAll(".fmt-card");
     v117.forEach((arg127) => {
       arg127.onclick = () => {
@@ -1042,7 +1043,7 @@ async function initApp() {
   setI("#homeBtn span", "home");
   setI("#toolboxBtn span", "toolbox");
   setI("#boxBtn span", "box");
-  setI("#settingsBtn span", "gear");
+  
   $("#addRootBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     openMenu(e.currentTarget, rootMenuItems());
@@ -1051,7 +1052,7 @@ async function initApp() {
   $("#scrim").addEventListener("click", closeSide);
   $("#menuBtn").addEventListener("click", toggleSide);
   $("#boxBtn").addEventListener("click", showDownloadFormatModal);
-  $("#settingsBtn").addEventListener("click", showSettingsModal);
+  
   $("#searchInput").addEventListener("input", (e) => {
     searchQuery = e.target.value.trim().toLowerCase();
     renderTree();

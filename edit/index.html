@@ -18,6 +18,7 @@
 <script src="../js/paths.js"></script><script src="../js/diag.js"></script>
 <script src="../js/i18n.js"></script>
 <link rel="stylesheet" href="../css/addon-log.css">
+<link rel="stylesheet" href="../css/toolbox.css">
 </head>
 <body>
 <div class="ed-app" id="app">
@@ -32,6 +33,9 @@
       <button class="ed-ibtn" id="addRootBtn" title="Nuevo archivo o carpeta" aria-label="Nuevo"></button>
       <button class="ed-ibtn ed-only-mobile" id="closeSideBtn" title="Cerrar" aria-label="Cerrar"></button>
     </div>
+    <button class="ed-ai-row" id="aiChatBtn" type="button" aria-label="FireCode AI">
+      <span class="ai-ico"></span><b>FireCode AI</b><small class="ai-tag">AI</small><span class="ai-go"></span>
+    </button>
     <div class="ed-search">
       <span class="ed-search-ico" id="searchIco"></span>
       <input type="search" id="searchInput" placeholder="Buscar archivos…" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -41,8 +45,6 @@
       <a class="ed-foot-btn" href="../" id="homeBtn"><span></span><small>Inicio</small></a>
       <button class="ed-foot-btn" id="toolboxBtn"><span></span><small>Toolbox</small></button>
       <button class="ed-foot-btn" id="boxBtn"><span></span><small>Exportar</small></button>
-      <button class="ed-foot-btn" id="settingsBtn"><span></span><small>Ajustes</small></button>
-      <button class="ed-foot-btn" id="aiChatBtn" type="button"><span></span><small>Chat IA</small></button>
     </div>
   </aside>
   <div class="ed-scrim" id="scrim"></div>
@@ -116,9 +118,12 @@
 <script src="../js/mobs-paint.js"></script>
 <script src="../js/mobs-tab-model.js"></script>
 <script src="../js/tool-mobs.js"></script>
+<script src="../js/toolbox-meta.js"></script>
+<script src="../js/toolbox-ui.js"></script>
 <script src="../js/icons-apply.js"></script>
 <script src="../js/addon-check.js"></script>
 <script src="../js/addon-log.js"></script>
+<script src="../js/editor-ux.js"></script>
 <script src="../js/editor-view.js"></script>
 <script src="../js/ai-agent-tools.js"></script>
 <script src="../js/ai-chat.js"></script>
