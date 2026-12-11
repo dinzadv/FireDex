@@ -11,6 +11,7 @@ const ROUTES = {
   "/commands/": () => <Commands />,
   "/manifest/": () => <Manifest />,
   "/guide/": () => <Doc id="guide" />,
+  "/ai/": () => <Doc id="ai" />,
   "/terms/": () => <Doc id="terms" />,
   "/privacy/": () => <Doc id="privacy" />,
   "/cookies/": () => <Doc id="cookies" />,

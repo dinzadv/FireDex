@@ -538,6 +538,17 @@ function moveFileModal(arg125) {
         closeModal();
         return;
       }
+      const exm = findSame(v115, v113.name, v113.id);
+      if (exm) {
+        closeModal();
+        askReplace(v113.name, { kind: exm.type }).then((r) => {
+          if (r.choice === "cancel") return;
+          snapTree("mover");
+          if (r.choice === "replace") dropForReplace(v115, exm); else v113.name = uniqueName(v115, v113.name, v113.id);
+          v114.children = v114.children.filter((x) => x.id !== v113.id); v115.children.push(v113); v115.open = true; sortChildren(v115); saveState(); render();
+        });
+        return;
+      }
       snapTree("mover"), v114.children = v114.children.filter((arg123) => arg123.id !== arg125), v115.children.push(v113), v115.open = true, saveState(), render(), closeModal();
     };
   }));
@@ -644,6 +655,63 @@ function updateTreeUndoUi() {
   const b = $("#treeUndoBtn");
   if (b) b.disabled = !treeUndo.length;
 }
+
+const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-1 5.2 3 3.3v1.5H7V12l3-3.3Z"/><path d="M12 13.5V21"/></svg>';
+let pinsCache = null, pinOnly = false;
+function pinKey() { return "fd_pins_" + ((state && state.id) || getUrlProjectId() || "x"); }
+function getPins() {
+  if (!pinsCache) { try { pinsCache = JSON.parse(localStorage.getItem(pinKey()) || "[]"); } catch (e) { pinsCache = []; } }
+  return pinsCache.filter((id) => findNode(id));
+}
+function isPinned(id) { return getPins().indexOf(id) >= 0; }
+function togglePin(id) {
+  const n = findNode(id); if (!n) return;
+  let p = getPins();
+  const was = p.indexOf(id) >= 0;
+  p = was ? p.filter((x) => x !== id) : p.concat(id);
+  pinsCache = p;
+  try { localStorage.setItem(pinKey(), JSON.stringify(p)); } catch (e) { }
+  renderTree();
+  toast(was ? '"' + n.name + '" ya no está fijado' : '"' + n.name + '" fijado arriba');
+}
+function hasPinnedInside(n) { return !!(n.children && n.children.some((c) => isPinned(c.id) || hasPinnedInside(c))); }
+function revealNode(id) {
+  const chain = [];
+  (function walk(n) { if (n.id === id) return true; return (n.children || []).some((c) => { if (walk(c)) { chain.push(c); return true; } return false; }); })(state.root);
+  // abrir los ancestros del nodo
+  (function open(n) { if (n.id === id) return true; const hit = (n.children || []).some(open); if (hit) n.open = true; return hit; })(state.root);
+  const n = findNode(id);
+  if (n && n.type === "folder") n.open = true;
+  selectedId = id;
+  searchQuery = ""; const si = $("#searchInput"); if (si) si.value = "";
+  pinOnly = false; const pb = $("#pinFilterBtn"); if (pb) pb.classList.remove("on");
+  renderTree(); saveState();
+  const row = document.querySelector('#treeEl .tr-kids .tr-row[data-id="' + id + '"], #treeEl > .tr-node > .tr-row[data-id="' + id + '"]');
+  if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1400); }
+}
+function askReplace(name, opts) {
+  opts = opts || {};
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = (choice) => { if (done) return; done = true; const all = !!(document.getElementById("rpAll") && document.getElementById("rpAll").checked); closeModal(); resolve({ choice, all }); };
+    showModal('<div class="modal"><div class="warn-icon">' + ICONS.warn + '</div><h3>Ya existe un ' + (opts.kind === "folder" ? "carpeta" : "archivo") + ' con ese nombre</h3><p>Ya hay un archivo o carpeta llamado <b>' + escapeHtml(name) + '</b> en esta ubicación. ¿Quieres reemplazarlo?</p>' + (opts.multi ? '<label class="rp-all"><input type="checkbox" id="rpAll"> Aplicar a todos los siguientes</label>' : "") + '<div class="modal-actions rp-actions"><button class="btn btn-ghost" id="rpNo">Cancelar</button><button class="btn btn-ghost" id="rpBoth">Conservar ambos</button><button class="btn btn-primary danger" id="rpYes">Reemplazar</button></div></div>', (el) => {
+      el.querySelector("#rpNo").onclick = () => fin("cancel");
+      el.querySelector("#rpBoth").onclick = () => fin("both");
+      el.querySelector("#rpYes").onclick = () => fin("replace");
+      el.addEventListener("mousedown", (e) => { if (e.target === el) fin("cancel"); });
+      el.querySelector("#rpYes").focus();
+    });
+  });
+}
+function findSame(parent, name, ignoreId) {
+  const l = String(name).toLowerCase();
+  return parent.children.find((c) => c.id !== ignoreId && c.name.toLowerCase() === l);
+}
+function dropForReplace(parent, ex) {
+  parent.children = parent.children.filter((c) => c.id !== ex.id);
+  if (selectedId === ex.id) selectedId = null;
+  pruneTabs();
+}
 function uniqueName(parent, name, ignoreId) {
   const names = new Set(parent.children.filter((c) => c.id !== ignoreId).map((c) => c.name.toLowerCase()));
   if (!names.has(name.toLowerCase())) return name;
@@ -694,17 +762,24 @@ function renameNode(id, name) {
     render();
     return;
   }
-  if (par.children.some((c) => c.id !== id && c.name.toLowerCase() === name.toLowerCase())) {
-    toast('Ya existe "' + name + '" en esta carpeta');
+  const finish = (nm) => {
+    snapTree("renombrar");
+    n.name = nm;
+    sortChildren(par);
+    saveState();
     render();
+    if (activeFileId === id) renderEditor();
+  };
+  const ex = findSame(par, name, id);
+  if (ex) {
+    render();
+    askReplace(name, { kind: ex.type }).then((r) => {
+      if (r.choice === "replace") { snapTree("reemplazar"); dropForReplace(par, ex); finish(name); }
+      else if (r.choice === "both") finish(uniqueName(par, name, id));
+    });
     return;
   }
-  snapTree("renombrar");
-  n.name = name;
-  sortChildren(par);
-  saveState();
-  render();
-  if (activeFileId === id) renderEditor();
+  finish(name);
 }
 function deleteNode(id) {
   const par = findParent(id);
@@ -770,18 +845,31 @@ function startRename(id) {
   renamingId = id;
   renderTree();
 }
+async function createWithCheck(parentId, n, kind) {
+  const p = findNode(parentId), nm = cleanName(n);
+  const ex = p && nm ? findSame(p, nm) : null;
+  if (ex) {
+    const r = await askReplace(nm, { kind: ex.type });
+    if (r.choice === "cancel") return;
+    if (r.choice === "replace") { snapTree("reemplazar"); dropForReplace(p, ex); }
+  }
+  return kind === "folder" ? addFolder(parentId, n) : addFile(parentId, n);
+}
 function newFilePrompt(parentId) {
-  promptModal("Nuevo archivo", "nombre.js, manifest.json, main.ts\u2026", "", (n) => addFile(parentId, n));
+  promptModal("Nuevo archivo", "nombre.js, manifest.json, main.ts\u2026", "", (n) => createWithCheck(parentId, n, "file"));
 }
 function newFolderPrompt(parentId) {
-  promptModal("Nueva carpeta", "Nombre de la carpeta", "", (n) => addFolder(parentId, n));
+  promptModal("Nueva carpeta", "Nombre de la carpeta", "", (n) => createWithCheck(parentId, n, "folder"));
 }
 function uploadInto(id, folder) {
   uploadTargetFolderId = id;
   $(folder ? "#folderUploadInput" : "#fileUploadInput").click();
 }
+function pinItem(n) { return { label: isPinned(n.id) ? "Quitar fijado" : "Fijar arriba", icon: PIN_SVG, onClick: () => togglePin(n.id) }; }
 function folderMenuItems(n) {
   return [
+    pinItem(n),
+    { sep: true },
     { label: "Nuevo archivo", icon: ICONS.filePlus, onClick: () => newFilePrompt(n.id) },
     { label: "Nueva carpeta", icon: ICONS.folderPlus, onClick: () => newFolderPrompt(n.id) },
     { label: "Subir archivos", icon: ICONS.fileUp, onClick: () => uploadInto(n.id, false) },
@@ -795,6 +883,8 @@ function folderMenuItems(n) {
 }
 function fileMenuItems(n) {
   return [
+    pinItem(n),
+    { sep: true },
     { label: "Renombrar", icon: ICONS.edit, onClick: () => startRename(n.id) },
     { label: "Duplicar", icon: ICONS.copy, onClick: () => duplicateNode(n.id) },
     { label: "Mover a\u2026", icon: ICONS.move, onClick: () => moveFileModal(n.id) },
@@ -825,6 +915,7 @@ function rootMenuItems() {
   ];
 }
 function filterTree(n, q) {
+  if (pinOnly && !(isPinned(n.id) || hasPinnedInside(n))) return false;
   if (!q) return true;
   if (n.name.toLowerCase().includes(q)) return true;
   return !!(n.children && n.children.some((c) => filterTree(c, q)));
@@ -846,6 +937,7 @@ function treeHtml(n, depth, q) {
   h += isF ? folderIconHtml(Object.assign({}, n, { open })) : fileIconHtml(n);
   if (renamingId === n.id) h += '<input class="tr-input" value="' + escapeHtml(n.name) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
   else h += '<span class="tr-name">' + escapeHtml(n.name) + "</span>";
+  if (isPinned(n.id)) h += '<span class="tr-pin" title="Fijado">' + PIN_SVG + "</span>";
   if (isF) h += '<span class="tr-count">' + countFiles(n) + "</span>";
   { const sv = window.FD_CHECK && FD_CHECK.sevOf(n); if (sv) h += '<span class="tr-dg dg-' + sv + '" title="' + (sv === "error" ? "Tiene errores" : "Tiene avisos") + '"></span>'; }
   h += '<button class="tr-more" data-more type="button" aria-label="Opciones">' + ICONS.more + "</button></div>";
@@ -857,7 +949,12 @@ function renderTree() {
   if (!t) return;
   const q = searchQuery;
   const kids = state.root.children.filter((c) => filterTree(c, q));
-  t.innerHTML = kids.length ? kids.map((c) => treeHtml(c, 0, q)).join("") : '<div class="tr-empty">' + (q ? "Sin resultados para \u201C" + escapeHtml(q) + "\u201D" : "El proyecto est\xE1 vac\xEDo.<br>Toca <b>+</b> para crear un archivo.") + "</div>";
+  const pins = pinOnly || q ? [] : getPins().map((id) => findNode(id)).filter(Boolean);
+  const pinSec = pins.length ? '<div class="pin-sec"><div class="pin-h"><span class="pin-ico">' + PIN_SVG + "</span>Fijados<small>" + pins.length + "</small></div>" + pins.map((pn) => {
+    const isF = pn.type === "folder", path = (getNodePath(pn.id) || "").split("/").slice(0, -1).join("/");
+    return '<div class="tr-node"><div class="tr-row pin-row' + (pn.id === activeFileId ? " act" : "") + '" data-id="' + pn.id + '" data-pin="1" role="treeitem" style="--d:0"><span class="tr-chev hid"></span>' + (isF ? folderIconHtml(Object.assign({}, pn, { open: false })) : fileIconHtml(pn)) + '<span class="tr-name">' + escapeHtml(pn.name) + "</span>" + (path ? '<span class="tr-path">' + escapeHtml(path) + "</span>" : "") + '<button class="tr-more" data-more type="button" aria-label="Opciones">' + ICONS.more + "</button></div></div>";
+  }).join("") + "</div>" : "";
+  t.innerHTML = pinSec + (kids.length ? kids.map((c) => treeHtml(c, 0, q)).join("") : '<div class="tr-empty">' + (q ? "Sin resultados para \u201C" + escapeHtml(q) + "\u201D" : (pinOnly ? "No tienes archivos ni carpetas fijados.<br>Usa \u22EE \u2192 <b>Fijar arriba</b>." : "El proyecto est\xE1 vac\xEDo.<br>Toca <b>+</b> para crear un archivo.")) + "</div>");
   if (renamingId) {
     const inp = t.querySelector(".tr-input");
     if (inp) {
@@ -901,6 +998,7 @@ function render() {
   if (typeof renderChrome === "function") renderChrome();
   updateTreeUndoUi();
 }
+function closeSideIfNeeded() { }
 function selectNode(n) {
   selectedId = n.id;
   if (n.type === "folder") {
@@ -948,13 +1046,23 @@ async function handleFileUpload(files) {
   snapTree("subir archivos");
   let n = 0;
   const p = findNode(uploadTargetFolderId || "root");
+  let all = null;
   for (const f of files) {
     if (SKIP_UPLOAD.test(f.name)) continue;
     const content = await readUpload(f);
-    const name = uniqueName(p, cleanName(f.name) || "archivo");
+    const cn = cleanName(f.name) || "archivo";
+    let name = cn;
+    const ex = findSame(p, cn);
+    if (ex) {
+      let ch = all;
+      if (!ch) { const a = await askReplace(cn, { kind: ex.type, multi: files.length > 1 }); ch = a.choice; if (a.all) all = ch; }
+      if (ch === "cancel") continue;
+      if (ch === "replace") dropForReplace(p, ex); else name = uniqueName(p, cn);
+    }
     p.children.push({ id: uid(), type: "file", name, content });
     n++;
   }
+  pruneTabs();
   p.open = true;
   sortChildren(p);
   await saveState();
@@ -965,7 +1073,7 @@ async function handleFolderUpload(files) {
   snapTree("subir carpeta");
   const base = findNode(uploadTargetFolderId || "root");
   const cache = { "": base };
-  let n = 0;
+  let n = 0, fAll = null;
   for (const f of files) {
     const rel = f.webkitRelativePath || f.name;
     if (SKIP_UPLOAD.test(rel)) continue;
@@ -975,13 +1083,23 @@ async function handleFolderUpload(files) {
     for (const seg of parts) {
       key = key ? key + "/" + seg : seg;
       if (!cache[key]) {
-        const nf = { id: uid(), type: "folder", name: seg, open: false, children: [] };
-        cur.children.push(nf);
+        const same = cur.children.find((c) => c.type === "folder" && c.name.toLowerCase() === seg.toLowerCase());
+        const nf = same || { id: uid(), type: "folder", name: seg, open: false, children: [] };
+        if (!same) cur.children.push(nf);
         cache[key] = nf;
       }
       cur = cache[key];
     }
-    cur.children.push({ id: uid(), type: "file", name: fname, content: await readUpload(f) });
+    const fcontent = await readUpload(f);
+    let fn2 = fname;
+    const exf = findSame(cur, fname);
+    if (exf) {
+      let ch = fAll;
+      if (!ch) { const a = await askReplace(fname, { kind: exf.type, multi: files.length > 1 }); ch = a.choice; if (a.all) fAll = ch; }
+      if (ch === "cancel") continue;
+      if (ch === "replace") dropForReplace(cur, exf); else fn2 = uniqueName(cur, fname);
+    }
+    cur.children.push({ id: uid(), type: "file", name: fn2, content: fcontent });
     n++;
   }
   base.open = true;
@@ -1071,6 +1189,10 @@ async function initApp() {
       return;
     }
     if (e.target.closest(".tr-input")) return;
+    if (row.dataset.pin) {
+      if (n.type === "folder") { revealNode(n.id); closeSideIfNeeded(); } else { openFile(n.id); closeSide(); renderTree(); }
+      return;
+    }
     selectNode(n);
   });
   $("#fileUploadInput").addEventListener("change", (e) => {

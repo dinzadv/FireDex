@@ -9,7 +9,8 @@ const views =  new Map();
 const nav = { back: [], fwd: [] };
 let snip = null, selectMode = false, selAnchor = 0, stickyCol = -1, problemsOpen = false;
 let findOpen = false, matches = [], matchIdx = -1;
-const fOpts = { cs: false, re: false };
+const fOpts = { cs: false, re: false, w: false };
+const FLAG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4.5h11l-2.4 3.7L17 12H6"/></svg>';
 const ac = { items: [], idx: 0, res: null, open: false };
 const isNarrow = () => window.matchMedia("(max-width: 860px)").matches;
 const isTouch = () => window.matchMedia("(pointer: coarse)").matches || isNarrow();
@@ -149,8 +150,19 @@ function buildTopbar() {
     b2.className = "ed-chip tog";
     b2.textContent = ".*";
     b2.title = "Expresi\xF3n regular";
+    const b3 = document.createElement("button");
+    b3.id = "fWord";
+    b3.className = "ed-chip tog";
+    b3.innerHTML = "<u>ab</u>";
+    b3.title = "Palabra completa";
     fr.insertBefore(b2, $("#findCount"));
-    fr.insertBefore(b1, b2);
+    fr.insertBefore(b3, b2);
+    fr.insertBefore(b1, b3);
+    b3.onclick = () => {
+      fOpts.w = !fOpts.w;
+      b3.classList.toggle("on", fOpts.w);
+      runFind(true);
+    };
     b1.onclick = () => {
       fOpts.cs = !fOpts.cs;
       b1.classList.toggle("on", fOpts.cs);
@@ -169,6 +181,10 @@ function moreItems() {
     { label: "Ir a la l\xEDnea\u2026", icon: ICONS.line, onClick: gotoLinePrompt },
     { label: "Formatear documento", icon: ICONS.wand, onClick: formatDocument },
     { label: "Comentar / descomentar", icon: ICONS.edit, onClick: toggleComment },
+    { label: "Duplicar l\u00EDnea (Ctrl+Shift+D)", icon: ICONS.copy, onClick: duplicateLines },
+    { label: "Mover l\u00EDnea arriba (Alt+\u2191)", icon: ICONS.back, onClick: () => moveLines(-1) },
+    { label: "Mover l\u00EDnea abajo (Alt+\u2193)", icon: ICONS.fwd, onClick: () => moveLines(1) },
+    { label: "Abrir archivo r\u00E1pido (Ctrl+P)", icon: ICONS.find, onClick: () => window.FD_QUICK && FD_QUICK.open() },
     { sep: true },
     { label: "Posici\xF3n anterior", icon: ICONS.back, onClick: () => navGo(-1) },
     { label: "Posici\xF3n siguiente", icon: ICONS.fwd, onClick: () => navGo(1) }
@@ -1120,7 +1136,8 @@ function renderAc() {
   };
   el.innerHTML = '<div class="ac-list">' + ac.items.map((it, i) => {
     const k = KIND_INFO[it.kind] || KIND_INFO.v;
-    return '<div class="ac-it' + (i === ac.idx ? " on" : "") + '" data-i="' + i + '"><span class="ac-k ' + k[1] + '" title="' + k[2] + '">' + k[0] + '</span><span class="ac-l">' + hi(it.label) + '</span><span class="ac-d">' + escapeHtml(it.detail || "") + "</span></div>";
+    const flag = !!it.mc;
+    return '<div class="ac-it' + (i === ac.idx ? " on" : "") + (flag ? " mc" : "") + '" data-i="' + i + '"><span class="ac-k ' + k[1] + (flag ? " flag" : "") + '" title="' + (flag ? "API de Minecraft \u00B7 " : "") + k[2] + '">' + (flag ? FLAG_SVG : k[0]) + '</span><span class="ac-l">' + hi(it.label) + '</span><span class="ac-d">' + escapeHtml(it.detail || "") + "</span></div>";
   }).join("") + '</div><div class="ac-doc" id="acDoc"></div>';
   el.hidden = false;
   updateAcDoc();
@@ -1258,7 +1275,8 @@ function findRegex() {
   const q = $("#findInput").value;
   if (!q) return null;
   try {
-    return new RegExp(fOpts.re ? q : q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g" + (fOpts.cs ? "" : "i") + "m");
+    const src = fOpts.re ? q : q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(fOpts.w ? "\\b(?:" + src + ")\\b" : src, "g" + (fOpts.cs ? "" : "i") + "m");
   } catch (e) {
     return false;
   }
@@ -1440,6 +1458,40 @@ function bindEditor() {
     }
   });
 }
+function lineSpan() {
+  const v = ta.value;
+  const s = v.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+  let e = v.indexOf("\n", ta.selectionEnd > ta.selectionStart && v[ta.selectionEnd - 1] === "\n" ? ta.selectionEnd - 1 : ta.selectionEnd);
+  if (e < 0) e = v.length;
+  return [s, e];
+}
+function moveLines(d) {
+  if (!ta) return;
+  const v = ta.value, [s, e] = lineSpan(), a = ta.selectionStart, b = ta.selectionEnd;
+  if (d < 0) {
+    if (s === 0) return;
+    const ps = v.lastIndexOf("\n", s - 2) + 1;
+    const prev = v.slice(ps, s - 1), cur = v.slice(s, e);
+    ta.setRangeText(cur + "\n" + prev, ps, e, "preserve");
+    ta.setSelectionRange(a - (s - ps), b - (s - ps));
+  } else {
+    if (e >= v.length) return;
+    let ne = v.indexOf("\n", e + 1);
+    if (ne < 0) ne = v.length;
+    const next = v.slice(e + 1, ne), cur = v.slice(s, e);
+    ta.setRangeText(next + "\n" + cur, s, ne, "preserve");
+    ta.setSelectionRange(a + next.length + 1, b + next.length + 1);
+  }
+  changed("edit");
+}
+function duplicateLines() {
+  if (!ta) return;
+  const v = ta.value, [s, e] = lineSpan(), block = v.slice(s, e);
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  ta.setRangeText("\n" + block, e, e, "preserve");
+  ta.setSelectionRange(a + block.length + 1, b + block.length + 1);
+  changed("edit");
+}
 function onKeyDown(e) {
   const mod = e.ctrlKey || e.metaKey, k = e.key;
   if (ac.open) {
@@ -1463,6 +1515,16 @@ function onKeyDown(e) {
       closeAc();
       return;
     }
+  }
+  if (e.altKey && !mod && (k === "ArrowUp" || k === "ArrowDown")) {
+    e.preventDefault();
+    moveLines(k === "ArrowUp" ? -1 : 1);
+    return;
+  }
+  if (mod && e.shiftKey && k.toLowerCase() === "d") {
+    e.preventDefault();
+    duplicateLines();
+    return;
   }
   if (mod && !e.altKey) {
     const lk = k.toLowerCase();

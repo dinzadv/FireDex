@@ -1525,7 +1525,7 @@
   }
   function entryToItem(e, prefix) {
     const [n, k, sig, doc] = e;
-    const it = { label: n, kind: k, detail: k === "m" ? n + (sig || "()") : sig || "", doc: doc || "", insert: n };
+    const it = { label: n, kind: k, detail: k === "m" ? n + (sig || "()") : sig || "", doc: doc || "", insert: n, mc: true };
     if (k === "m") {
       it.insert = sig && !sig.startsWith("()") ? n + "($0)" : n + "()";
       it.snippet = true;
@@ -1664,7 +1664,7 @@
     }
     Object.keys(MC.IMPORTS).forEach((nm) => {
       const s = score(nm, prefix);
-      if (s < 90 && nm !== prefix) add({ label: nm, kind: GT[nm] && !/^[A-Z]/.test(nm) ? "v" : "c", detail: MC.IMPORTS[nm], doc: "Minecraft Script API", insert: nm, autoImport: { name: nm, module: MC.IMPORTS[nm] } }, s - 0.2);
+      if (s < 90 && nm !== prefix) add({ label: nm, mc: true, kind: GT[nm] && !/^[A-Z]/.test(nm) ? "v" : "c", detail: MC.IMPORTS[nm], doc: "Minecraft Script API", insert: nm, autoImport: { name: nm, module: MC.IMPORTS[nm] } }, s - 0.2);
     });
     ["Math", "console", "Object", "JSON", "Number", "Array", "String", "Promise", "Map", "Set", "Date"].forEach((nm) => {
       const s = score(nm, prefix);

@@ -25,7 +25,7 @@ export function Shell({ path, children }) {
         <div className="px-wrap">
           <div className="px-foot-in">
             <span>© {(/* @__PURE__ */ new Date()).getFullYear()} {LEGAL.name} · Herramienta independiente, no afiliada a Mojang ni a Microsoft.</span>
-            <nav><a href={u("/terms/")}>Términos</a><a href={u("/privacy/")}>Privacidad</a><a href={u("/cookies/")}>Cookies</a><a href={u("/legal/")}>Aviso legal</a></nav>
+            <nav><a href={u("/ai/")}>IA</a><a href={u("/terms/")}>Términos</a><a href={u("/privacy/")}>Privacidad</a><a href={u("/cookies/")}>Cookies</a><a href={u("/legal/")}>Aviso legal</a></nav>
           </div>
         </div>
       </footer>

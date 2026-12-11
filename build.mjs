@@ -2,7 +2,7 @@ import { build, transform } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 const root = path.dirname(new URL(import.meta.url).pathname);
-const ROUTES = [["commands", "Comandos"], ["manifest", "Manifest"], ["guide", "Gu\xEDa"], ["terms", "T\xE9rminos y condiciones"], ["privacy", "Pol\xEDtica de privacidad"], ["cookies", "Pol\xEDtica de cookies"], ["legal", "Aviso legal"]];
+const ROUTES = [["commands", "Comandos"], ["manifest", "Manifest"], ["guide", "Gu\xEDa"], ["ai", "IA y pol\xEDticas de uso"], ["terms", "T\xE9rminos y condiciones"], ["privacy", "Pol\xEDtica de privacidad"], ["cookies", "Pol\xEDtica de cookies"], ["legal", "Aviso legal"]];
 const page = (title, desc, html = '', route = "/") => { const R = route === "/" ? "" : "../"; return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${title} \xB7 FireDex</title><meta name="description" content="${desc}">

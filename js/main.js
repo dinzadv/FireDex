@@ -261,7 +261,7 @@ async function showDownloadModal(arg60) {
   }));
 }
 (document.getElementById("versionCard") || document.createElement("i")).addEventListener("click", () => {
-  showModal('\n    <div class="modal">\n      <div class="info-icon">' + ICONS.info + '</div>\n      <h3>Version</h3>\n      <p>FireDex v1.0.0<br>Editor de addons para Minecraft Bedrock.</p>\n      <div class="modal-actions">\n        <button class="btn btn-primary" id="versionClose">Close</button>\n      </div>\n    </div>\n  ', ((arg61) => {
+  showModal('\n    <div class="modal">\n      <div class="info-icon">' + ICONS.info + '</div>\n      <h3>Version</h3>\n      <p>FireDex v1.4.6<br>Editor de addons para Minecraft Bedrock.</p>\n      <div class="modal-actions">\n        <button class="btn btn-primary" id="versionClose">Close</button>\n      </div>\n    </div>\n  ', ((arg61) => {
     arg61.querySelector("#versionClose").onclick = closeModal;
   }));
 }), (document.getElementById("guideCard") || document.createElement("i")).addEventListener("click", () => {
@@ -657,40 +657,7 @@ function openTargetFor(id, data) {
   }
   return FD_URL("edit/?id=") + id;
 }
-function fdSlug(n) {
-  return (n || "modelo").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "modelo";
-}
-function fdModelFiles(slug, name) {
-  const geo = { format_version: "1.12.0", "minecraft:geometry": [{ description: { identifier: "geometry." + slug, texture_width: 64, texture_height: 64, visible_bounds_width: 2, visible_bounds_height: 3, visible_bounds_offset: [0, 1.5, 0] }, bones: [{ name: "root", pivot: [0, 0, 0] }, { name: "body", parent: "root", pivot: [0, 12, 0], cubes: [{ origin: [-4, 12, -2], size: [8, 12, 4], uv: [16, 16] }] }] }] };
-  const anim = { format_version: "1.8.0", animations: { ["animation." + slug + ".idle"]: { loop: true, animation_length: 2, bones: { body: { position: { "0.0": [0, 0, 0], "1.0": [0, 1, 0], "2.0": [0, 0, 0] } } } } } };
-  return { geo: JSON.stringify(geo, null, 2), anim: JSON.stringify(anim, null, 2) };
-}
-async function createModelProject(name) {
-  name = (name || "").trim() || "Mi modelo";
-  const slug = fdSlug(name), f = fdModelFiles(slug, name), id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const geoNode = { id: fdUid(), type: "file", name: slug + ".geo.json", content: f.geo };
-  const root = { id: "root", type: "folder", name: "root", kind: "model", open: true, children: [
-    { id: fdUid(), type: "folder", name: "models", open: true, children: [{ id: fdUid(), type: "folder", name: "entity", open: true, children: [geoNode] }] },
-    { id: fdUid(), type: "folder", name: "animations", open: true, children: [{ id: fdUid(), type: "file", name: slug + ".animation.json", content: f.anim }] },
-    { id: fdUid(), type: "folder", name: "textures", open: true, children: [{ id: fdUid(), type: "folder", name: "entity", open: true, children: [] }] }
-  ] };
-  await saveProjectData(id, name, root);
-  await registerProject(id, name, null);
-  window.location.href = FD_URL("model/?id=") + encodeURIComponent(id) + "&file=" + encodeURIComponent(geoNode.id);
-}
-(function() {
-  const b = document.getElementById("newModelBtn");
-  if (!b) return;
-  b.addEventListener("click", () => {
-    showModal('<div class="modal"><h3>Nuevo modelo</h3><p>Crea un modelo 3D independiente, sin necesidad de un addon. M\xE1s adelante podr\xE1s integrarlo en cualquier proyecto.</p><input id="nmName" class="px-input" value="Mi modelo" maxlength="40" style="width:100%;margin:8px 0"><div class="modal-actions"><button class="btn" id="nmCancel">Cancelar</button><button class="btn btn-primary" id="nmOk">Crear y abrir</button></div></div>', (el) => {
-      const i = el.querySelector("#nmName");
-      i.focus();
-      i.select();
-      el.querySelector("#nmCancel").onclick = closeModal;
-      el.querySelector("#nmOk").onclick = () => createModelProject(i.value);
-      i.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") createModelProject(i.value);
-      });
-    });
-  });
+(function () {
+  const _rp = renderProjects;
+  renderProjects = async function () { await _rp.apply(this, arguments); document.dispatchEvent(new CustomEvent("fd:projects")); };
 })();

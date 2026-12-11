@@ -3286,3 +3286,55 @@ body.side-dragging { user-select: none; cursor: col-resize; }
 @keyframes chatAvPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(76,141,255,.55); } 50% { box-shadow: 0 0 0 7px rgba(76,141,255,0); } }
 @keyframes chatAvBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 .chat-typing { display: flex; align-items: center; gap: 8px; color: var(--text-dim); font-size: 13px; padding-top: 5px !important; }
+
+/* ===== v1.4.6: buscador redondeado, fijados, abrir rápido, reemplazo, bandera ===== */
+.ed-search input { height: 42px; border-radius: 999px; border: 1px solid transparent; background: rgba(255,255,255,.06); padding: 0 44px 0 40px; transition: background .15s, border-color .15s, box-shadow .15s; }
+.ed-search input:hover { background: rgba(255,255,255,.08); }
+.ed-search input:focus { background: rgba(76,141,255,.08); border-color: rgba(76,141,255,.55); box-shadow: 0 0 0 4px rgba(76,141,255,.14); }
+.ed-search-ico { left: 15px; }
+.ed-pinbtn { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: var(--text-dim); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ed-pinbtn svg { width: 17px; height: 17px; }
+.ed-pinbtn:hover { background: rgba(255,255,255,.08); color: var(--text); }
+.ed-pinbtn.on { background: rgba(255,194,51,.16); color: #ffc233; }
+.ed-find-row input { border-radius: 999px; padding: 0 14px; height: 36px; border-color: transparent; background: rgba(255,255,255,.06); }
+.ed-find-row input:focus { background: rgba(76,141,255,.08); border-color: rgba(76,141,255,.55); box-shadow: 0 0 0 3px rgba(76,141,255,.14); }
+.ed-find .ed-chip { border-radius: 999px; }
+.ed-find .ed-chip.tog u { text-decoration: none; border-bottom: 2px solid currentColor; line-height: 1; }
+.ed-find .ed-chip.tog.on { background: rgba(76,141,255,.2); color: #8db8ff; }
+
+.pin-sec { margin: 2px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
+.pin-h { display: flex; align-items: center; gap: 7px; padding: 6px 14px 4px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.pin-h .pin-ico { color: #ffc233; display: flex; }
+.pin-h svg { width: 14px; height: 14px; }
+.pin-h small { margin-left: auto; font-size: 11px; letter-spacing: 0; color: var(--text-dim2, #777); }
+.tr-pin { display: flex; color: #ffc233; margin-left: 4px; flex: none; }
+.tr-pin svg { width: 13px; height: 13px; }
+.tr-path { margin-left: auto; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--text-dim2, #777); padding-left: 8px; }
+.pin-row .tr-path + .tr-more { margin-left: 2px; }
+.tr-row.flash { animation: trFlash 1.4s ease; }
+@keyframes trFlash { 0%, 60% { background: rgba(255,194,51,.22); } 100% { background: transparent; } }
+
+.qo-back { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,.5); backdrop-filter: blur(2px); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 14px 14px; animation: tbxIn .12s ease; }
+.qo { width: min(620px, 100%); max-height: 70vh; display: flex; flex-direction: column; background: var(--panel, #252526); border: 1px solid var(--border-soft, #333); border-radius: 22px; box-shadow: 0 26px 70px rgba(0,0,0,.55); overflow: hidden; }
+.qo-s { padding: 12px 12px 8px; }
+.qo-s input { width: 100%; box-sizing: border-box; height: 46px; border-radius: 999px; border: 1px solid transparent; background: rgba(255,255,255,.06); color: var(--text); padding: 0 18px; font: 500 15px var(--ui); outline: none; }
+.qo-s input:focus { background: rgba(76,141,255,.08); border-color: rgba(76,141,255,.55); box-shadow: 0 0 0 4px rgba(76,141,255,.14); }
+.qo-l { overflow: auto; padding: 0 8px 10px; }
+.qo-i { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; cursor: pointer; min-height: 40px; }
+.qo-i.on, .qo-i:hover { background: rgba(76,141,255,.16); }
+.qo-i .fi, .qo-i .fo { flex: none; }
+.qo-n { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.qo-p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: 12px; }
+.qo-pin { color: #ffc233; display: flex; }
+.qo-pin svg { width: 14px; height: 14px; }
+.qo-none { padding: 22px; text-align: center; color: var(--text-dim); font-size: 13px; }
+
+.rp-all { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 13px; color: var(--text-dim); cursor: pointer; }
+.rp-actions { flex-wrap: wrap; }
+.rp-actions .btn.danger { background: #d6455a; }
+@media (max-width: 520px) { .rp-actions .btn { flex: 1 1 100%; } }
+
+/* bandera: sugerencias de la API de Minecraft */
+.ac-k.flag { background: rgba(76,141,255,.2); color: #7db4ff; }
+.ac-k.flag svg { width: 14px; height: 14px; display: block; }
+.ac-it.on .ac-k.flag { background: #4c8dff; color: #fff; box-shadow: 0 0 0 2px rgba(76,141,255,.35); }
