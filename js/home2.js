@@ -99,7 +99,7 @@
   $("#sheetClose").addEventListener("click", closeSheet);
   $("#profileClose").addEventListener("click", closeProfile);
   Array.prototype.forEach.call(document.querySelectorAll(".js-profile"), function (b) { b.addEventListener("click", openProfile); });
-  [sheet, psheet].forEach(function (b) { b.addEventListener("mousedown", function (e) { if (e.target === b) closeAll(); }); });
+  [sheet, psheet].forEach(function (b) { b.addEventListener("pointerdown", function (e) { if (e.target === b) closeAll(); }); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
   $("#sheetNew").addEventListener("click", function () { closeSheet(); $("#createBtn").click(); });
   $("#sheetUp").addEventListener("click", function () { closeSheet(); $("#uploadCard").click(); });

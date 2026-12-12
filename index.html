@@ -9,12 +9,36 @@
 <div class="h2-app" id="h2App">
 
   <aside class="h2-side" aria-label="FireDex">
-    <a class="h2-brand" href="./" aria-label="FireDex"><img src="img/logo.png" alt=""><b>FireDex</b></a>
-    <div class="h2-side-h">Explorar</div>
-    <nav class="h2-nav" id="h2Nav" aria-label="Secciones"></nav>
-    <span class="sp"></span>
-    <button type="button" class="h2-prow js-profile" aria-label="Perfil"><span class="h2-profile"><img src="img/home/user.svg" alt=""></span><span><b>Perfil</b><small>Iniciar sesión</small></span></button>
-    <button type="button" class="h2-ver" id="versionCard" title="Versión"><img src="img/icons/version.svg" alt="">v1.4.6</button>
+    <div class="h2-ab">
+      <a class="h2-ab-logo" href="./" aria-label="FireDex" title="FireDex"><img src="img/logo.png" alt=""></a>
+      <nav class="h2-nav" id="h2Nav" aria-label="Secciones"></nav>
+      <span class="sp"></span>
+      <button type="button" class="h2-ab-btn js-profile" aria-label="Perfil" title="Perfil"><span class="h2-profile"><img src="img/home/user.svg" alt=""></span></button>
+    </div>
+    <div class="h2-pn">
+      <div class="h2-pn-h"><span>Explorador</span></div>
+      <section class="h2-sec" data-sec="addons">
+        <div class="h2-sec-h"><button type="button" class="h2-sec-t"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Add-Ons<em id="sideCount"></em></button>
+          <span class="h2-sec-a"><button type="button" id="sideNew" title="Crear nuevo proyecto" aria-label="Crear nuevo proyecto"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="sideUp" title="Subir addon" aria-label="Subir addon"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button></span></div>
+        <div class="h2-sec-b"><input type="search" id="sideQ" class="h2-q" placeholder="Buscar add-on…" autocomplete="off" hidden><div id="sideList" class="h2-list"></div></div>
+      </section>
+      <section class="h2-sec" data-sec="acc">
+        <div class="h2-sec-h"><button type="button" class="h2-sec-t"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Acciones</button></div>
+        <div class="h2-sec-b">
+          <button type="button" class="h2-it" id="sideNew2"><img src="img/home/create.svg" alt=""><span>Crear nuevo proyecto</span></button>
+          <button type="button" class="h2-it" id="sideUp2"><img src="img/home/upload.svg" alt=""><span>Subir addon</span></button>
+        </div>
+      </section>
+      <section class="h2-sec" data-sec="learn">
+        <div class="h2-sec-h"><button type="button" class="h2-sec-t"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Aprender</button></div>
+        <div class="h2-sec-b">
+          <button type="button" class="h2-it" data-go="guia"><img src="img/home/guide.svg" alt=""><span>Guía de FireDex</span></button>
+          <button type="button" class="h2-it" data-go="comandos"><img src="img/home/commands.svg" alt=""><span>Comandos</span></button>
+          <button type="button" class="h2-it" data-go="docs"><img src="img/home/docs.svg" alt=""><span>Documentación</span></button>
+          <button type="button" class="h2-it" data-go="legal-ai"><img src="img/home/ai.svg" alt=""><span>IA y políticas</span></button>
+        </div>
+      </section>
+    </div>
   </aside>
 
   <main class="h2-main">
@@ -51,6 +75,7 @@
             <button type="button" class="h2-tile" data-go="comandos"><img src="img/home/commands.svg" alt=""><b>Comandos</b><small>Más de 30 con sintaxis y ejemplo.</small></button>
             <button type="button" class="h2-tile" data-go="legal-ai"><img src="img/home/ai.svg" alt=""><b>IA y políticas</b><small>Cómo usamos la IA y qué datos envía.</small></button>
           </div>
+          <div class="h2-facts"><div><b>Editor de código</b><span>Resaltado, autocompletado de la API de Minecraft y búsqueda en todo el proyecto.</span></div><div><b>Revisor de contenido</b><span>Detecta errores en manifests, entidades, bloques e ítems.</span></div><div><b>FireCode AI</b><span>Asistente que lee tu proyecto y propone cambios que tú apruebas.</span></div></div>
           <p class="h2-note">Tus proyectos se guardan solo en este navegador. FireDex es independiente y no está afiliado a Mojang ni a Microsoft.</p>
         </div>
       </div>
@@ -73,7 +98,7 @@
   <nav class="h2-bottom" id="h2Bottom" aria-label="Secciones"></nav>
 
   <footer class="h2-stat">
-    <span>FireDex v1.4.6 · independiente, no afiliado a Mojang ni a Microsoft</span>
+    <button type="button" class="h2-ver" id="versionCard" title="Versión"><img src="img/icons/version.svg" alt="">v1.4.6</button><span class="h2-stat-t">FireDex v1.4.6 · independiente, no afiliado a Mojang ni a Microsoft</span>
     <span class="sp"></span>
     <a data-go="legal-ai" href="ai/">IA</a><a data-go="legal-terms" href="terms/">Términos</a><a data-go="legal-privacy" href="privacy/">Privacidad</a><a data-go="legal-cookies" href="cookies/">Cookies</a><a data-go="legal-legal" href="legal/">Aviso legal</a>
   </footer>
@@ -121,5 +146,5 @@
 <script src="js/line-icons.js"></script>
 <script src="js/main.js"></script>
 <script src="js/cookies.js"></script>
-<script src="js/home2.js"></script>
+<script src="js/home2.js"></script><script src="js/home-side.js"></script><script src="js/outside.js"></script>
 </body></html>

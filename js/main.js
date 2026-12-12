@@ -501,7 +501,9 @@ function fdIconFromUrl(src, size) {
     img.src = src;
   });
 }
+let fdLogoP = null;
 function openWizard() {
+  fdLogoP = fdIconFromUrl(FD_URL("img/logo.png"), 256).catch(() => null);
   const st = { "packs": { "behavior": true, "resource": true, "skin": false, "world": false }, "deps": { "bpDependsRp": true, "rpDependsBp": false }, "experimental": {}, "files": {}, "name": "", "description": "", "prefix": "", "author": "", "targetVersion": MC_VERSIONS[MC_VERSIONS.length - 1], "cover": null, "manifestFlag": true, "dedicatedFlag": false, "advOpen": false, "err": "" };
   try { st.author = localStorage.getItem("fd_author") || ""; } catch (e) { }
   showModal('<div class="np-screen" id="npRoot"></div>', (ov) => { renderNewProject(ov.querySelector("#npRoot"), st); }, "np-overlay");
@@ -571,7 +573,7 @@ function renderNewProject(el, st) {
     const fail = (m, sel) => { st.err = m; rr(); const i = el.querySelector(sel); i && i.focus(); };
     if (!st.name.trim()) return fail("Escribe un nombre para tu addon.", "#npName");
     if (!st.packs.behavior && !st.packs.resource && !st.packs.skin && !st.packs.world) return fail("Elige al menos un tipo de pack.", "#npName");
-    $q("#npCreate").disabled = true;
+    $q("#npCreate").disabled = true; $q("#npCreate").textContent = "Creando…";
     submitWizard(st);
   };
   setTimeout(() => { const i = $q("#npName"); if (i && !st.name) i.focus(); }, 30);
@@ -633,7 +635,7 @@ async function submitWizard(arg134) {
   arg134.name = (arg134.name || "").trim() || "Mi addon";
   try { localStorage.setItem("fd_author", arg134.author || ""); } catch (e) { }
   const own = arg134.cover;
-  arg134.cover = own || await fdIconFromUrl(FD_URL("img/logo.png"), 256);
+  arg134.cover = own || await (fdLogoP || fdIconFromUrl(FD_URL("img/logo.png"), 256));
   const v80 = buildProjectFromWizard(arg134), v81 = genId();
   await saveProjectData(v81, arg134.name, v80), await registerProject(v81, arg134.name, own || null), window.location.href = FD_URL("edit/?id=") + v81;
 }

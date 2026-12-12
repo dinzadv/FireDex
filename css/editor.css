@@ -3338,3 +3338,5 @@ body.side-dragging { user-select: none; cursor: col-resize; }
 .ac-k.flag { background: rgba(76,141,255,.2); color: #7db4ff; }
 .ac-k.flag svg { width: 14px; height: 14px; display: block; }
 .ac-it.on .ac-k.flag { background: #4c8dff; color: #fff; box-shadow: 0 0 0 2px rgba(76,141,255,.35); }
+.overlay, .qo-back, .ed-scrim { cursor: pointer; }
+.overlay > *, .qo-back > * { cursor: auto; }
