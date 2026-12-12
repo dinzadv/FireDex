@@ -8,13 +8,14 @@
 <body class="h2">
 <div class="h2-app" id="h2App">
 
-  <header class="h2-top">
+  <aside class="h2-side" aria-label="FireDex">
     <a class="h2-brand" href="./" aria-label="FireDex"><img src="img/logo.png" alt=""><b>FireDex</b></a>
-    <button type="button" class="h2-ver" id="versionCard" title="Versión"><img src="img/icons/version.svg" alt="">v1.4.6</button>
+    <div class="h2-side-h">Explorar</div>
     <nav class="h2-nav" id="h2Nav" aria-label="Secciones"></nav>
     <span class="sp"></span>
-    <button type="button" class="h2-profile" id="profileBtn" aria-label="Perfil" title="Perfil"><img src="img/home/user.svg" alt=""></button>
-  </header>
+    <button type="button" class="h2-prow js-profile" aria-label="Perfil"><span class="h2-profile"><img src="img/home/user.svg" alt=""></span><span><b>Perfil</b><small>Iniciar sesión</small></span></button>
+    <button type="button" class="h2-ver" id="versionCard" title="Versión"><img src="img/icons/version.svg" alt="">v1.4.6</button>
+  </aside>
 
   <main class="h2-main">
     <!-- INICIO -->
@@ -37,6 +38,7 @@
           <div class="h2-hero">
             <img src="img/logo.png" alt="">
             <div><h1>Crea addons para Minecraft Bedrock</h1><p>Editor de código, revisor de contenido y FireCode AI, todo en tu navegador.</p></div>
+            <button type="button" class="h2-profile js-profile h2-mprof" aria-label="Perfil"><img src="img/home/user.svg" alt=""></button>
           </div>
           <div id="wsContinue"></div>
           <div class="h2-actions">

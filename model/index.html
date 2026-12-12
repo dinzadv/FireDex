@@ -1,179 +1,214 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#14151c">
-<link rel="icon" type="image/png" href="../img/logo-64.png"><link rel="apple-touch-icon" href="../img/logo-192.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e1e1e">
 <title>FireDex · Modelador</title>
-<link rel="stylesheet" href="../css/model.css">
-<script src="../js/paths.js"></script><script src="../js/diag.js"></script>
-<script src="../js/i18n.js"></script>
+<link rel="icon" type="image/png" href="../img/logo-64.png"><link rel="apple-touch-icon" href="../img/logo-192.png">
+<link rel="stylesheet" href="../css/fdm.css">
 </head>
 <body>
-<div class="app" id="app" data-mode="edit" data-sheet="">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+<symbol id="i-resize" viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M10 20H4v-6"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+<symbol id="i-group" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V5h10"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+<symbol id="i-eraser" viewBox="0 0 24 24"><path d="M20 20H9l-5-5L14 5l6 6-7 7zM8 11l6 6"/></symbol>
+<symbol id="i-bucket" viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-6 6a2 2 0 0 1-3 0zM4 20h4M20 14s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4z"/></symbol>
+<symbol id="i-picker" viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l1-4 9-9 3 3-9 9zM15 4l1.5-1.5a2.1 2.1 0 0 1 3 3L18 7"/></symbol>
+<symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+<symbol id="i-rect" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/></symbol>
+<symbol id="i-ellipse" viewBox="0 0 24 24"><path d="M12 6c5 0 9 2.7 9 6s-4 6-9 6-9-2.7-9-6 4-6 9-6z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l8 9-8 9-8-9z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-3-5a1.5 1.5 0 0 1 2.5-1.5L8 14"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M5 19L15 9M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM18 12l.7 1.3L20 14l-1.3.7L18 16l-.7-1.3L16 14l1.3-.7z"/></symbol>
+<symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M8 7L3 12l5 5zM16 7l5 5-5 5z"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.5-1.3.3-2.3 1.7-2.3H18a3 3 0 0 0 3-3c0-5-4-10.5-9-10.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-fliph" viewBox="0 0 24 24"><path d="M12 3v18M8 7L3 17h5zM16 7l5 10h-5z"/></symbol>
+<symbol id="i-flipv" viewBox="0 0 24 24"><path d="M3 12h18M7 8L17 3v5zM7 16l10 5v-5z"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M20 5H8a5 5 0 0 0-5 5M7 22l-3-3 3-3M4 19h12a5 5 0 0 0 5-5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4M12 16v5"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+<symbol id="i-rename" viewBox="0 0 24 24"><path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/></symbol>
+<symbol id="i-bone" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.2 9.2l5.6 5.6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-scene" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></symbol>
+<symbol id="i-props" viewBox="0 0 24 24"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h12M20 18h0M12 4v4M8 10v4M16 16v4"/></symbol>
+<symbol id="i-uv" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11M14 9v11"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></symbol>
+<symbol id="i-rot90" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-8-8M12 4l3-3M12 4l3 3"/></symbol>
+<symbol id="i-invert" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18"/></symbol>
+<symbol id="i-noise" viewBox="0 0 24 24"><path d="M5 6h.01M12 5h.01M19 7h.01M8 11h.01M16 12h.01M5 17h.01M12 16h.01M19 18h.01M9 20h.01"/></symbol>
+<symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4"/></symbol>
+<linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc08f"/><stop offset="1" stop-color="#ff6a2a"/></linearGradient>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.5 18.5a4.25 4.25 0 0 1-.7-8.44A5.6 5.6 0 0 1 17.4 8.9a4.8 4.8 0 0 1 .1 9.6z"/><path d="M9.7 12.4l2.1 1.6-2.1 1.6M13.2 15.7h2.4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-pkg" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/></symbol>
+</defs></svg>
 
-  <header class="top">
-    <a class="ib" id="backBtn" href="../edit/" title="Volver al editor"><i data-i="back"></i></a>
-    <div class="ttl"><b id="fileName">modelo.geo.json</b><small id="saveState">Listo</small></div>
-    <div class="modes" role="tablist">
-      <button class="mode on" data-mode="edit" role="tab" title="Modelar (1)"><i data-i="cube"></i><span>Modelar</span></button>
-      <button class="mode" data-mode="uv" role="tab" title="Mapeo UV (2)"><i data-i="uv"></i><span>Mapeo</span></button>
-      <button class="mode" data-mode="paint" role="tab" title="Pintar (3)"><i data-i="brush"></i><span>Pintar</span></button>
-      <button class="mode" data-mode="anim" role="tab" title="Animar (4)"><i data-i="film"></i><span>Animar</span></button>
+<div id="app" data-mode="edit">
+  <header id="top">
+    <a class="ibtn" id="bBack" href="../edit/" aria-label="Volver al editor" title="Volver al editor"><svg class="ic"><use href="#i-back"/></svg></a>
+    <div class="pname"><b id="pName">Modelador</b><span id="saveState"></span></div>
+    <nav class="menubar">
+      <button class="mbtn" data-menu="file" aria-label="Archivo"><svg class="ic"><use href="#i-file"/></svg><span>Archivo</span></button>
+      <button class="mbtn" data-menu="edit" aria-label="Editar"><svg class="ic"><use href="#i-pencil"/></svg><span>Editar</span></button>
+      <button class="mbtn" data-menu="view" aria-label="Ver"><svg class="ic"><use href="#i-eye"/></svg><span>Ver</span></button>
+    </nav>
+    <div class="seg" id="modes" role="tablist" aria-label="Modo">
+      <button data-mode="edit" class="on" role="tab"><svg class="ic"><use href="#i-cube"/></svg><span>Modelar</span></button>
+      <button data-mode="paint" role="tab"><svg class="ic"><use href="#i-palette"/></svg><span>Pintar</span></button>
+      <button data-mode="animate" role="tab"><svg class="ic"><use href="#i-film"/></svg><span>Animar</span></button>
     </div>
-    <div class="sp"></div>
-    <button class="ib" id="histBtn" title="Historial de cambios"><i data-i="hist"></i></button>
-    <button class="ib" id="undoBtn" title="Deshacer (Ctrl+Z)"><i data-i="undo"></i></button>
-    <button class="ib" id="redoBtn" title="Rehacer (Ctrl+Shift+Z)"><i data-i="redo"></i></button>
-    <button class="ib save" id="saveBtn" title="Guardar (Ctrl+S)"><i data-i="save"></i></button>
-    <button class="ib" id="intBtn" title="Integración con el addon"><i data-i="link"></i></button>
-    <button class="ib" id="menuBtn" title="Más"><i data-i="more"></i></button>
-    <div class="menu" id="menu" hidden>
-      <div class="menu-lang"><span>Idioma</span><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
-      <hr>
-      <button data-act="newgeo">Nuevo modelo vacío</button>
-      <button data-act="import">Importar .geo.json…</button>
-      <button data-act="export">Descargar .geo.json</button>
-      <hr>
-      <button data-act="loadtex">Cargar textura desde archivo…</button>
-      <button data-act="savetex">Guardar textura en el proyecto</button>
-      <button data-act="dltex">Descargar textura .png</button>
-      <button data-act="newtex">Nueva textura en blanco</button>
-      <hr>
-      <button data-act="wire">Ver/ocultar malla</button>
-      <button data-act="grid">Ver/ocultar cuadrícula</button>
-      <button data-act="shade">Sombreado sí/no</button>
-      <button data-act="cmode">Vista: textura / color</button>
-      <button data-act="reset">Restablecer cámara</button>
-      <hr>
-      <a class="mi" href="../guide/#modelador" target="_blank">Guía del modelador</a>
+    <div class="topr">
+      <button class="ibtn" id="bUndo" data-act="undo" aria-label="Deshacer"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ibtn" id="bRedo" data-act="redo" aria-label="Rehacer"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="ibtn" id="bSave" data-act="saveProj" aria-label="Guardar" title="Guardar (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="ibtn ai" id="bAI" data-act="ai" aria-label="FireCode AI" title="FireCode AI"><svg class="ic"><use href="#i-cloud"/></svg></button>
+      <button class="ibtn" id="bLib" data-act="lib:tpl" aria-label="Biblioteca de modelos" title="Biblioteca de modelos"><svg class="ic"><use href="#i-sparkles"/></svg></button>
+      <button class="ibtn" id="bInteg" data-act="integ" aria-label="Integración con el Add-On" title="Integración con el Add-On"><svg class="ic"><use href="#i-link"/></svg></button>
+      <button class="ibtn" id="bTheme" hidden aria-label="Tema"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button class="ibtn" id="bSettings" aria-label="Ajustes"><svg class="ic"><use href="#i-sliders"/></svg></button>
+      <button class="ibtn" id="bHelp" aria-label="Ayuda"><svg class="ic"><use href="#i-help"/></svg></button>
+      <button class="ibtn" id="bMenu" aria-label="Menú"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
   </header>
 
-  <nav class="tools" id="tools">
-    <div class="tgroup" data-for="edit">
-      <button class="tool on" data-tool="select" title="Seleccionar (V)"><i data-i="cursor"></i><small>Elegir</small></button>
-      <button class="tool" data-tool="move" title="Mover (G)"><i data-i="move"></i><small>Mover</small></button>
-      <button class="tool" data-tool="rotate" title="Rotar (R)"><i data-i="rotate"></i><small>Rotar</small></button>
-      <button class="tool" data-tool="scale" title="Tamaño (S)"><i data-i="scale"></i><small>Tamaño</small></button>
-      <span class="tsep"></span>
-      <button class="tool act" id="addCube" title="Añadir cubo"><i data-i="plus"></i><small>Cubo</small></button>
-      <button class="tool act" id="addBone" title="Añadir hueso"><i data-i="bone"></i><small>Hueso</small></button>
-      <button class="tool act" id="dupBtn" title="Duplicar (Ctrl+D)"><i data-i="copy"></i><small>Duplicar</small></button>
-      <button class="tool act danger" id="delBtn" title="Eliminar (Supr)"><i data-i="trash"></i><small>Borrar</small></button>
-      <span class="tsep"></span>
-      <button class="tool act" id="moreToolsBtn" title="Más herramientas"><i data-i="wand"></i><small>Más</small></button>
-    </div>
-    <div class="tgroup" data-for="uv">
-      <button class="tool act" id="uvAutoAll" title="Reorganizar todos los UV"><i data-i="wand"></i><small>Auto UV</small></button>
-      <button class="tool act" id="uvSnapBtn" title="Ajustar al píxel entero"><i data-i="ruler"></i><small>Píxel</small></button>
-      <button class="tool act" id="uvFacesBtn" title="Pasar a UV por caras"><i data-i="uv"></i><small>Caras</small></button>
-    </div>
-    <div class="tgroup" data-for="paint">
-      <button class="tool on" data-ptool="pencil" title="Lápiz (B)"><i data-i="pencil"></i><small>Lápiz</small></button>
-      <button class="tool" data-ptool="eraser" title="Borrador (E)"><i data-i="eraser"></i><small>Borrar</small></button>
-      <button class="tool" data-ptool="bucket" title="Relleno (F)"><i data-i="bucket"></i><small>Relleno</small></button>
-      <button class="tool" data-ptool="picker" title="Cuentagotas (I)"><i data-i="picker"></i><small>Gotero</small></button>
-    </div>
-    <div class="tgroup" data-for="anim">
-      <button class="tool on" data-tool="select" title="Seleccionar (V)"><i data-i="cursor"></i><small>Elegir</small></button>
-      <button class="tool" data-tool="move" title="Mover hueso (G)"><i data-i="move"></i><small>Mover</small></button>
-      <button class="tool" data-tool="rotate" title="Rotar hueso (R)"><i data-i="rotate"></i><small>Rotar</small></button>
-      <button class="tool" data-tool="scale" title="Escalar hueso (S)"><i data-i="scale"></i><small>Escala</small></button>
-      <span class="tsep"></span>
-      <button class="tool act" id="keyAdd" title="Añadir clave en el tiempo actual (K)"><i data-i="key"></i><small>Clave</small></button>
-      <button class="tool act" id="keyReset" title="Quitar pose del hueso en este tiempo"><i data-i="eraser"></i><small>Reset</small></button>
-    </div>
-  </nav>
-  <div class="pop" id="morePop" hidden></div>
+  <main id="work">
+    <aside id="tools" aria-label="Herramientas"></aside>
 
-  <main class="view" id="view">
-    <canvas id="gl"></canvas>
-    <canvas id="ov"></canvas>
-    <div class="vhud">
-      <button class="chip" id="snapBtn" title="Ajuste de cuadrícula">Ajuste 1</button>
-      <button class="chip" id="viewBtn" title="Cambiar vista">Perspectiva</button>
+    <div id="left">
+      <section class="panel" id="p-uv">
+        <div class="handle" data-handle><i></i></div>
+        <header class="ph"><h3>Textura / UV</h3>
+          <div class="pha">
+            <button class="ibtn" id="uvZoomOut" aria-label="Alejar"><svg class="ic sm"><use href="#i-minus"/></svg></button>
+            <button class="ibtn" id="uvFit" aria-label="Ajustar"><svg class="ic sm"><use href="#i-focus"/></svg></button>
+            <button class="ibtn" id="uvGrid" aria-label="Cuadrícula"><svg class="ic sm"><use href="#i-grid"/></svg></button>
+          </div>
+        </header>
+        <div id="uvwrap"><canvas id="uvc"></canvas></div>
+        <div class="uvbar">
+          <select class="sel" id="uvTex" aria-label="Textura"></select>
+          <button class="btn sm" id="uvAuto" title="Reacomodar todos los UV de caja"><svg class="ic sm"><use href="#i-wand"/></svg>Auto UV</button>
+          <button class="btn sm" id="uvBake" title="Pasar los colores de las caras a la textura"><svg class="ic sm"><use href="#i-palette"/></svg>Hornear</button>
+        </div>
+      </section>
     </div>
-    <div class="vhelp" id="vhelp"></div>
-    <div class="nogl" id="noGl" hidden>
-      <b>Tu navegador no pudo iniciar WebGL</b>
-      <span>Activa la aceleración por hardware o prueba otro navegador.</span>
-    </div>
-  </main>
 
-  <section class="tl" id="tl">
-    <div class="tl-bar">
-      <select id="animSel" title="Animación"></select>
-      <button class="ib sm" id="animNew" title="Nueva animación"><i data-i="plus"></i></button>
-      <button class="ib sm" id="animDel" title="Eliminar animación"><i data-i="trash"></i></button>
-      <span class="tsep v"></span>
-      <button class="ib" id="tPlay" title="Reproducir (Espacio)"><i data-i="play"></i></button>
-      <button class="ib" id="tStop" title="Detener"><i data-i="stop"></i></button>
-      <label class="tnum" title="Tiempo actual (s)"><input type="number" id="tTime" step="0.05" min="0" value="0"><small>s</small></label>
-      <label class="tnum" title="Duración (s)"><small>dur</small><input type="number" id="tLen" step="0.1" min="0.05" value="1"></label>
-      <select id="tLoop" title="Repetición"><option value="true">Bucle</option><option value="false">Una vez</option><option value="hold_on_last_frame">Mantener final</option></select>
-      <span class="grow"></span>
-      <span class="tfile" id="tFile"></span>
-    </div>
-    <div class="tl-body">
-      <div class="tl-names" id="tlNames"></div>
-      <div class="tl-track" id="tlTrack"><canvas id="tlCv"></canvas></div>
-    </div>
-  </section>
-  <aside class="side" id="side">
-    <section class="panel" id="pOutliner" data-p="outliner">
-      <div class="phead"><b>Esquema</b><span class="grow"></span><span class="count" id="outCount"></span></div>
-      <div class="pbody" id="outliner"></div>
+    <section id="view" aria-label="Visor 3D">
+      <canvas id="gl" tabindex="0"></canvas>
+      <div class="vtl">
+        <button class="vbtn" id="bProj"><svg class="ic sm"><use href="#i-cube"/></svg><span id="projLbl">Perspectiva</span></button>
+        <button class="vbtn" id="bViews"><span>Vistas</span><svg class="ic sm"><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="vtr">
+        <button class="vbtn" id="bNav" aria-label="Modo navegar"><svg class="ic sm"><use href="#i-hand"/></svg></button>
+        <button class="vbtn" id="bUV" aria-label="Editor UV" title="Mostrar u ocultar el editor UV"><svg class="ic sm"><use href="#i-uv"/></svg></button>
+        <button class="vbtn on" id="bGrid" aria-label="Cuadrícula"><svg class="ic sm"><use href="#i-grid"/></svg></button>
+        <button class="vbtn" id="bWire" aria-label="Malla"><svg class="ic sm"><use href="#i-box"/></svg></button>
+        <button class="vbtn" id="bFrame" aria-label="Encuadrar"><svg class="ic sm"><use href="#i-focus"/></svg></button>
+      </div>
+      <div class="vstat" id="stat"></div>
+      <div class="vhint" id="hint"></div>
     </section>
-    <section class="panel" id="pProps" data-p="props">
-      <div class="phead"><b id="propsTitle">Propiedades</b></div>
-      <div class="pbody" id="props"></div>
-    </section>
-    <section class="panel" id="pPaint" data-p="paint">
-      <div class="phead"><b id="pPaintTitle">Pintura</b></div>
-      <div class="pbody">
-        <div class="pr">
-          <input type="color" id="colorIn" value="#7c6cf5">
-          <div class="swatches" id="swatches"></div>
-        </div>
-        <div class="pr">
-          <label class="lab">Pincel <b id="brushVal">1</b> px</label>
-          <input type="range" id="brushIn" min="1" max="12" value="1">
-        </div>
-        <div class="pr">
-          <label class="lab">Textura</label>
-          <select id="texSel"></select>
-        </div>
-        <div class="pr uvbar">
-          <label class="lab">Mapa UV</label>
-          <span class="grow"></span>
-          <button class="ib sm" id="uvOut" title="Alejar"><i data-i="minus"></i></button>
-          <button class="ib sm" id="uvIn" title="Acercar"><i data-i="plus"></i></button>
-        </div>
-        <div class="uvwrap" id="uvWrap"><canvas id="uvCv"></canvas></div>
+
+    <div id="right">
+      <section class="panel" id="p-outliner">
+        <div class="handle" data-handle><i></i></div>
+        <header class="ph"><h3>Escena</h3>
+          <div class="pha">
+            <button class="ibtn" id="oAddCube" aria-label="Nuevo cubo" title="Nuevo cubo"><svg class="ic sm"><use href="#i-cube"/></svg></button>
+            <button class="ibtn" id="oAddGroup" aria-label="Nuevo grupo" title="Nuevo grupo / hueso"><svg class="ic sm"><use href="#i-group"/></svg></button>
+            <button class="ibtn" id="oDup" aria-label="Duplicar" title="Duplicar"><svg class="ic sm"><use href="#i-copy"/></svg></button>
+            <button class="ibtn" id="oDel" aria-label="Eliminar" title="Eliminar"><svg class="ic sm"><use href="#i-trash"/></svg></button>
+          </div>
+        </header>
+        <div class="pb" id="outBody"></div>
+      </section>
+
+      <section class="panel" id="p-props">
+        <div class="handle" data-handle><i></i></div>
+        <header class="ph"><h3>Propiedades</h3></header>
+        <div class="pb" id="propsBody"></div>
+      </section>
+
+      <section class="panel" id="p-paint">
+        <div class="handle" data-handle><i></i></div>
+        <header class="ph"><h3>Pintura</h3></header>
+        <div class="pb" id="paintBody"></div>
+      </section>
+
+      <section class="panel" id="p-anim">
+        <div class="handle" data-handle><i></i></div>
+        <header class="ph"><h3>Animación</h3></header>
+        <div class="pb" id="animBody"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="p-tl">
+      <div class="handle" data-handle><i></i></div>
+      <div class="tlh" id="tlHead"></div>
+      <div class="tlc">
+        <div class="tln" id="tlNames"></div>
+        <div class="tls" id="tlScroll"></div>
       </div>
     </section>
-  </aside>
-
-  <nav class="bnav" id="bnav">
-    <button data-sheet="outliner"><i data-i="layers"></i><span>Esquema</span></button>
-    <button data-sheet="props"><i data-i="sliders"></i><span>Datos</span></button>
-    <button data-sheet="paint"><i data-i="brush"></i><span>Pintura</span></button>
-    <button data-sheet="anim" id="bnAnim"><i data-i="film"></i><span>Línea</span></button>
-  </nav>
-
-  <div class="status" id="status"></div>
-  <div class="toast" id="toast" hidden></div>
+    <nav id="mnav" aria-label="Paneles" hidden></nav>
+  </main>
+  <div class="popmenu" id="menu" hidden></div>
+  <div id="modal" hidden></div>
+  <div id="toast" role="status"></div>
+  <input type="file" id="fileIn" hidden>
 </div>
 
-<input type="file" id="fileIn" accept=".json,.geo.json,application/json" hidden>
-<input type="file" id="texIn" accept="image/png,image/*" hidden>
-<script src="../js/vendor/jszip.min.js"></script>
-<script src="../assets/icons.js"></script>
-<script src="../js/model.js"></script>
-<script src="../js/model-anim.js"></script>
-<script src="../js/model-int.js"></script>
-<script src="../js/cookies.js"></script>
+<script>
+(function(){
+  var THREE_SRC=["../js/vendor/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"];
+  var APP=["../js/ai-core.js", "../js/fdm/j1.js", "../js/fdm/j2.js", "../js/fdm/j3.js", "../js/fdm/j4.js", "../js/fdm/j5.js", "../js/fdm/j6.js", "../js/fdm/ai.js", "../js/fdm/bridge.js"];
+  function load(src,ok,ko){var s=document.createElement("script");s.async=false;s.src=src;s.onload=ok;s.onerror=function(){s.remove();ko&&ko();};document.head.appendChild(s);}
+  function seq(i){if(i>=APP.length)return;load(APP[i],function(){seq(i+1);},function(){console.error("No se pudo cargar "+APP[i]);});}
+  function fail(){document.body.insertAdjacentHTML("beforeend",'<div style="position:fixed;inset:0;z-index:99;background:#1e1e1e;color:#ccc;font:14px sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div>No se pudo cargar Three.js.<br>Revisa tu conexión o copia <code>three.min.js</code> (r128) en <code>js/vendor/</code>.<br><br><a style="color:#4db3ff" href="../edit/">Volver al editor</a></div></div>');}
+  function three(i){if(window.THREE)return seq(0);if(i>=THREE_SRC.length)return fail();load(THREE_SRC[i],function(){window.THREE?seq(0):three(i+1);},function(){three(i+1);});}
+  three(0);
+})();
+</script>
 </body>
 </html>
