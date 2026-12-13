@@ -101,6 +101,7 @@
       <button class="ibtn" id="bUndo" data-act="undo" aria-label="Deshacer"><svg class="ic"><use href="#i-undo"/></svg></button>
       <button class="ibtn" id="bRedo" data-act="redo" aria-label="Rehacer"><svg class="ic"><use href="#i-redo"/></svg></button>
       <button class="ibtn" id="bSave" data-act="saveProj" aria-label="Guardar" title="Guardar (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="ibtn" id="bTex" data-act="texdlg" aria-label="Textura" title="Textura del modelo"><svg class="ic"><use href="#i-image"/></svg></button>
       <button class="ibtn ai" id="bAI" data-act="ai" aria-label="FireCode AI" title="FireCode AI"><svg class="ic"><use href="#i-cloud"/></svg></button>
       <button class="ibtn" id="bLib" data-act="lib:tpl" aria-label="Biblioteca de modelos" title="Biblioteca de modelos"><svg class="ic"><use href="#i-sparkles"/></svg></button>
       <button class="ibtn" id="bInteg" data-act="integ" aria-label="Integración con el Add-On" title="Integración con el Add-On"><svg class="ic"><use href="#i-link"/></svg></button>
@@ -202,7 +203,7 @@
 <script>
 (function(){
   var THREE_SRC=["../js/vendor/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"];
-  var APP=["../js/ai-core.js", "../js/fdm/j1.js", "../js/fdm/j2.js", "../js/fdm/j3.js", "../js/fdm/j4.js", "../js/fdm/j5.js", "../js/fdm/j6.js", "../js/fdm/ai.js", "../js/fdm/bridge.js"];
+  var APP=["../js/ai-core.js", "../js/fdm/j1.js", "../js/fdm/j2.js", "../js/fdm/j3.js", "../js/fdm/j4.js", "../js/fdm/j5.js", "../js/fdm/j6.js", "../js/fdm/ai.js", "../js/fdm/tex.js", "../js/fdm/bridge.js"];
   function load(src,ok,ko){var s=document.createElement("script");s.async=false;s.src=src;s.onload=ok;s.onerror=function(){s.remove();ko&&ko();};document.head.appendChild(s);}
   function seq(i){if(i>=APP.length)return;load(APP[i],function(){seq(i+1);},function(){console.error("No se pudo cargar "+APP[i]);});}
   function fail(){document.body.insertAdjacentHTML("beforeend",'<div style="position:fixed;inset:0;z-index:99;background:#1e1e1e;color:#ccc;font:14px sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div>No se pudo cargar Three.js.<br>Revisa tu conexión o copia <code>three.min.js</code> (r128) en <code>js/vendor/</code>.<br><br><a style="color:#4db3ff" href="../edit/">Volver al editor</a></div></div>');}

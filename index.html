@@ -42,7 +42,8 @@
   </aside>
 
   <main class="h2-main">
-    <!-- INICIO -->
+        <div class="h2-mtop"><a href="./" class="h2-mtop-logo" aria-label="FireDex"><img src="img/logo.png" alt=""></a><button type="button" class="h2-profile js-profile" aria-label="Perfil"><img src="img/home/user.svg" alt=""></button></div>
+    
     <section class="h2-view" data-v="inicio">
       <div class="h2-grid">
         <aside class="h2-left">
@@ -69,6 +70,11 @@
             <button type="button" class="h2-act main" id="createBtn"><img src="img/home/create.svg" alt=""><span><b>Crear nuevo proyecto</b><small>Se abrirá el editor con tu addon listo.</small></span></button>
             <button type="button" class="h2-act" id="uploadCard"><img src="img/home/upload.svg" alt=""><span><b>Subir addon</b><small>.mcaddon, .mcpack o .zip</small></span></button>
           </div>
+          <section class="h2-mp" id="mProjects">
+            <h2 class="h2-h">Tus proyectos <span id="mCount"></span></h2>
+            <input type="search" id="mQ" class="h2-q" placeholder="Buscar add-on…" autocomplete="off" hidden>
+            <div id="mList" class="h2-list"></div>
+          </section>
           <h2 class="h2-h">Aprende y consulta</h2>
           <div class="h2-tiles">
             <button type="button" class="h2-tile" data-go="guia"><img src="img/home/guide.svg" alt=""><b>Guía de FireDex</b><small>Estructura de un addon y buenas prácticas.</small></button>
@@ -81,7 +87,7 @@
       </div>
     </section>
 
-    <!-- DOCUMENTACIÓN -->
+    
     <section class="h2-view" data-v="docs">
       <div class="h2-page">
         <h1>Documentación</h1>
@@ -104,7 +110,7 @@
   </footer>
 </div>
 
-<!-- Add-Ons -->
+
 <div class="h2-sheet-back" id="addonsSheet" hidden>
   <div class="h2-sheet" role="dialog" aria-modal="true" aria-label="Add-Ons">
     <div class="h2-sheet-h">
@@ -120,7 +126,7 @@
   </div>
 </div>
 
-<!-- Perfil -->
+
 <div class="h2-sheet-back" id="profileSheet" hidden>
   <div class="h2-pop" role="dialog" aria-modal="true" aria-label="Perfil">
     <button type="button" class="h2-x abs" id="profileClose" aria-label="Cerrar"><img src="img/home/close.svg" alt=""></button>

@@ -744,7 +744,7 @@ ${fld("Visibility", `<select id="fdhVis"><option value="always"${S.vis === "alwa
       (r.created ? created : updated).push(pre + path);
       return data;
     };
-    const texFiles = {}, usedNames =  new Set(), keyOf = (n) => {
+    const texFiles = {}, usedNames = new Set(), keyOf = (n) => {
       let k = n, i = 2;
       while (usedNames.has(k)) k = n + "_" + i++;
       usedNames.add(k);
@@ -835,7 +835,7 @@ ${fld("Visibility", `<select id="fdhVis"><option value="always"${S.vis === "alwa
     const pop = document.createElement("div");
     pop.id = "fdhPop";
     pop.className = "fdh-pop";
-    const opt = (id, arr, cur, f) => `<label class="fdh-pf"><span>${T(id)}</span><select data-ctl="${id}">${arr.map((a) => `<option value="${a[0]}"${String(a[0]) === String(cur) ? " selected" : ""}>${f ? f(a) : a[1]}</option>`).join("")}</select></label>`;
+    const opt = (id, arr, cur2, f) => `<label class="fdh-pf"><span>${T(id)}</span><select data-ctl="${id}">${arr.map((a) => `<option value="${a[0]}"${String(a[0]) === String(cur2) ? " selected" : ""}>${f ? f(a) : a[1]}</option>`).join("")}</select></label>`;
     pop.innerHTML = `<div class="fdh-dlg"><div class="fdh-dh"><b>${T("More options")}</b><button class="fdh-b ico" data-x="1">\u2715</button></div>
 <div class="fdh-dbody">
 <div class="fdh-grid"><button class="fdh-b" data-m="undo"${hi > 0 ? "" : " disabled"}>${IC.undo}<span>${T("Undo")}</span></button><button class="fdh-b" data-m="redo"${hi < hist.length - 1 ? "" : " disabled"}>${IC.redo}<span>${T("Redo")}</span></button>

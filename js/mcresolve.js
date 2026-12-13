@@ -1,17 +1,8 @@
-/* FireDex · resolvedor de texturas de Minecraft Bedrock.
- * Lee blocks.json + terrain_texture.json + item_texture.json del resource pack
- * oficial (Mojang/bedrock-samples) y produce un manifest compacto:
- *   blocks[id] = "textures/blocks/stone"                       (todas las caras iguales)
- *   blocks[id] = { up, down, side, north, south, east, west }  (solo las caras que difieren)
- *   tints[path] = [ "#79c05a", "full" | "overlay" ]
- * Se usa igual en el navegador (fallback sin /mc/manifest.json) y en Node (tools/sync-mc-assets.mjs). */
-(function (root, factory) {
+(function(root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.FD_MCRESOLVE = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+})(typeof self !== "undefined" ? self : this, function() {
   "use strict";
-
-  // JSON de Mojang: tolera comentarios // y /* */ y comas finales.
   function parseLoose(text) {
     if (typeof text !== "string") return text;
     try {
@@ -40,8 +31,6 @@
       return JSON.parse(out.replace(/,(\s*[}\]])/g, "$1").replace(/^\uFEFF/, ""));
     }
   }
-
-  // Una entrada de texture_data -> { path, tint, mode }
   function texRef(entry) {
     if (!entry) return null;
     let t = entry.textures;
@@ -61,9 +50,8 @@
     }
     return null;
   }
-
   function terrainMap(terrain) {
-    const td = (terrain && terrain.texture_data) || {};
+    const td = terrain && terrain.texture_data || {};
     const out = {}, tints = {};
     Object.keys(td).forEach((k) => {
       const r = texRef(td[k]);
@@ -73,9 +61,8 @@
     });
     return { terrain: out, tints };
   }
-
   function itemMap(items) {
-    const td = (items && items.texture_data) || {};
+    const td = items && items.texture_data || {};
     const out = {};
     Object.keys(td).forEach((k) => {
       const r = texRef(td[k]);
@@ -83,10 +70,7 @@
     });
     return out;
   }
-
   const F6 = ["up", "down", "north", "south", "east", "west"];
-
-  // blocks.json -> caras por bloque (como claves de terrain_texture)
   function blockFaces(ent) {
     const tx = ent && ent.textures;
     if (!tx) return null;
@@ -107,8 +91,6 @@
     });
     return f;
   }
-
-  // Compacta 6 caras en lo mínimo
   function pack(faces) {
     const u = faces.up, d = faces.down, n = faces.north, s = faces.south, e = faces.east, w = faces.west;
     if (u === d && u === n && u === s && u === e && u === w) return u;
@@ -122,7 +104,6 @@
     }
     return o;
   }
-
   function expand(v) {
     if (!v) return null;
     if (typeof v === "string") return { up: v, down: v, north: v, south: v, east: v, west: v };
@@ -136,7 +117,6 @@
       west: v.west || side || v.up
     };
   }
-
   function buildManifest(input) {
     const blocksJson = parseLoose(input.blocks) || {};
     const T = terrainMap(parseLoose(input.terrain));
@@ -156,7 +136,6 @@
       });
       if (!ok) {
         miss++;
-        // completa con lo que sí exista
         const any = F6.map((k) => res[k]).find(Boolean);
         if (!any) return;
         F6.forEach((k) => {
@@ -176,6 +155,5 @@
       stats: { blocks: Object.keys(blocks).length, terrain: Object.keys(T.terrain).length, items: Object.keys(items).length, partial: miss }
     };
   }
-
   return { parseLoose, texRef, terrainMap, itemMap, blockFaces, pack, expand, buildManifest, F6 };
 });

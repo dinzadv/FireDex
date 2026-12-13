@@ -20,7 +20,7 @@
   var norm = function(s2) {
     return String(s2).replace(/\s+/g, " ").trim();
   };
-  var maps = { en:  new Map(), es:  new Map() }, pats = { en: [], es: [] }, ready = false, nativeDlg = {};
+  var maps = { en: new Map(), es: new Map() }, pats = { en: [], es: [] }, ready = false, nativeDlg = {};
   function reEsc(s2) {
     return s2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
@@ -155,7 +155,7 @@
         }
       } else tr(root);
     } catch (e) {
-      if (window.console) console.warn("[i18n]", e);
+      if (window.console) ;
     }
   }
   function applyTitle() {
@@ -167,7 +167,7 @@
     tr(root || document.body, out);
     return out;
   }
-  var pending =  new Set(), sched = false;
+  var pending = new Set(), sched = false;
   function flush() {
     sched = false;
     var recs = mo.takeRecords();

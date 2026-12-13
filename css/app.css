@@ -180,7 +180,6 @@
   height: 30px;
 }
 
-/* ===== Panel «Mis addons» (inicio) ===== */
 .ws-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:26px 0 14px}
 .ws-brand{display:flex;align-items:center;gap:16px;min-width:0}
 .ws-logo{width:64px;height:64px;border-radius:16px;flex:none}
@@ -201,7 +200,6 @@
 .empty-projects img{width:72px;height:72px;border-radius:16px}
 .empty-projects b{color:var(--ink);font-size:20px}
 
-/* ===== Pantalla «Nuevo proyecto» ===== */
 .np-overlay{padding:0!important;align-items:stretch!important;background:var(--bg,#17171a)!important;backdrop-filter:none!important}
 .np-screen{width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;color:var(--text,#edeef0);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .np-top{display:flex;align-items:center;gap:16px;padding:16px clamp(14px,4vw,40px);border-bottom:1px solid var(--border-soft,#2a2a30);position:sticky;top:0;background:var(--bg,#17171a);z-index:2}
@@ -241,11 +239,10 @@
 .np-screen .pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:820px){.np-body{grid-template-columns:1fr}.np-ident{flex-direction:column;align-items:center}.np-fields{width:100%}.np-two,.np-files,.np-screen .pack-grid{grid-template-columns:1fr}}
 
-/* ===== Modo incrustado (iframe dentro del inicio) ===== */
 html.embed .px-top,html.embed .px-foot,html.embed .px-nav,html.embed #particles,html.embed .fdck,html.embed #fdck,html.embed .fd-lang,html.embed .px-crumbs{display:none!important}
 html.embed body.px-page{padding-bottom:0;background:var(--bg)}
 html.embed main.px-wrap{padding-top:14px;padding-bottom:36px}
-/* ===== FireDex · tema único (estilo editor / VS Code) ===== */
+
 :root {
   --bg:#1e1e1e; --panel:#252526; --panel2:#2d2d2d; --panel3:#37373d;
   --border:#454545; --border-soft:#3c3c3c;
@@ -253,7 +250,7 @@ html.embed main.px-wrap{padding-top:14px;padding-bottom:36px}
   --accent:#0e7fd6; --accent-strong:#0a6cb8; --accent-soft:rgba(14,127,214,.18);
   --danger:#f2495c; --danger-soft:rgba(242,73,92,.14); --ok:#43b03a;
   --radius-lg:10px; --radius-md:8px; --radius-sm:6px; --radius-pill:999px; --sb-thumb:#424242;
-  /* variables de las páginas con estilo antiguo */
+  
   --ink:#cccccc; --dim:#9d9d9d; --line:#3c3c3c; --card:#252526;
   --blue:#0e7fd6; --blue-d:#0a6cb8; --green:#2f9e44; --green-d:#237a34; --yellow:#e2b93b; --yellow-d:#b8922a; --red:#d6455a; --red-d:#a93447;
   --ui-font: "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
@@ -262,7 +259,6 @@ body, body.px-page, body:not(.px-page) { font-family: var(--ui-font); font-weigh
 h1, h2, h3, .px, .px-btn, .btn, body.px-page h1, body.px-page h2, body.px-page h3 { font-family: var(--ui-font) !important; letter-spacing: 0; }
 h1, h2, h3 { font-weight: 600; }
 
-/* botones planos, iguales en todas partes */
 .px-btn, .btn, .btn-primary, .btn-ghost, .btn-danger, .btn-create {
   box-shadow: none !important; transform: none !important; margin: 0; border-radius: 6px; cursor: pointer;
   font-size: 13px; font-weight: 600; line-height: 1.2; padding: 9px 16px; min-height: 36px; text-transform: none;
@@ -286,7 +282,6 @@ h1, h2, h3 { font-weight: 600; }
 .modal-actions { gap: 8px; }
 .btn svg, .px-btn svg { width: 16px; height: 16px; }
 
-/* modales y tarjetas */
 .modal, .np-card, .px-card { background: var(--panel); border: 1px solid var(--border-soft); border-radius: 10px; box-shadow: 0 16px 48px rgba(0,0,0,.5); }
 .np-card { box-shadow: none; }
 .modal h3 { font-size: 16px; }
@@ -307,7 +302,6 @@ h1, h2, h3 { font-weight: 600; }
 .context-menu-item.danger:hover { background: var(--danger); color: #fff; }
 .modal-overlay, .modal-backdrop { z-index: 1100; }
 
-/* barra y navegación de las páginas de documentación */
 .px-top { background: var(--panel); border-bottom: 1px solid var(--border-soft); }
 .px-top .px-wrap { height: 52px; }
 .px-top img { width: 30px; height: 30px; border-radius: 7px; }
@@ -318,7 +312,6 @@ a { color: #4db3ff; }
 .overlay, .h2-sheet-back, .qo-back, .fdh-pop, .st-pop, .ed-scrim { cursor: pointer; }
 .overlay > *, .h2-sheet-back > *, .qo-back > *, .fdh-pop > *, .st-pop > * { cursor: auto; }
 
-/* ===== páginas de documentación: mismo diseño plano ===== */
 body.px-page { background: var(--bg); color: var(--text); font-weight: 400; font-size: 14.5px; }
 body.px-page #particles { display: none; }
 .px, .mc-title, body.px-page h1.px, body.px-page h2.px { font-family: var(--ui-font) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600; }

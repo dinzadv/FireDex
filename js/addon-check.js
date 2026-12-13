@@ -1,32 +1,52 @@
-/* FireDex · Minecraft Bedrock Content Log System (1:1 con libminecraftpe.so).
-   Ingeniería inversa verificada:
-   - Formato de línea literal ("%s[%s][%s]-%s" @0x23e197f en 0x142574bc):
-     {YYYY-MM-DD HH:MM:SS}[{Área}][{nivel}]-{mensaje}
-   - Tabla de niveles (4 @0x14cdae18): 0=verbose, 1=inform, 2=warning, 3=error
-   - Tabla de áreas (40 @0x14cdacd0): Actor..Dimensions
-   - Timestamp (DateManager.cpp): YYYY-MM-DD HH:MM:SS (local, precisión en segundos)
-   - Archivos rotativos (ContentLogFileEndPoint @0x14256ef8): ContentLog_<N>.txt
-   - Traducciones reales (.lang) y literales curados del binario */
-(function (root) {
+(function(root) {
   "use strict";
   const EC = root.EC || (typeof require !== "undefined" ? require("./editor-core.js") : null);
   const VER = root.FD_VERSIONS || { server: "2.11.0", minEngine: [1, 21, 50] };
-
-  /* Tabla exacta de niveles @0x14cdae18: 0=verbose, 1=inform, 2=warning, 3=error */
   const LEVELS = { verbose: 0, inform: 1, warning: 2, error: 3 };
   const LEVEL_NAMES = ["verbose", "inform", "warning", "error"];
-
-  /* Tabla exacta de 40 áreas @0x14cdacd0 */
   const AREAS = [
-    "Actor", "Addon", "AI", "Animation", "AutomatedTests", "BiomeRegistry", "Blocks", "Camera",
-    "Cereal", "Commands", "Components", "Dialogue", "Effects", "Entity", "FeatureRegistry", "Geometry",
-    "Item", "Json", "LevelStorage", "Lighting", "Localization", "Log", "Molang", "Messaging",
-    "Persona", "Recipes", "Rendering", "RuntimeCamera", "Scripting", "Sound", "Store", "Structure",
-    "Texture", "UI", "Volumes", "LootTable", "Packs", "DisconnectionScreen", "VoxelShape", "Dimensions"
+    "Actor",
+    "Addon",
+    "AI",
+    "Animation",
+    "AutomatedTests",
+    "BiomeRegistry",
+    "Blocks",
+    "Camera",
+    "Cereal",
+    "Commands",
+    "Components",
+    "Dialogue",
+    "Effects",
+    "Entity",
+    "FeatureRegistry",
+    "Geometry",
+    "Item",
+    "Json",
+    "LevelStorage",
+    "Lighting",
+    "Localization",
+    "Log",
+    "Molang",
+    "Messaging",
+    "Persona",
+    "Recipes",
+    "Rendering",
+    "RuntimeCamera",
+    "Scripting",
+    "Sound",
+    "Store",
+    "Structure",
+    "Texture",
+    "UI",
+    "Volumes",
+    "LootTable",
+    "Packs",
+    "DisconnectionScreen",
+    "VoxelShape",
+    "Dimensions"
   ];
   const AREA_SET = new Set(AREAS);
-
-  /* Traducciones reales de content_log_translations_enUS.lang / _esES.lang */
   const LANG_EN = {
     "packdiscoveryerror.manifest_pack_error": "Unable to open pack.",
     "packdiscoveryerror.incomplete_pack": "Incomplete pack.",
@@ -59,47 +79,44 @@
     "uiPackError.missingOperation": "%s (%s): Missing operation.",
     "uiPackError.invalidOperationName": "%s (%s): Invalid operation '%s'."
   };
-
   const LANG_ES = {
     "packdiscoveryerror.manifest_pack_error": "No se puede abrir el pack.",
     "packdiscoveryerror.incomplete_pack": "Pack incompleto.",
     "packdiscoveryerror.missing_manifest": "No se puede encontrar manifiesto en el pack.",
     "packdiscoveryerror.manifest_parse_error": "No se puede analizar el manifiesto del pack con pila: %s",
     "packdiscoveryerror.required_manifest_property_missing": "Falta el elemento '%s' en el manifiesto del pack.",
-    "packdiscoveryerror.required_manifest_property_wrong_type": "El elemento '%s' necesario es del tipo erróneo en el manifiesto del pack.",
-    "packdiscoveryerror.required_manifest_property_empty": "El elemento '%s' necesario está vacío en el manifiesto del pack.",
-    "packdiscoveryerror.required_manifest_property_invalid_value": "El elemento '%s' tiene un valor inválido en el manifiesto del pack.",
-    "packdiscoveryerror.malformed_uuid": "El elemento '%s' proporcionado no es un UUID válido en el manifiesto del pack.",
+    "packdiscoveryerror.required_manifest_property_wrong_type": "El elemento '%s' necesario es del tipo err\xF3neo en el manifiesto del pack.",
+    "packdiscoveryerror.required_manifest_property_empty": "El elemento '%s' necesario est\xE1 vac\xEDo en el manifiesto del pack.",
+    "packdiscoveryerror.required_manifest_property_invalid_value": "El elemento '%s' tiene un valor inv\xE1lido en el manifiesto del pack.",
+    "packdiscoveryerror.malformed_uuid": "El elemento '%s' proporcionado no es un UUID v\xE1lido en el manifiesto del pack.",
     "packdiscoveryerror.malformed_version": "El elemento '%s' no es compatible con SemVer (semver.org) en el manifiesto del pack.",
     "packdiscoveryerror.missing_modules": "Falta el elemento '%s' en el manifiesto del pack. Cambiando de manera predeterminada al pack de recursos.",
-    "packdiscoveryerror.missing_dependency": "Falta elemento necesario con ID '%s' y versión '%s'.",
-    "packdiscoveryerror.unsupported_format_version": "No se admite la versión del formato '%s' proporcionada.",
+    "packdiscoveryerror.missing_dependency": "Falta elemento necesario con ID '%s' y versi\xF3n '%s'.",
+    "packdiscoveryerror.unsupported_format_version": "No se admite la versi\xF3n del formato '%s' proporcionada.",
     "packdiscoveryerror.duplicate_uuid": "El elemento '%s' de UUID proporcionado ya existe en el manifiesto del pack.",
-    "packdiscoveryerror.multiple_modules": "Se han detectado varios módulos en conflicto en el manifiesto del pack.",
-    "packdiscoveryerror.invalid_capability_value": "La capacidad de pack '%s' no está soportada.",
-    "packdiscoveryerror.unsupported_format_patch": "El componente de la revisión que se proporcionó en la versión '%s' se va a omitir y se tratará como 0.",
-    "packdiscoveryerror.version_too_high": "La propiedad '%s' tiene la versión '%s', que es demasiado alta. El valor más alto que aceptamos es '%s'.",
-    "packdiscoveryerror.version_too_low": "La propiedad '%s' tiene la versión '%s', que es demasiado baja. El valor más bajo que aceptamos es '%s'.",
-    "packdiscoveryerror.format_version_1_engine_version_cap": "La propiedad '%s' debe tener definido un valor inferior a '%s'. Para usar una versión superior, tienes que utilizar la versión del formato 2.",
+    "packdiscoveryerror.multiple_modules": "Se han detectado varios m\xF3dulos en conflicto en el manifiesto del pack.",
+    "packdiscoveryerror.invalid_capability_value": "La capacidad de pack '%s' no est\xE1 soportada.",
+    "packdiscoveryerror.unsupported_format_patch": "El componente de la revisi\xF3n que se proporcion\xF3 en la versi\xF3n '%s' se va a omitir y se tratar\xE1 como 0.",
+    "packdiscoveryerror.version_too_high": "La propiedad '%s' tiene la versi\xF3n '%s', que es demasiado alta. El valor m\xE1s alto que aceptamos es '%s'.",
+    "packdiscoveryerror.version_too_low": "La propiedad '%s' tiene la versi\xF3n '%s', que es demasiado baja. El valor m\xE1s bajo que aceptamos es '%s'.",
+    "packdiscoveryerror.format_version_1_engine_version_cap": "La propiedad '%s' debe tener definido un valor inferior a '%s'. Para usar una versi\xF3n superior, tienes que utilizar la versi\xF3n del formato 2.",
     "packdiscoveryerror.folder_structure_too_deep": "La estructura de la carpeta del paquete es demasiado profunda.",
-    "uiPackError.invalidChildNames": "%s: Los controles secundarios deben tener nombres únicos: %sEsto dará un error en el futuro y este archivo no se cargará.",
+    "uiPackError.invalidChildNames": "%s: Los controles secundarios deben tener nombres \xFAnicos: %sEsto dar\xE1 un error en el futuro y este archivo no se cargar\xE1.",
     "uiPackError.parseError": "%s: No se puede analizar el archivo JSON de la IU con la pila: %s",
     "uiPackError.missingControl": "%s: No se encuentra el control: %s",
-    "uiPackError.missingControlTarget": "%s (%s): No se ha encontrado el control '%s' durante la operación '%s'",
+    "uiPackError.missingControlTarget": "%s (%s): No se ha encontrado el control '%s' durante la operaci\xF3n '%s'",
     "uiPackError.missingArrayName": "%s (%s): Falta el campo 'array_name' o 'control_name'.",
-    "uiPackError.missingCondition": "%s (%s): Falta la condición en la operación '%s'.",
-    "uiPackError.missingValue": "%s (%s): Falta el valor para la operación '%s'.",
-    "uiPackError.missingOperation": "%s (%s): Falta la operación.",
-    "uiPackError.invalidOperationName": "%s (%s): Operación '%s' no válida."
+    "uiPackError.missingCondition": "%s (%s): Falta la condici\xF3n en la operaci\xF3n '%s'.",
+    "uiPackError.missingValue": "%s (%s): Falta el valor para la operaci\xF3n '%s'.",
+    "uiPackError.missingOperation": "%s (%s): Falta la operaci\xF3n.",
+    "uiPackError.invalidOperationName": "%s (%s): Operaci\xF3n '%s' no v\xE1lida."
   };
-
   function tr(lang, key, args) {
     const tbl = lang === "es" ? LANG_ES : LANG_EN;
     let tmpl = tbl[key] || LANG_EN[key] || key;
     let idx = 0;
-    return tmpl.replace(/%s/g, () => (args && idx < args.length ? String(args[idx++]) : ""));
+    return tmpl.replace(/%s/g, () => args && idx < args.length ? String(args[idx++]) : "");
   }
-
   const SETTINGS_KEY = "fd_content_log_settings";
   function loadSettings() {
     const def = {
@@ -123,10 +140,9 @@
   function saveSettings(next) {
     try {
       if (root.localStorage) root.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-    } catch (e) {}
+    } catch (e) {
+    }
   }
-
-  /* ---------- listas oficiales de componentes Bedrock ---------- */
   const w = (s) => new Set(s.trim().split(/\s+/).map((x) => "minecraft:" + x));
   const ENT = w(`addrider admire_item ageable agent ambient_sound_interval anger_level angry area_attack attack attack_cooldown balloonable barter block_climber body_rotation_axis_aligned body_rotation_blocked boostable boss break_blocks breathable breedable bribeable buoyant burns_in_daylight can_climb can_fly can_join_raid can_power_jump cannot_be_attacked collision_box color color2 combat_regeneration conditional_bandwidth_optimization custom_hit_test damage_over_time damage_sensor default_look_angle despawn dimension_bound dweller economy_trade_table entity_sensor environment_sensor equip_item equippable exhaustion_values experience_reward explode fire_immune flocking floats_in_liquids flying_speed follow_range free_camera_controlled friction_modifier game_event_movement_tracking genetics giveable ground_offset group_size grows_crop healable health heartbeat hide home hurt_on_condition input_air_controlled input_ground_controlled insomnia inside_block_notifier instant_despawn interact inventory is_baby is_charged is_chested is_collidable is_dyeable is_hidden_when_invisible is_ignited is_illager_captain is_saddled is_shaking is_sheared is_stackable is_stunned is_tamed item_controller knockback_resistance lava_movement leashable leashable_to looked_at loot mark_variant mob_effect mob_effect_immunity movement movement_sound_distance_offset nameable npc on_death out_of_control peek persistent physics player.exhaustion player.experience player.level player.saturation preferred_path projectile push_through pushable raid_trigger rail_movement rail_sensor ravager_blocked reflect_projectiles rideable scale scale_by_age scheduler shareables shooter sittable skin_id sound_volume spawn_entity spell_effects strength tameable tamemount target_nearby_sensor teleport tick_world timer trade_resupply trade_table trail transformation trust trusting type_family underwater_movement variable_max_auto_step variant vibration_damper walk_animation_speed wants_jockey water_movement`);
   const ENT_FAMILY = /^minecraft:(behavior|navigation|movement|jump|annotation|rail_movement|dimension_bound|sensor)\.[a-z0-9_.]+$/;
@@ -138,12 +154,16 @@
   const SCRIPT_MODULES = ["@minecraft/server", "@minecraft/server-ui", "@minecraft/server-gametest", "@minecraft/server-net", "@minecraft/server-admin", "@minecraft/server-editor", "@minecraft/debug-utilities", "@minecraft/common", "@minecraft/vanilla-data"];
   const TEX_EXT = ["png", "tga", "jpg", "jpeg"];
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  /* ---------- utilidades JSON con posiciones ---------- */
-  const jget = (n, k) => (n && n.t === "o" ? n.props.find((p) => p.k === k) : null);
+  const jget = (n, k) => n && n.t === "o" ? n.props.find((p) => p.k === k) : null;
   const toVal = (n) => {
-    if (!n) return undefined;
-    if (n.t === "o") { const o = {}; n.props.forEach((p) => { o[p.k] = toVal(p.v); }); return o; }
+    if (!n) return void 0;
+    if (n.t === "o") {
+      const o = {};
+      n.props.forEach((p) => {
+        o[p.k] = toVal(p.v);
+      });
+      return o;
+    }
     if (n.t === "a") return n.items.map(toVal);
     return n.v;
   };
@@ -151,20 +171,35 @@
     let cur = node, prop = null;
     for (const k of path) {
       if (!cur) return null;
-      if (typeof k === "number") { if (cur.t !== "a" || !cur.items[k]) return null; cur = cur.items[k]; prop = null; }
-      else { prop = jget(cur, k); if (!prop) return null; cur = prop.v; }
+      if (typeof k === "number") {
+        if (cur.t !== "a" || !cur.items[k]) return null;
+        cur = cur.items[k];
+        prop = null;
+      } else {
+        prop = jget(cur, k);
+        if (!prop) return null;
+        cur = prop.v;
+      }
     }
     return cur ? { prop, node: cur } : null;
   };
   const vRange = (r) => [r.node.s, r.node.e];
-  const kRange = (r) => (r.prop && r.prop.ks != null ? [r.prop.ks, r.prop.ke] : [r.node.s, r.node.e]);
+  const kRange = (r) => r.prop && r.prop.ks != null ? [r.prop.ks, r.prop.ke] : [r.node.s, r.node.e];
   const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
   const verTuple = (s) => String(s || "").split("-")[0].split(".").map((x) => parseInt(x, 10) || 0);
-  const cmpVer = (a, b) => { for (let i = 0; i < 3; i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+  const cmpVer = (a, b) => {
+    for (let i = 0; i < 3; i++) {
+      const d = (a[i] || 0) - (b[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  };
   const noExt = (p) => p.replace(/\.[a-z0-9]+$/i, "");
-  const lineOfIdx = (src, idx) => { let n = 1; for (let i = 0; i < idx && i < src.length; i++) if (src.charCodeAt(i) === 10) n++; return n; };
-
-  /* ---------- datos de Mojang (bedrock-samples) ---------- */
+  const lineOfIdx = (src, idx) => {
+    let n = 1;
+    for (let i = 0; i < idx && i < src.length; i++) if (src.charCodeAt(i) === 10) n++;
+    return n;
+  };
   const V = { state: "idle", entities: new Set(), tex: new Set(), geo: new Set(), rc: new Set(), anim: new Set(), ctrl: new Set(), ids: { geo: new Set(), rc: new Set(), anim: new Set(), ctrl: new Set() } };
   const base1 = (f) => f.split("/").pop().split(".")[0];
   async function loadVanilla() {
@@ -172,13 +207,19 @@
     V.state = "loading";
     try {
       const R = root.FD_MOBS_REPO;
-      if (!R) { V.state = "none"; return; }
+      if (!R) {
+        V.state = "none";
+        return;
+      }
       await R.init();
       const files = R.provider.list(["behavior_pack/", "resource_pack/"]);
-      if (!files.length) { V.state = "none"; return; }
+      if (!files.length) {
+        V.state = "none";
+        return;
+      }
       files.forEach((f) => {
         let m;
-        if ((m = f.match(/^behavior_pack\/entities\/([^/]+)\.json$/))) V.entities.add("minecraft:" + m[1]);
+        if (m = f.match(/^behavior_pack\/entities\/([^/]+)\.json$/)) V.entities.add("minecraft:" + m[1]);
         else if (/^resource_pack\/textures\//.test(f)) V.tex.add(noExt(f.slice("resource_pack/".length)).toLowerCase());
         else if (/^resource_pack\/models\//.test(f)) V.geo.add(base1(f));
         else if (/^resource_pack\/render_controllers\//.test(f)) V.rc.add(base1(f));
@@ -188,12 +229,16 @@
       const idx = R.provider.index;
       if (idx && idx.ids) Object.keys(idx.ids).forEach((id) => {
         const f = idx.ids[id];
-        if (/models\//.test(f)) V.ids.geo.add(id); else if (/render_controllers\//.test(f)) V.ids.rc.add(id);
-        else if (/animation_controllers\//.test(f)) V.ids.ctrl.add(id); else if (/animations\//.test(f)) V.ids.anim.add(id);
+        if (/models\//.test(f)) V.ids.geo.add(id);
+        else if (/render_controllers\//.test(f)) V.ids.rc.add(id);
+        else if (/animation_controllers\//.test(f)) V.ids.ctrl.add(id);
+        else if (/animations\//.test(f)) V.ids.anim.add(id);
       });
       V.state = "ready";
       schedule();
-    } catch (e) { V.state = "none"; }
+    } catch (e) {
+      V.state = "none";
+    }
   }
   const vanillaHasId = (kind, id) => {
     if (V.state !== "ready") return false;
@@ -202,8 +247,6 @@
     const name = kind === "geo" ? seg[1] : kind === "rc" ? seg[2] : seg[kind === "ctrl" ? 2 : 1];
     return !!name && V[kind].has(name);
   };
-
-  /* ---------- recolección de archivos ---------- */
   const cache = new Map();
   const jsonOf = (f) => {
     const c = cache.get(f.id);
@@ -213,19 +256,22 @@
       const parsed = EC.parseJSON(f.text);
       ast = parsed.ast;
       diags = parsed.diags || [];
-    } catch (e) { ast = null; }
+    } catch (e) {
+      ast = null;
+    }
     const o = { src: f.text, ast, val: ast ? toVal(ast) : null, diags };
     cache.set(f.id, o);
     return o;
   };
-
   function collect(rootNode, ov) {
     const out = [];
     (rootNode.children || []).forEach((c) => {
       if (c.type === "file") out.push({ id: c.id, name: c.name, path: c.name, text: typeof c.content === "string" ? c.content : "" });
       else walkF(c, "", out);
     });
-    out.forEach((f) => { if (ov && ov[f.id] != null) f.text = ov[f.id]; });
+    out.forEach((f) => {
+      if (ov && ov[f.id] != null) f.text = ov[f.id];
+    });
     return out;
   }
   function walkF(folder, prefix, out) {
@@ -235,32 +281,21 @@
       else walkF(c, p, out);
     });
   }
-
-  /* DateManager.cpp: "%4u-%2u-%2u" + "%2u:%2u:%2u" (localtime, precisión en segundos) */
   function formatTimestamp(d) {
     const p = (n) => String(n).padStart(2, "0");
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " +
-      p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
   }
-
-  /* ============================================================================
-     Core::ContentLog + ContentLogReportInWorldSession
-     ============================================================================ */
   let sessionSeq = 0;
   let settings = loadSettings();
-
   function analyze(rootNode, ov) {
     const files = collect(rootNode, ov);
     const now = new Date();
     const timestamp = formatTimestamp(now);
     const lang = settings.lang || "en";
     const t = (key, ...args) => tr(lang, key, args);
-
     const entries = [];
     const byId = new Map();
     const fileLimit = new Map();
-
-    /* Compositor literal 0x142574bc: "%s[%s][%s]-%s" */
     const writeToLog = (areaName, levelName, f, range, message, key) => {
       const area = AREA_SET.has(areaName) ? areaName : "unknown";
       const level = levelName in LEVELS ? levelName : "unknown";
@@ -270,7 +305,6 @@
       const line = f ? lineOfIdx(f.text, from) : 1;
       const path = f ? f.path : "";
       const rawLine = timestamp + "[" + area + "][" + level + "]-" + message;
-
       const entry = {
         ts: now.getTime(),
         timestamp,
@@ -290,10 +324,9 @@
         project: true
       };
       entries.push(entry);
-
       if (f && (sev === "error" || sev === "warn")) {
         let a = byId.get(f.id);
-        if (!a) byId.set(f.id, (a = []));
+        if (!a) byId.set(f.id, a = []);
         const cnt = fileLimit.get(f.id) || 0;
         if (cnt < 200) {
           fileLimit.set(f.id, cnt + 1);
@@ -310,13 +343,10 @@
         }
       }
     };
-
-    /* ==================== FASE 1: PACK DISCOVERY & MANIFESTS ==================== */
     const manifestFiles = files.filter((f) => f.name.toLowerCase() === "manifest.json");
     if (!manifestFiles.length && files.length) {
       writeToLog("Packs", "error", files[0], [0, 1], t("packdiscoveryerror.missing_manifest"), "packdiscoveryerror.missing_manifest");
     }
-
     const dirManifests = new Map();
     manifestFiles.forEach((f) => {
       const dir = f.path.slice(0, f.path.length - f.name.length);
@@ -330,10 +360,8 @@
         });
       }
     });
-
     const packs = [];
     const seenUuid = new Map();
-
     manifestFiles.forEach((f) => {
       const j = jsonOf(f);
       if (!j.ast || !isObj(j.val)) {
@@ -342,11 +370,9 @@
         writeToLog("Packs", "error", f, rg, t("packdiscoveryerror.manifest_parse_error", f.path + (errDiag ? ": " + errDiag.msg : "")), "packdiscoveryerror.manifest_parse_error");
         return;
       }
-
       const dir = f.path.slice(0, f.path.length - f.name.length);
       const ast = j.ast;
       const val = j.val;
-
       const fv = getp(ast, ["format_version"]);
       let fmtVer = null;
       if (!fv) {
@@ -359,7 +385,6 @@
           writeToLog("Packs", "error", f, vRange(fv), t("packdiscoveryerror.unsupported_format_version", String(fmtVer)), "packdiscoveryerror.unsupported_format_version");
         }
       }
-
       const hdr = getp(ast, ["header"]);
       if (!hdr || hdr.node.t !== "o") {
         writeToLog("Packs", "error", f, [0, 1], t("packdiscoveryerror.required_manifest_property_missing", "header"), "packdiscoveryerror.required_manifest_property_missing");
@@ -368,7 +393,6 @@
         if (!hName) writeToLog("Packs", "error", f, kRange(hdr), t("packdiscoveryerror.required_manifest_property_missing", "name"), "packdiscoveryerror.required_manifest_property_missing");
         else if (hName.node.t !== "s") writeToLog("Packs", "error", f, vRange(hName), t("packdiscoveryerror.required_manifest_property_wrong_type", "name"), "packdiscoveryerror.required_manifest_property_wrong_type");
         else if (!hName.node.v.trim()) writeToLog("Packs", "error", f, vRange(hName), t("packdiscoveryerror.required_manifest_property_empty", "name"), "packdiscoveryerror.required_manifest_property_empty");
-
         const hUuid = getp(ast, ["header", "uuid"]);
         if (!hUuid) writeToLog("Packs", "error", f, kRange(hdr), t("packdiscoveryerror.required_manifest_property_missing", "uuid"), "packdiscoveryerror.required_manifest_property_missing");
         else if (hUuid.node.t !== "s" || !UUID_RE.test(hUuid.node.v)) writeToLog("Packs", "error", f, vRange(hUuid), t("packdiscoveryerror.malformed_uuid", "uuid"), "packdiscoveryerror.malformed_uuid");
@@ -380,13 +404,11 @@
             seenUuid.set(k, f.path);
           }
         }
-
         const hVer = getp(ast, ["header", "version"]);
         if (!hVer) writeToLog("Packs", "error", f, kRange(hdr), t("packdiscoveryerror.required_manifest_property_missing", "version"), "packdiscoveryerror.required_manifest_property_missing");
         else if (hVer.node.t !== "a" || hVer.node.items.length !== 3 || hVer.node.items.some((x) => typeof x.v !== "number" || x.v < 0)) {
           writeToLog("Packs", "error", f, vRange(hVer), t("packdiscoveryerror.malformed_version", "version"), "packdiscoveryerror.malformed_version");
         }
-
         const hMin = getp(ast, ["header", "min_engine_version"]);
         if (hMin) {
           if (hMin.node.t !== "a" || hMin.node.items.length !== 3 || hMin.node.items.some((x) => typeof x.v !== "number" || x.v < 0)) {
@@ -405,7 +427,6 @@
           }
         }
       }
-
       const modsNode = getp(ast, ["modules"]);
       const mods = Array.isArray(val.modules) ? val.modules : [];
       if (!modsNode || modsNode.node.t !== "a" || !modsNode.node.items.length) {
@@ -433,7 +454,6 @@
           }
         });
       }
-
       const caps = getp(ast, ["capabilities"]);
       if (caps && caps.node.t === "a") {
         const VALID_CAPS = new Set(["chemistry", "editorExtension", "experimental_custom_ui", "raytraced", "pbr", "script_eval"]);
@@ -443,7 +463,6 @@
           }
         });
       }
-
       const types = mods.map((m) => m && m.type);
       const type = types.includes("resources") ? "resources" : types.includes("data") || types.includes("script") ? "data" : types[0] || "other";
       const h = val.header || {};
@@ -461,21 +480,28 @@
       };
       packs.push(pack);
     });
-
-    const packOf = (f) => { let best = null; packs.forEach((p) => { if (f.path.startsWith(p.dir) && (!best || p.dir.length > best.dir.length)) best = p; }); return best; };
-    const rel = (f) => { const p = packOf(f); return p ? f.path.slice(p.dir.length) : f.path; };
+    const packOf = (f) => {
+      let best = null;
+      packs.forEach((p) => {
+        if (f.path.startsWith(p.dir) && (!best || p.dir.length > best.dir.length)) best = p;
+      });
+      return best;
+    };
+    const rel = (f) => {
+      const p = packOf(f);
+      return p ? f.path.slice(p.dir.length) : f.path;
+    };
     const bpPacks = packs.filter((p) => p.type === "data");
     const rpPacks = packs.filter((p) => p.type === "resources");
     const hasRP = rpPacks.length > 0;
-
     files.forEach((f) => {
       const r = rel(f), p = packOf(f);
-      f.rel = r; f.pack = p;
+      f.rel = r;
+      f.pack = p;
       if (r.split("/").length > 8) {
         writeToLog("Packs", "warning", f, [0, 1], t("packdiscoveryerror.folder_structure_too_deep"), "packdiscoveryerror.folder_structure_too_deep");
       }
     });
-
     packs.forEach((p) => {
       const f = p.file, ast = p.ast;
       const modsAst = getp(ast, ["modules"]);
@@ -485,7 +511,6 @@
           writeToLog("Scripting", "error", f, [en.v.s, en.v.e], "Executed script '" + en.v.v + "' could not be loaded.", "packdiscoveryerror.incomplete_pack");
         }
       });
-
       const deps = getp(ast, ["dependencies"]);
       const depList = deps && deps.node.t === "a" ? deps.node.items : [];
       const modsDeclared = {};
@@ -523,10 +548,7 @@
       }
       p.modsDeclared = modsDeclared;
     });
-
-    /* ==================== FASE 2: JSON & UI ==================== */
     const L = { bpEnt: [], cliEnt: [], geo: [], rc: [], anim: [], ctrl: [], spawn: [], loot: [], block: [], item: [], terrain: [], itemTex: [], uiDefs: [], uiFiles: [], scripts: [], mcf: [] };
-
     files.forEach((f) => {
       const r = f.rel, p = f.pack, isRP = p ? p.type === "resources" : null;
       if (/\.json$/i.test(f.name)) {
@@ -553,13 +575,10 @@
       } else if (/^scripts\/.+\.(js|mjs|ts)$/.test(r)) L.scripts.push(f);
       else if (/^functions\/.+\.mcfunction$/.test(r)) L.mcf.push(f);
     });
-
     const fileSet = new Set(files.map((f) => f.path.toLowerCase()));
     const relSet = new Set(files.map((f) => f.rel.toLowerCase()));
     const hasRel = (p) => relSet.has(p.toLowerCase());
     const hasTex = (p) => TEX_EXT.some((e) => hasRel(p + "." + e)) || hasRel(p);
-
-    /* -- UIDefRepository (uiPackError.*) -- */
     L.uiDefs.forEach((f) => {
       const j = jsonOf(f);
       if (!j.ast || !isObj(j.val)) {
@@ -581,7 +600,6 @@
         }
       });
     });
-
     L.uiFiles.forEach((f) => {
       const j = jsonOf(f);
       if (!j.ast || !isObj(j.val)) {
@@ -604,15 +622,16 @@
             }
           });
         }
-        n.props.forEach((p) => { if (p.v.t === "o") checkUiNode(p.v, p.k); });
+        n.props.forEach((p) => {
+          if (p.v.t === "o") checkUiNode(p.v, p.k);
+        });
       };
       checkUiNode(j.ast, "root");
     });
-
-    /* -- identificadores definidos -- */
     const defined = new Set(), bpEntIds = new Map(), cliEntIds = new Map(), geoIds = new Map(), rcIds = new Map(), animIds = new Set(), ctrlIds = new Set();
     L.bpEnt.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
       const r = getp(j.ast, ["minecraft:entity", "description", "identifier"]);
       if (r && typeof r.node.v === "string") {
         if (bpEntIds.has(r.node.v)) writeToLog("Entity", "error", f, vRange(r), "Entity id '" + r.node.v + "' is invalid.", "Entity.DuplicateId");
@@ -621,40 +640,59 @@
       }
     });
     [...L.block, ...L.item].forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
       const r = getp(j.ast, [L.block.includes(f) ? "minecraft:block" : "minecraft:item", "description", "identifier"]);
       if (r && typeof r.node.v === "string") defined.add(r.node.v);
     });
     L.cliEnt.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
       const r = getp(j.ast, ["minecraft:client_entity", "description", "identifier"]);
       if (r && typeof r.node.v === "string") cliEntIds.set(r.node.v, f);
     });
     L.geo.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast || !isObj(j.val)) return;
+      const j = jsonOf(f);
+      if (!j.ast || !isObj(j.val)) return;
       const geos = [];
       if (Array.isArray(j.val["minecraft:geometry"])) {
         const arr = getp(j.ast, ["minecraft:geometry"]);
-        j.val["minecraft:geometry"].forEach((g, i) => { const idn = getp(arr.node, [i, "description", "identifier"]); if (idn) geos.push([idn.node.v, vRange(idn)]); });
-      } else j.ast.props.forEach((p) => { if (/^geometry\./.test(p.k)) geos.push([p.k.split(":")[0], [p.ks, p.ke]]); });
+        j.val["minecraft:geometry"].forEach((g, i) => {
+          const idn = getp(arr.node, [i, "description", "identifier"]);
+          if (idn) geos.push([idn.node.v, vRange(idn)]);
+        });
+      } else j.ast.props.forEach((p) => {
+        if (/^geometry\./.test(p.k)) geos.push([p.k.split(":")[0], [p.ks, p.ke]]);
+      });
       geos.forEach(([id, rg]) => {
         if (geoIds.has(id)) writeToLog("Geometry", "error", f, rg, "Error with geometry component: cannot find " + id + " geometry JSON.", "Geometry.DuplicateId");
         else geoIds.set(id, f);
       });
     });
-    L.rc.forEach((f) => { const j = jsonOf(f); if (j.val && isObj(j.val.render_controllers)) Object.keys(j.val.render_controllers).forEach((id) => rcIds.set(id, f)); });
-    L.anim.forEach((f) => { const j = jsonOf(f); if (j.val && isObj(j.val.animations)) Object.keys(j.val.animations).forEach((id) => animIds.add(id)); });
-    L.ctrl.forEach((f) => { const j = jsonOf(f); if (j.val && isObj(j.val.animation_controllers)) Object.keys(j.val.animation_controllers).forEach((id) => ctrlIds.add(id)); });
-
-    /* -- componentes (Components / Entity / Blocks / Item) -- */
+    L.rc.forEach((f) => {
+      const j = jsonOf(f);
+      if (j.val && isObj(j.val.render_controllers)) Object.keys(j.val.render_controllers).forEach((id) => rcIds.set(id, f));
+    });
+    L.anim.forEach((f) => {
+      const j = jsonOf(f);
+      if (j.val && isObj(j.val.animations)) Object.keys(j.val.animations).forEach((id) => animIds.add(id));
+    });
+    L.ctrl.forEach((f) => {
+      const j = jsonOf(f);
+      if (j.val && isObj(j.val.animation_controllers)) Object.keys(j.val.animation_controllers).forEach((id) => ctrlIds.add(id));
+    });
     const checkComps = (f, kind, ast, path, label) => {
-      const r = getp(ast, path); if (!r || r.node.t !== "o") return;
+      const r = getp(ast, path);
+      if (!r || r.node.t !== "o") return;
       const area = kind === "entity" ? "Components" : kind === "block" ? "Blocks" : "Item";
       const navs = [], moves = [];
       r.node.props.forEach((p) => {
         const k = p.k, rg = [p.ks, p.ke];
         if (kind === "entity") {
-          if (!/^minecraft:/.test(k)) { writeToLog(area, "error", f, rg, " -> " + f.path + " -> components -> " + k + ":  invalid component", "Components.Invalid"); return; }
+          if (!/^minecraft:/.test(k)) {
+            writeToLog(area, "error", f, rg, " -> " + f.path + " -> components -> " + k + ":  invalid component", "Components.Invalid");
+            return;
+          }
           if (blkOnly(k) || itmOnly(k)) writeToLog(area, "error", f, rg, " -> " + f.path + " -> components -> " + k + ":  invalid component", "Components.WrongType");
           else if (!ENT.has(k) && !ENT_FAMILY.test(k)) writeToLog(area, "warning", f, rg, "Candidate has an unknown component: " + k, "Components.Unknown");
           if (/^minecraft:navigation\./.test(k)) navs.push(k);
@@ -664,9 +702,9 @@
           }
           if (k === "minecraft:behavior.use_kinetic_weapon" && p.v.t === "o") {
             const csf = jget(p.v, "can_spread_on_fire");
-            if (csf && csf.v.v === true) writeToLog("AI", "error", f, [csf.v.s, csf.v.e], "\"minecraft:behavior.use_kinetic_weapon\" does not support \"can_spread_on_fire\" being set to true.", "AI.KineticWeaponFire");
+            if (csf && csf.v.v === true) writeToLog("AI", "error", f, [csf.v.s, csf.v.e], '"minecraft:behavior.use_kinetic_weapon" does not support "can_spread_on_fire" being set to true.', "AI.KineticWeaponFire");
             const tt = jget(p.v, "track_target");
-            if (tt && tt.v.v === false) writeToLog("AI", "error", f, [tt.v.s, tt.v.e], "\"minecraft:behavior.use_kinetic_weapon\" does not support \"track_target\" being set to false.", "AI.KineticWeaponTrack");
+            if (tt && tt.v.v === false) writeToLog("AI", "error", f, [tt.v.s, tt.v.e], '"minecraft:behavior.use_kinetic_weapon" does not support "track_target" being set to false.', "AI.KineticWeaponTrack");
           }
         } else if (kind === "block") {
           if (/^minecraft:/.test(k)) {
@@ -680,15 +718,23 @@
           }
         }
       });
-      if (navs.length > 1) navs.forEach((k) => { const pp = jget(r.node, k); writeToLog("AI", "warning", f, [pp.ks, pp.ke], "Entity specifies '" + k + "', but another navigation control takes precedence.", "AI.MultipleNavigation"); });
-      if (moves.length > 1 && new Set(moves).size > 1) moves.forEach((k) => { const pp = jget(r.node, k); writeToLog("AI", "warning", f, [pp.ks, pp.ke], "Entity specifies '" + k + "', but another movement control takes precedence.", "AI.MultipleMovement"); });
+      if (navs.length > 1) navs.forEach((k) => {
+        const pp = jget(r.node, k);
+        writeToLog("AI", "warning", f, [pp.ks, pp.ke], "Entity specifies '" + k + "', but another navigation control takes precedence.", "AI.MultipleNavigation");
+      });
+      if (moves.length > 1 && new Set(moves).size > 1) moves.forEach((k) => {
+        const pp = jget(r.node, k);
+        writeToLog("AI", "warning", f, [pp.ks, pp.ke], "Entity specifies '" + k + "', but another movement control takes precedence.", "AI.MultipleMovement");
+      });
     };
-
-    /* ============ ENTIDADES (BP) ============ */
     L.bpEnt.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast || !j.val) return;
+      const j = jsonOf(f);
+      if (!j.ast || !j.val) return;
       const ent = getp(j.ast, ["minecraft:entity"]);
-      if (!ent) { writeToLog("Entity", "warning", f, [0, 1], "Failed to load entity definition: missing 'minecraft:entity'", "Entity.MissingRoot"); return; }
+      if (!ent) {
+        writeToLog("Entity", "warning", f, [0, 1], "Failed to load entity definition: missing 'minecraft:entity'", "Entity.MissingRoot");
+        return;
+      }
       const fv = getp(j.ast, ["format_version"]);
       if (fv && cmpVer(verTuple(fv.node.v), [1, 20, 50]) >= 0 && /\btag:[a-zA-Z0-9_.:-]+/.test(f.text)) {
         const tm = f.text.match(/\btag:[a-zA-Z0-9_.:-]+/);
@@ -696,7 +742,10 @@
         writeToLog("Entity", "warning", f, [idx, idx + (tm ? tm[0].length : 4)], "tag: has been deprecated in format versions 1.20.50 and above. Use the minecraft:tags component to store all tags instead.", "Entity.DeprecatedTag");
       }
       const idr = getp(j.ast, ["minecraft:entity", "description", "identifier"]);
-      if (!idr) { writeToLog("Entity", "error", f, kRange(ent), "Entity id '' is invalid.", "Entity.MissingId"); return; }
+      if (!idr) {
+        writeToLog("Entity", "error", f, kRange(ent), "Entity id '' is invalid.", "Entity.MissingId");
+        return;
+      }
       const id = String(idr.node.v);
       if (!/^[a-z0-9_.-]+:[a-z0-9_.-]+$/.test(id)) writeToLog("Entity", "error", f, vRange(idr), "Entity id '" + id + "' is invalid.", "Entity.InvalidId");
       else if (/^minecraft:/.test(id) && V.state === "ready" && !V.entities.has(id)) writeToLog("Entity", "warning", f, vRange(idr), "'" + id + "' was not found in the active global or base game resource packs.", "Entity.UnknownVanilla");
@@ -707,14 +756,19 @@
       checkComps(f, "entity", j.ast, ["minecraft:entity", "components"], "components");
       const groups = getp(j.ast, ["minecraft:entity", "component_groups"]);
       const groupNames = new Set();
-      if (groups && groups.node.t === "o") groups.node.props.forEach((g) => { groupNames.add(g.k); checkComps(f, "entity", j.ast, ["minecraft:entity", "component_groups", g.k], "component_groups." + g.k); });
+      if (groups && groups.node.t === "o") groups.node.props.forEach((g) => {
+        groupNames.add(g.k);
+        checkComps(f, "entity", j.ast, ["minecraft:entity", "component_groups", g.k], "component_groups." + g.k);
+      });
       const evs = getp(j.ast, ["minecraft:entity", "events"]);
       const scanEv = (n) => {
         if (!n) return;
         if (n.t === "o") n.props.forEach((p) => {
           if ((p.k === "add" || p.k === "remove") && p.v.t === "o") {
             const cg = jget(p.v, "component_groups");
-            if (cg && cg.v.t === "a") cg.v.items.forEach((it) => { if (it.t === "s" && !groupNames.has(it.v)) writeToLog("Entity", "error", f, [it.s, it.e], "Component group '" + it.v + "' not found in 'component_groups'", "Entity.MissingComponentGroup"); });
+            if (cg && cg.v.t === "a") cg.v.items.forEach((it) => {
+              if (it.t === "s" && !groupNames.has(it.v)) writeToLog("Entity", "error", f, [it.s, it.e], "Component group '" + it.v + "' not found in 'component_groups'", "Entity.MissingComponentGroup");
+            });
           }
           scanEv(p.v);
         });
@@ -727,15 +781,20 @@
         writeToLog("LootTable", vanilla ? "warning" : "error", f, vRange(loot), "Error reading file: " + loot.node.v, "LootTable.Missing");
       }
     });
-
-    /* ============ CLIENT ENTITY (RP) ============ */
     const cliUse = new Map();
     L.cliEnt.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast || !j.val) return;
+      const j = jsonOf(f);
+      if (!j.ast || !j.val) return;
       const ce = getp(j.ast, ["minecraft:client_entity"]);
-      if (!ce) { writeToLog("Entity", "warning", f, [0, 1], "Failed to parse atomic client entity JSON: " + f.path, "ClientEntity.MissingRoot"); return; }
+      if (!ce) {
+        writeToLog("Entity", "warning", f, [0, 1], "Failed to parse atomic client entity JSON: " + f.path, "ClientEntity.MissingRoot");
+        return;
+      }
       const idr = getp(j.ast, ["minecraft:client_entity", "description", "identifier"]);
-      if (!idr) { writeToLog("Entity", "error", f, kRange(ce), "No renderer found - have you set the entity's description:identifier correctly?", "ClientEntity.MissingId"); return; }
+      if (!idr) {
+        writeToLog("Entity", "error", f, kRange(ce), "No renderer found - have you set the entity's description:identifier correctly?", "ClientEntity.MissingId");
+        return;
+      }
       const id = String(idr.node.v);
       if (!/^minecraft:/.test(id) && !bpEntIds.has(id) && bpPacks.length) writeToLog("Entity", "error", f, vRange(idr), "Entity id '" + id + "' is invalid.", "ClientEntity.MissingBPEntity");
       else if (/^minecraft:/.test(id) && !bpEntIds.has(id) && V.state === "ready" && !V.entities.has(id)) writeToLog("Entity", "warning", f, vRange(idr), "'" + id + "' was not found in the active global or base game resource packs.", "ClientEntity.UnknownVanilla");
@@ -745,7 +804,7 @@
       if (tx && tx.node.t === "o") tx.node.props.forEach((p) => {
         if (p.v.t !== "s") return;
         const path = p.v.v, lc = path.toLowerCase();
-        if (hasTex(path) || (V.state === "ready" && V.tex.has(lc))) return;
+        if (hasTex(path) || V.state === "ready" && V.tex.has(lc)) return;
         const verifiable = /^textures\/(entity|models)\//.test(lc);
         writeToLog("Texture", V.state === "ready" && verifiable ? "error" : "warning", f, [p.v.s, p.v.e], "Error reading file: " + path, "Texture.Missing");
       });
@@ -774,10 +833,9 @@
         writeToLog("Animation", "warning", f, [p.v.s, p.v.e], "Atomic client entity '" + id + "' contains invalid Molang scripts or animation aliases. Review the preceding diagnostics and ensure scripts.animate aliases match description.animations.", "Animation.Missing");
       });
     });
-
-    /* render controllers */
     L.rc.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast || !isObj(j.val) || !isObj(j.val.render_controllers)) return;
+      const j = jsonOf(f);
+      if (!j.ast || !isObj(j.val) || !isObj(j.val.render_controllers)) return;
       const rcs = getp(j.ast, ["render_controllers"]);
       rcs.node.props.forEach((c) => {
         const users = cliUse.get(c.k) || [];
@@ -785,8 +843,9 @@
         const re = /\b(Geometry|Texture|Material)\.([A-Za-z0-9_]+)/g;
         const scan = (n) => {
           if (n.t === "s") {
-            let m; re.lastIndex = 0;
-            while ((m = re.exec(n.v))) {
+            let m;
+            re.lastIndex = 0;
+            while (m = re.exec(n.v)) {
               const group = m[1] === "Geometry" ? "geometry" : m[1] === "Texture" ? "textures" : "materials";
               if (users.every((u) => !u.keys[group].includes(m[2]))) {
                 writeToLog("Rendering", "error", f, [n.s, n.e], "Render Controller: " + c.k + " is missing its " + m[0] + " (" + users.map((u) => u.f.name).join(", ") + ")", "Rendering.UndefinedSymbol");
@@ -798,20 +857,28 @@
         scan(c.v);
       });
     });
-
-    /* animation controllers */
     L.ctrl.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast || !isObj(j.val) || !isObj(j.val.animation_controllers)) return;
+      const j = jsonOf(f);
+      if (!j.ast || !isObj(j.val) || !isObj(j.val.animation_controllers)) return;
       const acs = getp(j.ast, ["animation_controllers"]);
       acs.node.props.forEach((c) => {
         const users = [];
-        L.cliEnt.forEach((cf) => { const cv = jsonOf(cf).val; const a = cv && cv["minecraft:client_entity"] && cv["minecraft:client_entity"].description && cv["minecraft:client_entity"].description.animations; if (a) Object.keys(a).forEach((k) => { if (a[k] === c.k) users.push(a); }); });
+        L.cliEnt.forEach((cf) => {
+          const cv = jsonOf(cf).val;
+          const a = cv && cv["minecraft:client_entity"] && cv["minecraft:client_entity"].description && cv["minecraft:client_entity"].description.animations;
+          if (a) Object.keys(a).forEach((k) => {
+            if (a[k] === c.k) users.push(a);
+          });
+        });
         if (!users.length) return;
-        const st = getp(c.v, ["states"]); if (!st || st.node.t !== "o") return;
+        const st = getp(c.v, ["states"]);
+        if (!st || st.node.t !== "o") return;
         st.node.props.forEach((s) => {
-          const arr = getp(s.v, ["animations"]); if (!arr || arr.node.t !== "a") return;
+          const arr = getp(s.v, ["animations"]);
+          if (!arr || arr.node.t !== "a") return;
           arr.node.items.forEach((it) => {
-            const nm = it.t === "s" ? it.v : it.t === "o" && it.props[0] ? it.props[0].k : null; if (!nm) return;
+            const nm = it.t === "s" ? it.v : it.t === "o" && it.props[0] ? it.props[0].k : null;
+            if (!nm) return;
             if (!users.some((a) => Object.prototype.hasOwnProperty.call(a, nm))) {
               writeToLog("Animation", "warning", f, it.t === "s" ? [it.s, it.e] : [it.props[0].ks, it.props[0].ke], "Atomic client entity '" + c.k + "' contains invalid Molang scripts or animation aliases. Review the preceding diagnostics and ensure scripts.animate aliases match description.animations.", "Animation.MissingAlias");
             }
@@ -819,10 +886,9 @@
         });
       });
     });
-
-    /* spawn rules */
     L.spawn.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
       const r = getp(j.ast, ["minecraft:spawn_rules", "description", "identifier"]);
       if (!r || typeof r.node.v !== "string") {
         writeToLog("Entity", "error", f, [0, 1], "Missing identifier in spawn rule file", "SpawnRules.MissingId");
@@ -836,29 +902,36 @@
       }
       writeToLog("Entity", "error", f, vRange(r), "Entity id '" + id + "' is invalid.", "SpawnRules.UndefinedEntity");
     });
-
-    /* ============ BLOQUES / ITEMS / TEXTURAS ============ */
     const terrainKeys = new Set(), itemTexKeys = new Set();
     L.terrain.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
-      const td = getp(j.ast, ["texture_data"]); if (!td || td.node.t !== "o") return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
+      const td = getp(j.ast, ["texture_data"]);
+      if (!td || td.node.t !== "o") return;
       td.node.props.forEach((p) => {
         terrainKeys.add(p.k);
-        const tex = jget(p.v, "textures"); if (!tex) return;
+        const tex = jget(p.v, "textures");
+        if (!tex) return;
         const check = (n) => {
           if (n.t === "s" && !hasTex(n.v) && !(V.state === "ready" && V.tex.has(n.v.toLowerCase()))) writeToLog("Texture", "error", f, [n.s, n.e], "Error reading file: " + n.v, "Texture.TerrainMissing");
           else if (n.t === "a") n.items.forEach(check);
-          else if (n.t === "o") { const pth = jget(n, "path"); if (pth) check(pth.v); }
+          else if (n.t === "o") {
+            const pth = jget(n, "path");
+            if (pth) check(pth.v);
+          }
         };
         check(tex.v);
       });
     });
     L.itemTex.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
-      const td = getp(j.ast, ["texture_data"]); if (!td || td.node.t !== "o") return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
+      const td = getp(j.ast, ["texture_data"]);
+      if (!td || td.node.t !== "o") return;
       td.node.props.forEach((p) => {
         itemTexKeys.add(p.k);
-        const tex = jget(p.v, "textures"); if (!tex) return;
+        const tex = jget(p.v, "textures");
+        if (!tex) return;
         const check = (n) => {
           if (n.t === "s" && !hasTex(n.v) && !(V.state === "ready" && V.tex.has(n.v.toLowerCase()))) writeToLog("Texture", "error", f, [n.s, n.e], "Error reading file: " + n.v, "Texture.ItemMissing");
           else if (n.t === "a") n.items.forEach(check);
@@ -868,14 +941,18 @@
     });
     const blockIds = new Set();
     L.block.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
       const b = getp(j.ast, ["minecraft:block"]);
-      if (!b) { writeToLog("Blocks", "error", f, [0, 1], " -> minecraft:block:  missing required field", "Blocks.MissingRoot"); return; }
+      if (!b) {
+        writeToLog("Blocks", "error", f, [0, 1], " -> minecraft:block:  missing required field", "Blocks.MissingRoot");
+        return;
+      }
       const fv = getp(j.ast, ["format_version"]);
       const idr = getp(j.ast, ["minecraft:block", "description", "identifier"]);
       if (!idr) writeToLog("Blocks", "error", f, kRange(b), "Block name is missing in block descriptor", "Blocks.MissingId");
       else {
-        if (!/^[a-z0-9_.-]+:[a-z0-9_.-]+$/.test(String(idr.node.v))) writeToLog("Blocks", "error", f, vRange(idr), "The block \"" + idr.node.v + "\" specified in \"" + f.path + "\" is not a valid block.", "Blocks.InvalidId");
+        if (!/^[a-z0-9_.-]+:[a-z0-9_.-]+$/.test(String(idr.node.v))) writeToLog("Blocks", "error", f, vRange(idr), 'The block "' + idr.node.v + '" specified in "' + f.path + '" is not a valid block.', "Blocks.InvalidId");
         else blockIds.add(String(idr.node.v));
       }
       checkComps(f, "block", j.ast, ["minecraft:block", "components"], "components");
@@ -885,14 +962,14 @@
         const bGeo = jget(bComps.node, "minecraft:geometry");
         if (uCube && bGeo) writeToLog("Blocks", "error", f, [bGeo.ks, bGeo.ke], "A block cannot have both a unit cube and a geometry component.", "Blocks.UnitCubeAndGeometry");
         if (bGeo) {
-          const gid = bGeo.v.t === "s" ? bGeo.v.v : (jget(bGeo.v, "identifier") && jget(bGeo.v, "identifier").v.t === "s" ? jget(bGeo.v, "identifier").v.v : null);
+          const gid = bGeo.v.t === "s" ? bGeo.v.v : jget(bGeo.v, "identifier") && jget(bGeo.v, "identifier").v.t === "s" ? jget(bGeo.v, "identifier").v.v : null;
           if (gid && !/^minecraft:/.test(gid) && !geoIds.has(gid) && !geoIds.has(gid.split(":")[0]) && !vanillaHasId("geo", gid)) {
             writeToLog("Geometry", "error", f, [bGeo.v.s, bGeo.v.e], " -> components -> minecraft:geometry -> identifier:  Missing referenced asset " + gid, "Blocks.MissingGeometry");
           }
         }
         const rp = jget(bComps.node, "minecraft:redstone_producer");
         const rc = jget(bComps.node, "minecraft:redstone_consumer");
-        if (rp && rc) writeToLog("Blocks", "error", f, [rc.ks, rc.ke], "Block cannot have both \"minecraft:redstone_producer\" and \"minecraft:redstone_consumer\" components.", "Blocks.RedstoneConflict");
+        if (rp && rc) writeToLog("Blocks", "error", f, [rc.ks, rc.ke], 'Block cannot have both "minecraft:redstone_producer" and "minecraft:redstone_consumer" components.', "Blocks.RedstoneConflict");
       }
       const mi = getp(j.ast, ["minecraft:block", "components", "minecraft:material_instances"]);
       if (mi && mi.node.t === "o") {
@@ -918,9 +995,13 @@
       }
     });
     L.item.forEach((f) => {
-      const j = jsonOf(f); if (!j.ast) return;
+      const j = jsonOf(f);
+      if (!j.ast) return;
       const it = getp(j.ast, ["minecraft:item"]);
-      if (!it) { writeToLog("Item", "error", f, [0, 1], " Error Parsing Item '" + f.path + "':", "Item.MissingRoot"); return; }
+      if (!it) {
+        writeToLog("Item", "error", f, [0, 1], " Error Parsing Item '" + f.path + "':", "Item.MissingRoot");
+        return;
+      }
       const idr = getp(j.ast, ["minecraft:item", "description", "identifier"]);
       const itemId = idr && typeof idr.node.v === "string" ? idr.node.v : f.name;
       if (!idr) writeToLog("Item", "error", f, kRange(it), "Item missing a name?! please fix", "Item.MissingId");
@@ -932,7 +1013,7 @@
       if (!ic && comps && comps.node.t === "o") {
         writeToLog("Item", "warning", f, kRange(comps), " Item '" + itemId + "' doesn't have an icon.", "Item.NoIcon");
       } else if (ic) {
-        const ti = ic.node.t === "s" ? ic.node : (jget(ic.node, "textures") ? jget(jget(ic.node, "textures").v, "default") && jget(jget(ic.node, "textures").v, "default").v : (jget(ic.node, "texture") || {}).v);
+        const ti = ic.node.t === "s" ? ic.node : jget(ic.node, "textures") ? jget(jget(ic.node, "textures").v, "default") && jget(jget(ic.node, "textures").v, "default").v : (jget(ic.node, "texture") || {}).v;
         if (ti && ti.t === "s" && !itemTexKeys.has(ti.v)) writeToLog("Texture", L.itemTex.length ? "error" : "warning", f, [ti.s, ti.e], "Error reading file: " + ti.v, "Texture.UndefinedItem");
       }
       if (comps && comps.node.t === "o") {
@@ -945,16 +1026,15 @@
           const blk = jget(bp.v, "block");
           const rep = jget(bp.v, "replace_block_item");
           if (blk && blk.v.t === "s" && rep && rep.v.v === true && blk.v.v !== itemId) {
-            writeToLog("Item", "error", f, [blk.v.s, blk.v.e], "\"minecraft:block_placer\": Item identifier " + itemId + " does not match the block identifier " + blk.v.v + ". Cannot replace the block item.", "Item.BlockPlacerMismatch");
+            writeToLog("Item", "error", f, [blk.v.s, blk.v.e], '"minecraft:block_placer": Item identifier ' + itemId + " does not match the block identifier " + blk.v.v + ". Cannot replace the block item.", "Item.BlockPlacerMismatch");
           }
         }
       }
     });
-
-    /* ==================== FASE 3: SCRIPTING & COMMANDS ==================== */
     if (L.scripts.length) {
       L.scripts.forEach((f) => {
-        const src = f.text; if (!src || src.length > 6e5) return;
+        const src = f.text;
+        if (!src || src.length > 6e5) return;
         const p = f.pack, declared = p ? p.modsDeclared || {} : {};
         if (EC && EC.langOf) {
           const flang = EC.langOf(f.name);
@@ -964,12 +1044,13 @@
               sDiags.forEach((d) => {
                 writeToLog("Scripting", "error", f, [d.from, d.to], "Script EngineError thrown: " + d.msg, "Scripting.EngineError");
               });
-            } catch (e) {}
+            } catch (e) {
+            }
           }
         }
         let m;
         const imp = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)(["'])([^"']+)\1/g;
-        while ((m = imp.exec(src))) {
+        while (m = imp.exec(src)) {
           const spec = m[2], at = m.index + m[0].lastIndexOf(spec);
           if (/^@minecraft\//.test(spec)) {
             if (!SCRIPT_MODULES.includes(spec)) {
@@ -979,7 +1060,10 @@
             }
           } else if (/^\.{1,2}\//.test(spec)) {
             const dir = f.path.split("/").slice(0, -1);
-            spec.split("/").forEach((s) => { if (s === "..") dir.pop(); else if (s !== ".") dir.push(s); });
+            spec.split("/").forEach((s) => {
+              if (s === "..") dir.pop();
+              else if (s !== ".") dir.push(s);
+            });
             const pt = dir.join("/").toLowerCase();
             if (!["", ".js", ".ts", ".mjs", "/index.js", "/index.ts"].some((e) => fileSet.has(pt + e))) {
               writeToLog("Scripting", "error", f, [at, at + spec.length], "Executed script '" + spec + "' could not be loaded.", "Scripting.ModuleNotFound");
@@ -989,15 +1073,15 @@
         const srvVer = declared["@minecraft/server"];
         const major = srvVer ? verTuple(srvVer)[0] : null;
         const re1 = /\bworld\.events\b/g;
-        while ((m = re1.exec(src))) writeToLog("Scripting", "error", f, [m.index, m.index + m[0].length], "Script EngineError thrown: TypeError: cannot read property 'tick' of undefined (world.events)", "Scripting.EngineError");
+        while (m = re1.exec(src)) writeToLog("Scripting", "error", f, [m.index, m.index + m[0].length], "Script EngineError thrown: TypeError: cannot read property 'tick' of undefined (world.events)", "Scripting.EngineError");
         if (major && major >= 2) {
           const re2 = /\brunCommandAsync\b/g;
-          while ((m = re2.exec(src))) writeToLog("Scripting", "warning", f, [m.index, m.index + m[0].length], "'runCommandAsync' is deprecated in @minecraft/server " + srvVer, "Scripting.DeprecatedAPI");
+          while (m = re2.exec(src)) writeToLog("Scripting", "warning", f, [m.index, m.index + m[0].length], "'runCommandAsync' is deprecated in @minecraft/server " + srvVer, "Scripting.DeprecatedAPI");
         }
         const re3 = /\bspawnEntity\s*\(\s*(["'`])([^"'`$]+)\1/g;
         const reT = /\btypeId\s*[=!]==?\s*(["'`])([^"'`$]+)\1/g;
         const checkEnt = (re, levelName) => {
-          while ((m = re.exec(src))) {
+          while (m = re.exec(src)) {
             const id = m[2], at = m.index + m[0].lastIndexOf(id);
             if (!/^[a-z0-9_.-]+:[a-z0-9_.-]+$/.test(id) || defined.has(id)) continue;
             if (/^minecraft:/.test(id)) {
@@ -1013,12 +1097,11 @@
         checkEnt(reT, "warning");
       });
     }
-
     if (L.mcf.length) {
       L.mcf.forEach((f) => {
         const re = /^\s*\/?(?:execute\b.*\brun\s+)?summon\s+([a-z0-9_.-]+:[a-z0-9_.-]+)/gm;
         let m;
-        while ((m = re.exec(f.text))) {
+        while (m = re.exec(f.text)) {
           const id = m[1], at = m.index + m[0].lastIndexOf(id);
           if (defined.has(id)) continue;
           if (/^minecraft:/.test(id)) {
@@ -1029,8 +1112,6 @@
         }
       });
     }
-
-    /* ==================== FASE 4: RESUMEN DE SESIÓN ==================== */
     const counts = { error: 0, warn: 0, inform: 0, verbose: 0 };
     const cats = {};
     const all = [];
@@ -1042,19 +1123,11 @@
       cats[e.area] = (cats[e.area] || 0) + 1;
       if (e.level === "error" || e.level === "warning") all.push(e);
     });
-
-    if (!entries.length) {
-      writeToLog("Log", "inform", null, null, "ContentLog: " + bpPacks.length + " BP, " + rpPacks.length + " RP loaded with 0 errors", "Log.SessionReady");
-      counts.inform++;
-      cats.Log = (cats.Log || 0) + 1;
-    }
-
     all.sort((a, b) => (a.sev === b.sev ? 0 : a.sev === "error" ? -1 : 1) || a.path.localeCompare(b.path) || a.from - b.from);
     const sig = all.map((d) => (d.id || "") + d.sev + d.from + d.area).join("|");
     const seq = ++sessionSeq;
     const session = {
       id: seq,
-      fileName: "ContentLog_" + seq + ".txt",
       startedAt: now.toISOString(),
       timestamp,
       packsLoaded: packs.length,
@@ -1064,31 +1137,26 @@
     };
     return { byId, all, entries, counts, cats, sig, vanilla: V.state, session };
   }
-
-  function exportContentLogText(minLevel) {
-    const res = last || run();
-    if (!res) return "";
-    const minRank = LEVELS[minLevel || "verbose"] ?? 0;
-    return res.entries
-      .filter((e) => (LEVELS[e.level] ?? 1) >= minRank)
-      .map((e) => e.rawLine)
-      .join("\n");
-  }
-
-  /* ---------- API pública ---------- */
-  let last = null, timer = null, getRoot = () => (typeof state !== "undefined" && state && state.root) || null, getOverrides = () => null;
+  let last = null, timer = null, getRoot = () => typeof state !== "undefined" && state && state.root || null, getOverrides = () => null;
   const listeners = [];
-
   function run() {
-    const r = getRoot(); if (!r) return null;
+    const r = getRoot();
+    if (!r) return null;
     const prev = last && last.sig;
     last = analyze(r, getOverrides());
     if (V.state === "idle") setTimeout(loadVanilla, 800);
-    listeners.forEach((cb) => { try { cb(last, prev !== last.sig); } catch (e) {} });
+    listeners.forEach((cb) => {
+      try {
+        cb(last, prev !== last.sig);
+      } catch (e) {
+      }
+    });
     return last;
   }
-  function schedule() { clearTimeout(timer); timer = setTimeout(run, 250); }
-
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(run, 250);
+  }
   root.FD_CHECK = {
     CATS: AREAS,
     AREAS,
@@ -1097,13 +1165,18 @@
     analyze,
     run,
     schedule,
-    simulateWorld: run,
     loadVanilla,
-    exportContentLogText,
-    get settings() { return settings; },
-    setSettings: (patch) => { settings = Object.assign({}, settings, patch || {}); saveSettings(settings); },
-    get last() { return last; },
-    forNode: (id) => ((last && last.byId.get(id)) || []).filter((d) => !d.local && (d.sev === "error" || d.sev === "warn")),
+    get settings() {
+      return settings;
+    },
+    setSettings: (patch) => {
+      settings = Object.assign({}, settings, patch || {});
+      saveSettings(settings);
+    },
+    get last() {
+      return last;
+    },
+    forNode: (id) => (last && last.byId.get(id) || []).filter((d) => !d.local && (d.sev === "error" || d.sev === "warn")),
     sevOf: function sevOf(n) {
       if (!last) return null;
       if (n.type === "file") {
@@ -1111,12 +1184,20 @@
         return !a || !a.length ? null : a.some((d) => d.sev === "error") ? "error" : a.some((d) => d.sev === "warn") ? "warn" : null;
       }
       let r = null;
-      for (const c of n.children || []) { const x = sevOf(c); if (x === "error") return "error"; if (x) r = x; }
+      for (const c of n.children || []) {
+        const x = sevOf(c);
+        if (x === "error") return "error";
+        if (x) r = x;
+      }
       return r;
     },
     onChange: (cb) => listeners.push(cb),
-    setOverrides: (fn) => { getOverrides = fn; },
-    get vanilla() { return V.state; }
+    setOverrides: (fn) => {
+      getOverrides = fn;
+    },
+    get vanilla() {
+      return V.state;
+    }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = root.FD_CHECK;
 })(typeof window !== "undefined" ? window : globalThis);

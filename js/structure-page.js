@@ -1,4 +1,4 @@
-(function () {
+(function() {
   const id = new URLSearchParams(location.search).get("id");
   if (!id) {
     location.replace(FD_URL(""));

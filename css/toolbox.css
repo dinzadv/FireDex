@@ -1,4 +1,4 @@
-/* ===== ToolBox a pantalla completa ===== */
+
 body.tbx-lock { overflow: hidden; }
 .tbx-screen {
   position: fixed; inset: 0; z-index: 400;
@@ -84,7 +84,6 @@ body.tbx-lock { overflow: hidden; }
 .tbx-sec li::marker { color: var(--accent, #4c8dff); font-weight: 700; }
 .tbx-sticky { display: none; }
 
-/* Movil / tablet: lista -> ficha */
 @media (max-width: 860px) {
   .tbx-screen { grid-template-columns: 1fr; }
   .tbx-side, .tbx-main { grid-area: 1 / 1; }
@@ -99,7 +98,6 @@ body.tbx-lock { overflow: hidden; }
 }
 @media (min-width: 861px) { #tbxClose { display: none; } }
 
-/* ---- detalle: banner a todo el ancho + portada entre metida y salida ---- */
 .tbx-hero { position: relative; margin-bottom: 58px; }
 .tbx-banner { margin: 0; height: clamp(150px, 24vw, 250px); overflow: hidden; background: #11141f; border-bottom: 1px solid var(--border, #3c3c3c); }
 .tbx-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -119,7 +117,7 @@ body.tbx-lock { overflow: hidden; }
   .tbx-head .tbx-title h2 { font-size: 20px; }
   .tbx-body { padding: 0 16px; }
 }
-/* buscador suave */
+
 .tbx-search { margin: 6px 14px 12px; }
 .tbx-search input {
   height: 44px; border-radius: 999px; border: 1px solid transparent; padding: 0 16px 0 42px;

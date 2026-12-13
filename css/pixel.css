@@ -1,4 +1,4 @@
-/* Fuentes del proyecto (rutas relativas a css/) */
+
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Minecraft"; src: url("../fonts/minecraft.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -719,5 +719,4 @@ body:not(.px-page) {
   gap: 4px;
 }
 
-/* Titulos con la fuente Minecrafter (solo mayusculas) */
 .px, .mc-title { font-family: "Minecrafter", "Lilita One", "Nunito", sans-serif; text-transform: uppercase; letter-spacing: .06em; }

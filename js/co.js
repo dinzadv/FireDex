@@ -49,9 +49,12 @@ const EDITOR_DEFAULTS = { fontFamily: "minecraft", autocomplete: true, autoClose
 let editorSettings = loadEditorSettings();
 function loadEditorSettings() {
   try {
-    const sv = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-    const st = Object.assign({}, EDITOR_DEFAULTS, sv);
-    if (!sv.fontSet) { st.fontFamily = "minecraft"; st.fontSize = 16; }
+    const sv2 = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    const st = Object.assign({}, EDITOR_DEFAULTS, sv2);
+    if (!sv2.fontSet) {
+      st.fontFamily = "minecraft";
+      st.fontSize = 16;
+    }
     return st;
   } catch (e) {
     return Object.assign({}, EDITOR_DEFAULTS);
@@ -398,7 +401,8 @@ async function loadOrCreateProject() {
     if (result3) return localStorage.setItem("devstudio_active_project", v97), history.replaceState(null, "", window.location.pathname + "?id=" + v97 + "&name=" + encodeURIComponent(result3.name || "")), { "id": v97, "name": result3.name, "root": result3.root };
   }
   location.replace(getUrlProjectId() || result2.length ? FD_URL("") : FD_URL("?new=1"));
-  return new Promise(() => { });
+  return new Promise(() => {
+  });
 }
 async function saveState() {
   window.FD_CHECK && FD_CHECK.schedule();
@@ -426,8 +430,12 @@ function closeMenu() {
 document.addEventListener("click", (arg100) => {
   if (openMenuEl && !openMenuEl.contains(arg100.target)) closeMenu();
 });
+let openMenuAnchor = null;
 function openMenu(arg103, arg104) {
+  const same = openMenuEl && openMenuAnchor === arg103;
   closeMenu();
+  if (same) return;
+  openMenuAnchor = arg103;
   const divEl3 = document.createElement("div");
   divEl3.className = "menu", arg104.forEach((arg102) => {
     if (arg102.sep) {
@@ -530,7 +538,11 @@ function moveFileModal(arg125) {
     list6.forEach((arg122) => {
       const divEl7 = document.createElement("div");
       divEl7.className = "folder-pick-item" + (arg122.id === v112 ? " active" : ""), divEl7.style.paddingLeft = 13 + arg122.depth * 16 + "px", divEl7.innerHTML = '<img class="fp-ico" alt="" draggable="false" src="' + FD_FI.folderUrl(arg122.node, arg122.id === v112) + '"><span>' + arg122.name + "</span>", divEl7.onclick = () => {
-        v112 = arg122.id, folderPickListEl.querySelectorAll(".folder-pick-item").forEach((arg121) => { arg121.classList.remove("active"); const im = arg121.querySelector(".fp-ico"); if (im) im.src = im.src.replace(/-open\.svg$/, ".svg"); }), divEl7.classList.add("active"), divEl7.querySelector(".fp-ico").src = FD_FI.folderUrl(arg122.node, true);
+        v112 = arg122.id, folderPickListEl.querySelectorAll(".folder-pick-item").forEach((arg121) => {
+          arg121.classList.remove("active");
+          const im = arg121.querySelector(".fp-ico");
+          if (im) im.src = im.src.replace(/-open\.svg$/, ".svg");
+        }), divEl7.classList.add("active"), divEl7.querySelector(".fp-ico").src = FD_FI.folderUrl(arg122.node, true);
       }, folderPickListEl.appendChild(divEl7);
     }), arg124.querySelector("#moveCancel").onclick = closeModal, arg124.querySelector("#moveConfirm").onclick = () => {
       const v113 = findNode(arg125), v114 = findParent(arg125), v115 = findNode(v112);
@@ -544,8 +556,14 @@ function moveFileModal(arg125) {
         askReplace(v113.name, { kind: exm.type }).then((r) => {
           if (r.choice === "cancel") return;
           snapTree("mover");
-          if (r.choice === "replace") dropForReplace(v115, exm); else v113.name = uniqueName(v115, v113.name, v113.id);
-          v114.children = v114.children.filter((x) => x.id !== v113.id); v115.children.push(v113); v115.open = true; sortChildren(v115); saveState(); render();
+          if (r.choice === "replace") dropForReplace(v115, exm);
+          else v113.name = uniqueName(v115, v113.name, v113.id);
+          v114.children = v114.children.filter((x) => x.id !== v113.id);
+          v115.children.push(v113);
+          v115.open = true;
+          sortChildren(v115);
+          saveState();
+          render();
         });
         return;
       }
@@ -655,50 +673,95 @@ function updateTreeUndoUi() {
   const b = $("#treeUndoBtn");
   if (b) b.disabled = !treeUndo.length;
 }
-
 const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-1 5.2 3 3.3v1.5H7V12l3-3.3Z"/><path d="M12 13.5V21"/></svg>';
 let pinsCache = null, pinOnly = false;
-function pinKey() { return "fd_pins_" + ((state && state.id) || getUrlProjectId() || "x"); }
+function pinKey() {
+  return "fd_pins_" + (state && state.id || getUrlProjectId() || "x");
+}
 function getPins() {
-  if (!pinsCache) { try { pinsCache = JSON.parse(localStorage.getItem(pinKey()) || "[]"); } catch (e) { pinsCache = []; } }
+  if (!pinsCache) {
+    try {
+      pinsCache = JSON.parse(localStorage.getItem(pinKey()) || "[]");
+    } catch (e) {
+      pinsCache = [];
+    }
+  }
   return pinsCache.filter((id) => findNode(id));
 }
-function isPinned(id) { return getPins().indexOf(id) >= 0; }
+function isPinned(id) {
+  return getPins().indexOf(id) >= 0;
+}
 function togglePin(id) {
-  const n = findNode(id); if (!n) return;
+  const n = findNode(id);
+  if (!n) return;
   let p = getPins();
   const was = p.indexOf(id) >= 0;
   p = was ? p.filter((x) => x !== id) : p.concat(id);
   pinsCache = p;
-  try { localStorage.setItem(pinKey(), JSON.stringify(p)); } catch (e) { }
+  try {
+    localStorage.setItem(pinKey(), JSON.stringify(p));
+  } catch (e) {
+  }
   renderTree();
-  toast(was ? '"' + n.name + '" ya no está fijado' : '"' + n.name + '" fijado arriba');
+  toast(was ? '"' + n.name + '" ya no est\xE1 fijado' : '"' + n.name + '" fijado arriba');
 }
-function hasPinnedInside(n) { return !!(n.children && n.children.some((c) => isPinned(c.id) || hasPinnedInside(c))); }
+function hasPinnedInside(n) {
+  return !!(n.children && n.children.some((c) => isPinned(c.id) || hasPinnedInside(c)));
+}
 function revealNode(id) {
   const chain = [];
-  (function walk(n) { if (n.id === id) return true; return (n.children || []).some((c) => { if (walk(c)) { chain.push(c); return true; } return false; }); })(state.root);
-  // abrir los ancestros del nodo
-  (function open(n) { if (n.id === id) return true; const hit = (n.children || []).some(open); if (hit) n.open = true; return hit; })(state.root);
+  (function walk(n2) {
+    if (n2.id === id) return true;
+    return (n2.children || []).some((c) => {
+      if (walk(c)) {
+        chain.push(c);
+        return true;
+      }
+      return false;
+    });
+  })(state.root);
+  (function open(n2) {
+    if (n2.id === id) return true;
+    const hit = (n2.children || []).some(open);
+    if (hit) n2.open = true;
+    return hit;
+  })(state.root);
   const n = findNode(id);
   if (n && n.type === "folder") n.open = true;
   selectedId = id;
-  searchQuery = ""; const si = $("#searchInput"); if (si) si.value = "";
-  pinOnly = false; const pb = $("#pinFilterBtn"); if (pb) pb.classList.remove("on");
-  renderTree(); saveState();
+  searchQuery = "";
+  const si = $("#searchInput");
+  if (si) si.value = "";
+  pinOnly = false;
+  const pb = $("#pinFilterBtn");
+  if (pb) pb.classList.remove("on");
+  renderTree();
+  saveState();
   const row = document.querySelector('#treeEl .tr-kids .tr-row[data-id="' + id + '"], #treeEl > .tr-node > .tr-row[data-id="' + id + '"]');
-  if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1400); }
+  if (row) {
+    row.scrollIntoView({ block: "center" });
+    row.classList.add("flash");
+    setTimeout(() => row.classList.remove("flash"), 1400);
+  }
 }
 function askReplace(name, opts) {
   opts = opts || {};
   return new Promise((resolve) => {
     let done = false;
-    const fin = (choice) => { if (done) return; done = true; const all = !!(document.getElementById("rpAll") && document.getElementById("rpAll").checked); closeModal(); resolve({ choice, all }); };
-    showModal('<div class="modal"><div class="warn-icon">' + ICONS.warn + '</div><h3>Ya existe un ' + (opts.kind === "folder" ? "carpeta" : "archivo") + ' con ese nombre</h3><p>Ya hay un archivo o carpeta llamado <b>' + escapeHtml(name) + '</b> en esta ubicación. ¿Quieres reemplazarlo?</p>' + (opts.multi ? '<label class="rp-all"><input type="checkbox" id="rpAll"> Aplicar a todos los siguientes</label>' : "") + '<div class="modal-actions rp-actions"><button class="btn btn-ghost" id="rpNo">Cancelar</button><button class="btn btn-ghost" id="rpBoth">Conservar ambos</button><button class="btn btn-primary danger" id="rpYes">Reemplazar</button></div></div>', (el) => {
+    const fin = (choice) => {
+      if (done) return;
+      done = true;
+      const all = !!(document.getElementById("rpAll") && document.getElementById("rpAll").checked);
+      closeModal();
+      resolve({ choice, all });
+    };
+    showModal('<div class="modal"><div class="warn-icon">' + ICONS.warn + "</div><h3>Ya existe un " + (opts.kind === "folder" ? "carpeta" : "archivo") + " con ese nombre</h3><p>Ya hay un archivo o carpeta llamado <b>" + escapeHtml(name) + "</b> en esta ubicaci\xF3n. \xBFQuieres reemplazarlo?</p>" + (opts.multi ? '<label class="rp-all"><input type="checkbox" id="rpAll"> Aplicar a todos los siguientes</label>' : "") + '<div class="modal-actions rp-actions"><button class="btn btn-ghost" id="rpNo">Cancelar</button><button class="btn btn-ghost" id="rpBoth">Conservar ambos</button><button class="btn btn-primary danger" id="rpYes">Reemplazar</button></div></div>', (el) => {
       el.querySelector("#rpNo").onclick = () => fin("cancel");
       el.querySelector("#rpBoth").onclick = () => fin("both");
       el.querySelector("#rpYes").onclick = () => fin("replace");
-      el.addEventListener("mousedown", (e) => { if (e.target === el) fin("cancel"); });
+      el.addEventListener("mousedown", (e) => {
+        if (e.target === el) fin("cancel");
+      });
       el.querySelector("#rpYes").focus();
     });
   });
@@ -774,8 +837,11 @@ function renameNode(id, name) {
   if (ex) {
     render();
     askReplace(name, { kind: ex.type }).then((r) => {
-      if (r.choice === "replace") { snapTree("reemplazar"); dropForReplace(par, ex); finish(name); }
-      else if (r.choice === "both") finish(uniqueName(par, name, id));
+      if (r.choice === "replace") {
+        snapTree("reemplazar");
+        dropForReplace(par, ex);
+        finish(name);
+      } else if (r.choice === "both") finish(uniqueName(par, name, id));
     });
     return;
   }
@@ -851,7 +917,10 @@ async function createWithCheck(parentId, n, kind) {
   if (ex) {
     const r = await askReplace(nm, { kind: ex.type });
     if (r.choice === "cancel") return;
-    if (r.choice === "replace") { snapTree("reemplazar"); dropForReplace(p, ex); }
+    if (r.choice === "replace") {
+      snapTree("reemplazar");
+      dropForReplace(p, ex);
+    }
   }
   return kind === "folder" ? addFolder(parentId, n) : addFile(parentId, n);
 }
@@ -865,7 +934,9 @@ function uploadInto(id, folder) {
   uploadTargetFolderId = id;
   $(folder ? "#folderUploadInput" : "#fileUploadInput").click();
 }
-function pinItem(n) { return { label: isPinned(n.id) ? "Quitar fijado" : "Fijar arriba", icon: PIN_SVG, onClick: () => togglePin(n.id) }; }
+function pinItem(n) {
+  return { label: isPinned(n.id) ? "Quitar fijado" : "Fijar arriba", icon: PIN_SVG, onClick: () => togglePin(n.id) };
+}
 function folderMenuItems(n) {
   return [
     pinItem(n),
@@ -939,7 +1010,10 @@ function treeHtml(n, depth, q) {
   else h += '<span class="tr-name">' + escapeHtml(n.name) + "</span>";
   if (isPinned(n.id)) h += '<span class="tr-pin" title="Fijado">' + PIN_SVG + "</span>";
   if (isF) h += '<span class="tr-count">' + countFiles(n) + "</span>";
-  { const sv = window.FD_CHECK && FD_CHECK.sevOf(n); if (sv) h += '<span class="tr-dg dg-' + sv + '" title="' + (sv === "error" ? "Tiene errores" : "Tiene avisos") + '"></span>'; }
+  {
+    const sv2 = window.FD_CHECK && FD_CHECK.sevOf(n);
+    if (sv2) h += '<span class="tr-dg dg-' + sv2 + '" title="' + (sv2 === "error" ? "Tiene errores" : "Tiene avisos") + '"></span>';
+  }
   h += '<button class="tr-more" data-more type="button" aria-label="Opciones">' + ICONS.more + "</button></div>";
   if (open) h += '<div class="tr-kids">' + n.children.filter((c) => filterTree(c, q)).map((c) => treeHtml(c, depth + 1, q)).join("") + "</div>";
   return h + "</div>";
@@ -954,7 +1028,7 @@ function renderTree() {
     const isF = pn.type === "folder", path = (getNodePath(pn.id) || "").split("/").slice(0, -1).join("/");
     return '<div class="tr-node"><div class="tr-row pin-row' + (pn.id === activeFileId ? " act" : "") + '" data-id="' + pn.id + '" data-pin="1" role="treeitem" style="--d:0"><span class="tr-chev hid"></span>' + (isF ? folderIconHtml(Object.assign({}, pn, { open: false })) : fileIconHtml(pn)) + '<span class="tr-name">' + escapeHtml(pn.name) + "</span>" + (path ? '<span class="tr-path">' + escapeHtml(path) + "</span>" : "") + '<button class="tr-more" data-more type="button" aria-label="Opciones">' + ICONS.more + "</button></div></div>";
   }).join("") + "</div>" : "";
-  t.innerHTML = pinSec + (kids.length ? kids.map((c) => treeHtml(c, 0, q)).join("") : '<div class="tr-empty">' + (q ? "Sin resultados para \u201C" + escapeHtml(q) + "\u201D" : (pinOnly ? "No tienes archivos ni carpetas fijados.<br>Usa \u22EE \u2192 <b>Fijar arriba</b>." : "El proyecto est\xE1 vac\xEDo.<br>Toca <b>+</b> para crear un archivo.")) + "</div>");
+  t.innerHTML = pinSec + (kids.length ? kids.map((c) => treeHtml(c, 0, q)).join("") : '<div class="tr-empty">' + (q ? "Sin resultados para \u201C" + escapeHtml(q) + "\u201D" : pinOnly ? "No tienes archivos ni carpetas fijados.<br>Usa \u22EE \u2192 <b>Fijar arriba</b>." : "El proyecto est\xE1 vac\xEDo.<br>Toca <b>+</b> para crear un archivo.") + "</div>");
   if (renamingId) {
     const inp = t.querySelector(".tr-input");
     if (inp) {
@@ -998,7 +1072,8 @@ function render() {
   if (typeof renderChrome === "function") renderChrome();
   updateTreeUndoUi();
 }
-function closeSideIfNeeded() { }
+function closeSideIfNeeded() {
+}
 function selectNode(n) {
   selectedId = n.id;
   if (n.type === "folder") {
@@ -1055,9 +1130,14 @@ async function handleFileUpload(files) {
     const ex = findSame(p, cn);
     if (ex) {
       let ch = all;
-      if (!ch) { const a = await askReplace(cn, { kind: ex.type, multi: files.length > 1 }); ch = a.choice; if (a.all) all = ch; }
+      if (!ch) {
+        const a = await askReplace(cn, { kind: ex.type, multi: files.length > 1 });
+        ch = a.choice;
+        if (a.all) all = ch;
+      }
       if (ch === "cancel") continue;
-      if (ch === "replace") dropForReplace(p, ex); else name = uniqueName(p, cn);
+      if (ch === "replace") dropForReplace(p, ex);
+      else name = uniqueName(p, cn);
     }
     p.children.push({ id: uid(), type: "file", name, content });
     n++;
@@ -1095,9 +1175,14 @@ async function handleFolderUpload(files) {
     const exf = findSame(cur, fname);
     if (exf) {
       let ch = fAll;
-      if (!ch) { const a = await askReplace(fname, { kind: exf.type, multi: files.length > 1 }); ch = a.choice; if (a.all) fAll = ch; }
+      if (!ch) {
+        const a = await askReplace(fname, { kind: exf.type, multi: files.length > 1 });
+        ch = a.choice;
+        if (a.all) fAll = ch;
+      }
       if (ch === "cancel") continue;
-      if (ch === "replace") dropForReplace(cur, exf); else fn2 = uniqueName(cur, fname);
+      if (ch === "replace") dropForReplace(cur, exf);
+      else fn2 = uniqueName(cur, fname);
     }
     cur.children.push({ id: uid(), type: "file", name: fn2, content: fcontent });
     n++;
@@ -1164,7 +1249,6 @@ async function initApp() {
   setI("#homeBtn span", "home");
   setI("#toolboxBtn span", "toolbox");
   setI("#boxBtn span", "box");
-  
   $("#addRootBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     openMenu(e.currentTarget, rootMenuItems());
@@ -1173,7 +1257,6 @@ async function initApp() {
   $("#scrim").addEventListener("click", closeSide);
   $("#menuBtn").addEventListener("click", toggleSide);
   $("#boxBtn").addEventListener("click", showDownloadFormatModal);
-  
   $("#searchInput").addEventListener("input", (e) => {
     searchQuery = e.target.value.trim().toLowerCase();
     renderTree();
@@ -1190,7 +1273,14 @@ async function initApp() {
     }
     if (e.target.closest(".tr-input")) return;
     if (row.dataset.pin) {
-      if (n.type === "folder") { revealNode(n.id); closeSideIfNeeded(); } else { openFile(n.id); closeSide(); renderTree(); }
+      if (n.type === "folder") {
+        revealNode(n.id);
+        closeSideIfNeeded();
+      } else {
+        openFile(n.id);
+        closeSide();
+        renderTree();
+      }
       return;
     }
     selectNode(n);

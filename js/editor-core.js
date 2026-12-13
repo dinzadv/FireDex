@@ -64,7 +64,7 @@
   const JS_LIT = new Set("true false null undefined this NaN Infinity".split(" "));
   const JS_BI = new Set("Math JSON Object Array String Number Boolean Promise Map Set WeakMap WeakSet Date RegExp Error TypeError RangeError console Symbol BigInt parseInt parseFloat isNaN isFinite structuredClone globalThis Uint8Array Float32Array Intl Reflect Proxy".split(" "));
   const MC_NAMES = new Set(Object.keys(MC.IMPORTS));
-  const RX_AFTER_KW =  new Set(["return", "typeof", "case", "delete", "void", "throw", "yield", "await", "in", "of", "instanceof", "new", "else", "do"]);
+  const RX_AFTER_KW = new Set(["return", "typeof", "case", "delete", "void", "throw", "yield", "await", "in", "of", "instanceof", "new", "else", "do"]);
   const reNum = /(?:0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d+)?)n?/y;
   const reId = /[A-Za-z_$][\w$]*/y;
   const reOp = /[=<>!+\-*%&|^~?:]+/y;
@@ -449,7 +449,7 @@
     }
     return out;
   }
-  const SELECTOR_KEYS =  new Set(["type", "name", "tag", "r", "rm", "x", "y", "z", "dx", "dy", "dz", "scores", "l", "lm", "c", "m", "family", "haspermission", "hasitem", "rx", "rxm", "ry", "rym"]);
+  const SELECTOR_KEYS = new Set(["type", "name", "tag", "r", "rm", "x", "y", "z", "dx", "dy", "dz", "scores", "l", "lm", "c", "m", "family", "haspermission", "hasitem", "rx", "rxm", "ry", "rym"]);
   function tokMcfunction(src) {
     const out = [];
     let pos = 0;
@@ -538,7 +538,7 @@
       case "lang":
         return tokLang(src);
       case "py":
-        return tokWords(src, PY_RULES, PY_KW,  new Set(["True", "False", "None", "self"]));
+        return tokWords(src, PY_RULES, PY_KW, new Set(["True", "False", "None", "self"]));
       case "yaml":
         return ruleTok(src, YAML_RULES);
       case "sh":
@@ -576,7 +576,7 @@
     ds.sort((x, y) => x.a - y.a);
     const cuts = (a, b) => {
       if (!ds.length) return null;
-      const pts =  new Set([a, b]);
+      const pts = new Set([a, b]);
       let any = false;
       for (const d of ds) {
         if (d.a >= b) break;
@@ -722,7 +722,7 @@
       const s = i;
       i++;
       const props = [];
-      const seen =  new Map();
+      const seen = new Map();
       ws();
       if (src[i] === "}") {
         i++;
@@ -817,7 +817,7 @@
     const fv = jget(ast, "format_version");
     if (!fv) d.push({ sev: "warn", from: ast.s, to: ast.s + 1, msg: "Falta 'format_version' (normalmente 2)." });
     const header = jget(ast, "header");
-    const uuids =  new Map();
+    const uuids = new Map();
     const chkUuid = (p, where) => {
       if (!p) return;
       if (p.v.t !== "s" || !UUID_RE.test(p.v.v)) {
@@ -977,8 +977,8 @@
   function lintScript(src, toks, lang) {
     const d = [];
     const txt = (t) => src.slice(t[1], t[2]);
-    const ids =  new Map();
-    const declared =  new Set();
+    const ids = new Map();
+    const declared = new Set();
     const decls = [];
     const N = toks.length;
     for (let k = 0; k < N; k++) {
@@ -989,7 +989,7 @@
       }
     }
     const isIdTok = (t) => t && ["id", "cls", "fn", "mc", "const", "bi", "prop", "type"].includes(t[0]);
-    const constNames =  new Map();
+    const constNames = new Map();
     for (let k = 0; k < N; k++) {
       const t = toks[k];
       const w = txt(t);
@@ -1148,13 +1148,13 @@
         }
       }
     });
-    const seenDecl =  new Set();
+    const seenDecl = new Set();
     decls.forEach((x) => {
       if (x.exported || x.name.startsWith("_") || seenDecl.has(x.name + x.t[1])) return;
       seenDecl.add(x.name + x.t[1]);
       if ((ids.get(x.name) || 0) <= 1) d.push({ sev: "warn", from: x.t[1], to: x.t[2], tag: "unused", msg: (x.kind === "import" ? "Import '" : x.fnDecl ? "'" : "'") + x.name + (x.kind === "import" ? "' se importa pero nunca se usa." : "' se declara pero nunca se usa.") });
     });
-    const reported =  new Set();
+    const reported = new Set();
     for (let k = 0; k < N; k++) {
       const t = toks[k];
       if (t[0] !== "mc") continue;
@@ -1251,7 +1251,7 @@
   function lintLang(src) {
     const d = [];
     let pos = 0;
-    const keys =  new Map();
+    const keys = new Map();
     for (const line of src.split("\n")) {
       const base = pos;
       pos += line.length + 1;
@@ -1307,7 +1307,7 @@
     }
     d.sort((a, b) => a.from - b.from || SEV_RANK[b.sev] - SEV_RANK[a.sev]);
     const out = [];
-    const seen =  new Set();
+    const seen = new Set();
     for (const x of d) {
       const k = x.from + ":" + x.sev + ":" + x.msg;
       if (!seen.has(k)) {
@@ -1563,7 +1563,7 @@
     return null;
   }
   function identsOf(src, skip) {
-    const set =  new Set();
+    const set = new Set();
     const re = /[A-Za-z_$][\w$-]{2,}/g;
     let m;
     let cnt = 0;
@@ -1632,7 +1632,7 @@
       if (!members) {
         if (prefix.length < 1) return null;
         const re = new RegExp("\\.(" + prefix.replace(/[$]/g, "\\$") + "[\\w$]*)", "g");
-        const set =  new Set();
+        const set = new Set();
         let m;
         while (m = re.exec(src)) {
           if (m.index + 1 !== ws) set.add(m[1]);
@@ -1649,7 +1649,7 @@
     const lineBefore = src.slice(lineStart, ws);
     if (/\b(?:const|let|var|function|class|interface|type|enum)\s+$/.test(lineBefore)) return null;
     const out = [];
-    const seen =  new Set();
+    const seen = new Set();
     const add = (it, s) => {
       if (seen.has(it.label + it.kind)) return;
       seen.add(it.label + it.kind);
@@ -1729,7 +1729,6 @@
       seen.add(label);
       items.push({ label, kind: snippet ? "s" : "k", detail, insert: insert || label, snippet: !!snippet });
     };
-
     if (inComp || prefix.startsWith("minecraft:") || prefix.startsWith('"minecraft:') || prefix.startsWith("m")) {
       const cleanPrefix = prefix.replace(/^"/, "");
       const schemas = MC.SCHEMAS || {};
@@ -1741,7 +1740,6 @@
         }
       }
     }
-
     if (/"(?:identifier|item|block|entity_type|id|type)"\s*:\s*"[^"]*$/.test(before)) {
       const allVanilla = (MC.VANILLA && MC.VANILLA.entities ? MC.VANILLA.entities : []).concat(MC.VANILLA && MC.VANILLA.items ? MC.VANILLA.items : []).concat(MC.VANILLA && MC.VANILLA.blocks ? MC.VANILLA.blocks : []);
       for (const v of allVanilla) {
@@ -1751,7 +1749,6 @@
         }
       }
     }
-
     if (src.trim().length < 60 || prefix.length >= 2) {
       (MC.SNIPPETS || []).forEach((sn) => {
         if (sn.l && sn.l.includes("json")) {
@@ -1761,16 +1758,12 @@
         }
       });
     }
-
     if (items.length) {
       return { items: items.slice(0, 30), from: ws, to: caret };
     }
-
     if (prefix.length >= 2) {
       const words = identsOf(src, prefix);
-      const res = words.filter((w) => score(w, prefix) < 90 && w.toLowerCase() !== prefix.toLowerCase())
-        .slice(0, 8)
-        .map((w) => ({ label: w, kind: "v", detail: "en este archivo", insert: w }));
+      const res = words.filter((w) => score(w, prefix) < 90 && w.toLowerCase() !== prefix.toLowerCase()).slice(0, 8).map((w) => ({ label: w, kind: "v", detail: "en este archivo", insert: w }));
       return res.length ? { items: res, from: ws, to: caret } : null;
     }
     return null;
@@ -1781,7 +1774,6 @@
     const lineBefore = src.slice(lineStart, caret);
     const trimmed = lineBefore.trim();
     if (!trimmed) return null;
-
     const patterns = MC.GHOST_PATTERNS || [];
     for (const p of patterns) {
       if (p.lang && p.lang !== lang && !(p.lang === "js" && lang === "ts")) continue;
@@ -1793,7 +1785,6 @@
         return { text: rem, from: caret };
       }
     }
-
     if ((lang === "js" || lang === "ts") && lineBefore.endsWith(".")) {
       if (lineBefore.endsWith("world.afterEvents.")) {
         return { text: "playerSpawn.subscribe((event) => {\n  const player = event.player;\n});", from: caret };
@@ -1802,7 +1793,7 @@
         return { text: "chatSend.subscribe((event) => {\n  if (event.message.startsWith('!')) event.cancel = true;\n});", from: caret };
       }
       if (lineBefore.endsWith("player.")) {
-        return { text: "sendMessage(`§a¡Hola ${player.name}!`);", from: caret };
+        return { text: "sendMessage(`\xA7a\xA1Hola ${player.name}!`);", from: caret };
       }
       if (lineBefore.endsWith("entity.")) {
         return { text: "getComponent('minecraft:health');", from: caret };
@@ -1814,7 +1805,6 @@
         return { text: "getAllPlayers();", from: caret };
       }
     }
-
     if (lang === "json") {
       if (trimmed === '"minecraft:entity":' || trimmed === '"minecraft:entity"') {
         return { text: ' {\n  "description": {\n    "identifier": "custom:entity"\n  },\n  "components": {\n    "minecraft:health": { "value": 20, "max": 20 }\n  }\n}', from: caret };
@@ -1829,7 +1819,6 @@
         return { text: ' "1.21.0"', from: caret };
       }
     }
-
     return null;
   }
   function expandSnippet(tpl, indent) {
@@ -1892,7 +1881,7 @@
       p += l.length + 1;
     });
     const lines = src.split("\n");
-    const protectedLines =  new Set();
+    const protectedLines = new Set();
     toks.forEach(([t, s, e]) => {
       if (t === "str" || t === "com") {
         const l1 = lineOf(src, s), l2 = lineOf(src, e - 1);

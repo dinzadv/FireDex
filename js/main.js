@@ -128,7 +128,7 @@ async function renderProjects() {
   const wsc = document.getElementById("wsContinue");
   if (wsc) wsc.innerHTML = "";
   if (!fn.length) {
-    projectsArea.innerHTML = `<div class="empty-projects"><img src="${FD_URL('img/logo.png')}" alt=""><b>Aún no tienes proyectos</b><span>Crea tu primer addon: te pediremos el nombre, el logo y los packs que necesitas.</span><button class="px-btn green" id="emptyCreate">+ Nuevo proyecto</button></div>`;
+    projectsArea.innerHTML = `<div class="empty-projects"><img src="${FD_URL("img/logo.png")}" alt=""><b>A\xFAn no tienes proyectos</b><span>Crea tu primer addon: te pediremos el nombre, el logo y los packs que necesitas.</span><button class="px-btn green" id="emptyCreate">+ Nuevo proyecto</button></div>`;
     const ec = document.getElementById("emptyCreate");
     ec && ec.addEventListener("click", () => openWizard());
     return;
@@ -137,8 +137,10 @@ async function renderProjects() {
     const top = fn[0], topData = await getProjectData(top.id), tags = topData && topData.root ? scanProjectTags(topData.root) : [];
     const ago = fdAgo(top.updatedAt), old = Date.now() - top.updatedAt > 864e5;
     const nm = String(top.name).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    wsc.innerHTML = '<div class="ws-cont"><img class="ws-cont-logo" src="' + (top.cover || FD_URL("img/logo.png")) + '" alt=""><div class="ws-cont-info"><small>' + (old ? "Dejaste este proyecto sin terminar" : "Tu proyecto más reciente") + "</small><h2>" + nm + "</h2><p>Última edición " + ago + '</p><div class="project-tags">' + tags.map((t) => '<span class="tag-bubble ' + t.cls + '">' + t.label + "</span>").join("") + '</div></div><button class="px-btn green" id="wsContBtn">Continuar con \u00AB' + nm + '\u00BB \u203A</button></div>';
-    document.getElementById("wsContBtn").addEventListener("click", () => { window.location.href = openTargetFor(top.id, topData); });
+    wsc.innerHTML = '<div class="ws-cont"><img class="ws-cont-logo" src="' + (top.cover || FD_URL("img/logo.png")) + '" alt=""><div class="ws-cont-info"><small>' + (old ? "Dejaste este proyecto sin terminar" : "Tu proyecto m\xE1s reciente") + "</small><h2>" + nm + "</h2><p>\xDAltima edici\xF3n " + ago + '</p><div class="project-tags">' + tags.map((t) => '<span class="tag-bubble ' + t.cls + '">' + t.label + "</span>").join("") + '</div></div><button class="px-btn green" id="wsContBtn">Continuar con \xAB' + nm + "\xBB \u203A</button></div>";
+    document.getElementById("wsContBtn").addEventListener("click", () => {
+      window.location.href = openTargetFor(top.id, topData);
+    });
   }
   const divEl2 = document.createElement("div");
   divEl2.className = "projects-grid";
@@ -173,8 +175,13 @@ async function renderProjects() {
     const q = document.createElement("input");
     q.className = "ws-search";
     q.type = "search";
-    q.placeholder = "Buscar proyecto…";
-    q.addEventListener("input", () => { const v = q.value.trim().toLowerCase(); divEl2.querySelectorAll(".project-card").forEach((c) => { c.style.display = !v || (c.querySelector(".project-name").textContent || "").toLowerCase().includes(v) ? "" : "none"; }); });
+    q.placeholder = "Buscar proyecto\u2026";
+    q.addEventListener("input", () => {
+      const v = q.value.trim().toLowerCase();
+      divEl2.querySelectorAll(".project-card").forEach((c) => {
+        c.style.display = !v || (c.querySelector(".project-name").textContent || "").toLowerCase().includes(v) ? "" : "none";
+      });
+    });
     projectsArea.appendChild(q);
   }
   projectsArea.appendChild(divEl2);
@@ -185,7 +192,7 @@ function fdAgo(t) {
   const h = Math.round(m / 60);
   if (h < 24) return "hace " + h + (h === 1 ? " hora" : " horas");
   const d = Math.round(h / 24);
-  if (d < 30) return "hace " + d + (d === 1 ? " día" : " días");
+  if (d < 30) return "hace " + d + (d === 1 ? " d\xEDa" : " d\xEDas");
   const mo = Math.round(d / 30);
   return "hace " + mo + (mo === 1 ? " mes" : " meses");
 }
@@ -394,31 +401,97 @@ function countAll(arg84) {
   }), { "folders": v46, "files": v47 };
 }
 const FILE_ICON_BY_EXT = {
-  js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "react",
-  ts: "typescript", mts: "typescript", cts: "typescript", tsx: "react_ts",
-  json: "json", jsonc: "json", mcmeta: "json", html: "html", htm: "html",
-  xml: "xml", css: "css", scss: "sass", sass: "sass", md: "markdown",
-  py: "python", yml: "yaml", yaml: "yaml", sh: "console", txt: "document",
-  mcfunction: "minecraft", lang: "minecraft", material: "settings",
-  bbmodel: "3d", obj: "3d", fbx: "3d", glb: "3d", gltf: "3d",
-  png: "image", jpg: "image", jpeg: "image", gif: "image", webp: "image",
-  bmp: "image", ico: "image", tga: "image", svg: "svg", ogg: "audio",
-  wav: "audio", mp3: "audio", fsb: "audio", mp4: "video", zip: "zip",
-  mcpack: "zip", mcaddon: "zip", mcworld: "zip", ttf: "font", otf: "font",
-  woff: "font", woff2: "font", mcstructure: "database", nbt: "database",
-  dat: "database", ldb: "database", bin: "document", pdf: "pdf"
+  js: "javascript",
+  mjs: "javascript",
+  cjs: "javascript",
+  jsx: "react",
+  ts: "typescript",
+  mts: "typescript",
+  cts: "typescript",
+  tsx: "react_ts",
+  json: "json",
+  jsonc: "json",
+  mcmeta: "json",
+  html: "html",
+  htm: "html",
+  xml: "xml",
+  css: "css",
+  scss: "sass",
+  sass: "sass",
+  md: "markdown",
+  py: "python",
+  yml: "yaml",
+  yaml: "yaml",
+  sh: "console",
+  txt: "document",
+  mcfunction: "minecraft",
+  lang: "minecraft",
+  material: "settings",
+  bbmodel: "3d",
+  obj: "3d",
+  fbx: "3d",
+  glb: "3d",
+  gltf: "3d",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  gif: "image",
+  webp: "image",
+  bmp: "image",
+  ico: "image",
+  tga: "image",
+  svg: "svg",
+  ogg: "audio",
+  wav: "audio",
+  mp3: "audio",
+  fsb: "audio",
+  mp4: "video",
+  zip: "zip",
+  mcpack: "zip",
+  mcaddon: "zip",
+  mcworld: "zip",
+  ttf: "font",
+  otf: "font",
+  woff: "font",
+  woff2: "font",
+  mcstructure: "database",
+  nbt: "database",
+  dat: "database",
+  ldb: "database",
+  bin: "document",
+  pdf: "pdf"
 };
 const FOLDER_ICON_BY_NAME = {
-  scripts: "folder-scripts", textures: "folder-images", models: "folder-blender",
-  entities: "folder-components", entity: "folder-components", items: "folder-resource",
-  blocks: "folder-resource", recipes: "folder-functions", loot_tables: "folder-database",
-  animations: "folder-animation", animation_controllers: "folder-animation",
-  render_controllers: "folder-shader", particles: "folder-animation", sounds: "folder-audio",
-  texts: "folder-i18n", functions: "folder-functions", ui: "folder-ui",
-  attachables: "folder-components", spawn_rules: "folder-config", biomes: "folder-content",
-  features: "folder-features", materials: "folder-theme", behavior_packs: "folder-resource",
-  resource_packs: "folder-resource", bp: "folder-resource", rp: "folder-resource",
-  components: "folder-components", json: "folder-json", src: "folder-scripts", docs: "folder-content"
+  scripts: "folder-scripts",
+  textures: "folder-images",
+  models: "folder-blender",
+  entities: "folder-components",
+  entity: "folder-components",
+  items: "folder-resource",
+  blocks: "folder-resource",
+  recipes: "folder-functions",
+  loot_tables: "folder-database",
+  animations: "folder-animation",
+  animation_controllers: "folder-animation",
+  render_controllers: "folder-shader",
+  particles: "folder-animation",
+  sounds: "folder-audio",
+  texts: "folder-i18n",
+  functions: "folder-functions",
+  ui: "folder-ui",
+  attachables: "folder-components",
+  spawn_rules: "folder-config",
+  biomes: "folder-content",
+  features: "folder-features",
+  materials: "folder-theme",
+  behavior_packs: "folder-resource",
+  resource_packs: "folder-resource",
+  bp: "folder-resource",
+  rp: "folder-resource",
+  components: "folder-components",
+  json: "folder-json",
+  src: "folder-scripts",
+  docs: "folder-content"
 };
 function fileIconImg(name) {
   return '<div class="file-badge img"><img src="' + FD_FI.url(name) + '" alt="" draggable="false" loading="lazy"></div>';
@@ -430,7 +503,7 @@ function folderIconMarkup(node, open) {
   return '<img src="' + FD_FI.folderUrl(typeof node === "string" ? { name: node, children: [] } : node, !!open) + '" alt="" draggable="false" loading="lazy">';
 }
 function folderIconImg(name) {
-  return '<div class="rnode-icon img">' + folderIconMarkup(name) + '</div>';
+  return '<div class="rnode-icon img">' + folderIconMarkup(name) + "</div>";
 }
 function fileBadgeHtml(arg85) {
   const v49 = getExt(arg85.name);
@@ -485,7 +558,10 @@ document.getElementById("addonInput").addEventListener("change", (arg94) => {
 });
 const PACK_DEFS = [{ "key": "behavior", "title": "Behavior Pack", "icon": ICONS.wrench, "desc": "Create new gameplay mechanics and change Minecraft's behavior.", "full": true, "dep": { "key": "bpDependsRp", "label": "Register the behavior pack as a dependency of the resource pack" } }, { "key": "resource", "title": "Resource Pack", "icon": ICONS.image, "desc": "Used to change the look and sound of Minecraft.", "full": false, "dep": { "key": "rpDependsBp", "label": "Register the resource pack as a dependency of the behavior pack" } }, { "key": "skin", "title": "Skin Pack", "icon": ICONS.person, "desc": "Offers new appearances a player can choose for their character.", "full": false }, { "key": "world", "title": "World Template", "icon": ICONS.globe, "desc": "Create a world that users can use to experience your project.", "full": true }], EXPERIMENTAL_DEFS = [{ "key": "upcomingCreator", "title": "Upcoming Creator Features", "icon": ICONS.clock, "desc": "Enables autocompletion for upcoming experimental creator features." }, { "key": "experimentalCamera", "title": "Experimental Creator Camera Features", "icon": ICONS.camera, "desc": "Enables autocompletion for experimental camera features." }, { "key": "betaApis", "title": "Beta APIs", "icon": ICONS.brackets, "desc": "Enables beta-phase script modules and allows creating scripts with autocompletion." }, { "key": "renderDragon", "title": "Render Dragon Features for Creators", "icon": ICONS.dragon, "desc": "Enables creation of deferred rendering configuration files." }, { "key": "educationEdition", "title": "Enable Education Edition", "icon": ICONS.gradCap, "desc": "Enables autocompletion for education features such as material reducer recipes." }], INDIVIDUAL_FILES_DEFS = [{ "key": "tick", "name": "tick.json", "pack": "Behavior Pack", "target": "bp", "folder": "", "desc": "Defines which functions run on each tick.", "content": { "values": [] } }, { "key": "player", "name": "player.json", "pack": "Behavior Pack", "target": "bp", "folder": "entities", "desc": "Edits the default player behavior.", "content": { "format_version": "1.20.0", "minecraft:entity": { "description": { "identifier": "minecraft:player" }, "components": {} } } }, { "key": "blocks", "name": "blocks.json", "pack": "Resource Pack", "target": "rp", "folder": "", "desc": "Defines how block faces are combined.", "content": {} }, { "key": "itemTexture", "name": "item_texture.json", "pack": "Resource Pack", "target": "rp", "folder": "textures", "desc": "Assigns textures to items.", "content": { "resource_pack_name": "pack", "texture_name": "atlas.items", "texture_data": {} } }, { "key": "terrainTexture", "name": "terrain_texture.json", "pack": "Resource Pack", "target": "rp", "folder": "textures", "desc": "Assigns textures to block faces.", "content": { "resource_pack_name": "pack", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4, "texture_data": {} } }, { "key": "flipbook", "name": "flipbook_textures.json", "pack": "Resource Pack", "target": "rp", "folder": "textures", "desc": "Used to animate block textures.", "content": [] }, { "key": "biomes", "name": "biomes_client.json", "pack": "Resource Pack", "target": "rp", "folder": "", "desc": "Defines how each biome's effects are rendered.", "content": { "biomes": {} } }, { "key": "sounds", "name": "sounds.json", "pack": "Resource Pack", "target": "rp", "folder": "", "desc": "Defines sounds for specific game functions.", "content": { "individual_event_sounds": { "events": {} } } }, { "key": "soundDefs", "name": "sound_definitions.json", "pack": "Resource Pack", "target": "rp", "folder": "sounds", "desc": "Registers sound ids for use in the project.", "content": { "format_version": "1.14.0", "sound_definitions": {} } }, { "key": "splashes", "name": "splashes.json", "pack": "Resource Pack", "target": "rp", "folder": "texts", "desc": "Defines the splash messages on the title screen.", "content": { "splashes": ["Made with FireDex!"] } }];
 document.getElementById("createBtn").addEventListener("click", () => openWizard());
-if (/[?&]new=1\b/.test(location.search)) { history.replaceState(null, "", location.pathname); setTimeout(openWizard, 60); }
+if (/[?&]new=1\b/.test(location.search)) {
+  history.replaceState(null, "", location.pathname);
+  setTimeout(openWizard, 60);
+}
 function fdIconFromUrl(src, size) {
   return new Promise((res) => {
     const img = new Image();
@@ -505,8 +581,13 @@ let fdLogoP = null;
 function openWizard() {
   fdLogoP = fdIconFromUrl(FD_URL("img/logo.png"), 256).catch(() => null);
   const st = { "packs": { "behavior": true, "resource": true, "skin": false, "world": false }, "deps": { "bpDependsRp": true, "rpDependsBp": false }, "experimental": {}, "files": {}, "name": "", "description": "", "prefix": "", "author": "", "targetVersion": MC_VERSIONS[MC_VERSIONS.length - 1], "cover": null, "manifestFlag": true, "dedicatedFlag": false, "advOpen": false, "err": "" };
-  try { st.author = localStorage.getItem("fd_author") || ""; } catch (e) { }
-  showModal('<div class="np-screen" id="npRoot"></div>', (ov) => { renderNewProject(ov.querySelector("#npRoot"), st); }, "np-overlay");
+  try {
+    st.author = localStorage.getItem("fd_author") || "";
+  } catch (e) {
+  }
+  showModal('<div class="np-screen" id="npRoot"></div>', (ov) => {
+    renderNewProject(ov.querySelector("#npRoot"), st);
+  }, "np-overlay");
 }
 function statusToggleHtml(arg96) {
   return arg96 ? '<span class="status-toggle on">' + ICONS.checkCircle + "Active</span>" : '<span class="status-toggle">' + ICONS.circleEmpty + "Inactive</span>";
@@ -526,8 +607,18 @@ function miniCardHtml(arg99, arg100, arg101, arg102) {
 function npTree(st) {
   const L = [], n = (st.name || "Mi addon").trim() || "Mi addon";
   const icon = "pack_icon.png" + (st.cover ? "" : "  (logo de FireDex)");
-  if (st.packs.behavior) { L.push("BP/", "  manifest.json", "  " + icon, "  scripts/"); INDIVIDUAL_FILES_DEFS.forEach((d) => { if (st.files[d.key] && d.target === "bp") L.push("  " + (d.folder ? d.folder + "/" : "") + d.name); }); }
-  if (st.packs.resource) { L.push("RP/", "  manifest.json", "  " + icon, "  textures/"); INDIVIDUAL_FILES_DEFS.forEach((d) => { if (st.files[d.key] && d.target !== "bp") L.push("  " + (d.folder ? d.folder + "/" : "") + d.name); }); }
+  if (st.packs.behavior) {
+    L.push("BP/", "  manifest.json", "  " + icon, "  scripts/");
+    INDIVIDUAL_FILES_DEFS.forEach((d) => {
+      if (st.files[d.key] && d.target === "bp") L.push("  " + (d.folder ? d.folder + "/" : "") + d.name);
+    });
+  }
+  if (st.packs.resource) {
+    L.push("RP/", "  manifest.json", "  " + icon, "  textures/");
+    INDIVIDUAL_FILES_DEFS.forEach((d) => {
+      if (st.files[d.key] && d.target !== "bp") L.push("  " + (d.folder ? d.folder + "/" : "") + d.name);
+    });
+  }
   if (st.packs.skin) L.push("SP/", "  manifest.json", "  skins.json", "  " + icon);
   if (st.packs.world) L.push("World/", "  manifest.json", "  world_icon.png");
   L.push("README.md");
@@ -536,47 +627,97 @@ function npTree(st) {
 function renderNewProject(el, st) {
   const sc = el.scrollTop, packs = PACK_DEFS.map((d) => packCardHtml(d, st)).join(""), files = INDIVIDUAL_FILES_DEFS.map((d) => miniCardHtml(d, !!st.files[d.key], "file", d.pack)).join("");
   const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  el.innerHTML = '<div class="np-top"><button class="np-back" id="npBack" type="button">' + ICONS.close + '<span>Cerrar</span></button><div><h2>Nuevo proyecto</h2><p>Rellena los datos de tu addon. Podrás cambiarlos después.</p></div></div>' +
-    '<div class="np-body"><div class="np-col">' +
-    '<section class="np-card"><h3><i>1</i>Identidad</h3><div class="np-ident"><button class="np-logo" id="npLogo" type="button" title="Subir logo"><img src="' + (st.cover || FD_URL("img/logo.png")) + '" alt="Logo"><span>' + (st.cover ? "Cambiar logo" : "Subir logo") + '</span></button><div class="np-fields"><label><span>Nombre del addon <b>*</b></span><input id="npName" maxlength="60" placeholder="Ej: Robots del Nether" value="' + esc2(st.name) + '" autocomplete="off"></label><label>Descripción<textarea id="npDesc" rows="3" maxlength="200" placeholder="¿De qué trata tu addon?">' + esc2(st.description) + "</textarea></label></div></div>" +
-    '<p class="np-hint">' + (st.cover ? 'Logo propio cargado. <button class="np-link" id="npNoLogo" type="button">Usar el logo de FireDex</button>' : "Si no subes una imagen se usa el logo de FireDex como pack_icon.png.") + '</p><div class="np-two"><label>Autor<input id="npAuthor" maxlength="40" placeholder="Tu nombre o estudio" value="' + esc2(st.author) + '" autocomplete="off"></label><label>Prefijo / namespace<input id="npPrefix" maxlength="24" placeholder="ej: mimod" value="' + esc2(st.prefix) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div></section>' +
-    '<section class="np-card"><h3><i>2</i>Qué vas a crear</h3><div class="pack-grid">' + packs + "</div></section></div>" +
-    '<div class="np-col"><section class="np-card"><h3><i>3</i>Versión de Minecraft</h3><label>Versión objetivo<select id="npVer">' + MC_VERSIONS.slice().reverse().map((v) => '<option value="' + v + '"' + (v === st.targetVersion ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label><button class="np-switch' + (st.dedicatedFlag ? " on" : "") + '" id="npDed" type="button"><span></span>Preparar para servidores dedicados (Bedrock Dedicated Server)</button></section>' +
-    '<section class="np-card"><h3><i>4</i>Vista previa</h3><pre class="np-tree" id="npTree">' + esc2(npTree(st)) + "</pre></section>" +
-    '<section class="np-card np-adv' + (st.advOpen ? " open" : "") + '"><button class="np-advh" id="npAdv" type="button">Archivos iniciales opcionales ' + ICONS.chevronDown + '</button><div class="np-advb"><div class="np-files">' + files + "</div></div></section></div></div>" +
-    '<div class="np-foot"><span class="np-err" id="npErr">' + esc2(st.err) + '</span><button class="btn btn-ghost" id="npCancel" type="button">Cancelar</button><button class="btn btn-primary" id="npCreate" type="button">' + ICONS.plus + " Crear proyecto</button></div>";
+  el.innerHTML = '<div class="np-top"><button class="np-back" id="npBack" type="button">' + ICONS.close + '<span>Cerrar</span></button><div><h2>Nuevo proyecto</h2><p>Rellena los datos de tu addon. Podr\xE1s cambiarlos despu\xE9s.</p></div></div><div class="np-body"><div class="np-col"><section class="np-card"><h3><i>1</i>Identidad</h3><div class="np-ident"><button class="np-logo" id="npLogo" type="button" title="Subir logo"><img src="' + (st.cover || FD_URL("img/logo.png")) + '" alt="Logo"><span>' + (st.cover ? "Cambiar logo" : "Subir logo") + '</span></button><div class="np-fields"><label><span>Nombre del addon <b>*</b></span><input id="npName" maxlength="60" placeholder="Ej: Robots del Nether" value="' + esc2(st.name) + '" autocomplete="off"></label><label>Descripci\xF3n<textarea id="npDesc" rows="3" maxlength="200" placeholder="\xBFDe qu\xE9 trata tu addon?">' + esc2(st.description) + '</textarea></label></div></div><p class="np-hint">' + (st.cover ? 'Logo propio cargado. <button class="np-link" id="npNoLogo" type="button">Usar el logo de FireDex</button>' : "Si no subes una imagen se usa el logo de FireDex como pack_icon.png.") + '</p><div class="np-two"><label>Autor<input id="npAuthor" maxlength="40" placeholder="Tu nombre o estudio" value="' + esc2(st.author) + '" autocomplete="off"></label><label>Prefijo / namespace<input id="npPrefix" maxlength="24" placeholder="ej: mimod" value="' + esc2(st.prefix) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div></section><section class="np-card"><h3><i>2</i>Qu\xE9 vas a crear</h3><div class="pack-grid">' + packs + '</div></section></div><div class="np-col"><section class="np-card"><h3><i>3</i>Versi\xF3n de Minecraft</h3><label>Versi\xF3n objetivo<select id="npVer">' + MC_VERSIONS.slice().reverse().map((v) => '<option value="' + v + '"' + (v === st.targetVersion ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label><button class="np-switch' + (st.dedicatedFlag ? " on" : "") + '" id="npDed" type="button"><span></span>Preparar para servidores dedicados (Bedrock Dedicated Server)</button></section><section class="np-card"><h3><i>4</i>Vista previa</h3><pre class="np-tree" id="npTree">' + esc2(npTree(st)) + '</pre></section><section class="np-card np-adv' + (st.advOpen ? " open" : "") + '"><button class="np-advh" id="npAdv" type="button">Archivos iniciales opcionales ' + ICONS.chevronDown + '</button><div class="np-advb"><div class="np-files">' + files + '</div></div></section></div></div><div class="np-foot"><span class="np-err" id="npErr">' + esc2(st.err) + '</span><button class="btn btn-ghost" id="npCancel" type="button">Cancelar</button><button class="btn btn-primary" id="npCreate" type="button">' + ICONS.plus + " Crear proyecto</button></div>";
   el.scrollTop = sc;
   const $q = (x) => el.querySelector(x), rr = () => renderNewProject(el, st);
-  const upTree = () => { $q("#npTree").textContent = npTree(st); };
+  const upTree = () => {
+    $q("#npTree").textContent = npTree(st);
+  };
   $q("#npBack").onclick = $q("#npCancel").onclick = closeModal;
-  $q("#npName").oninput = (e) => { st.name = e.target.value; st.err = ""; $q("#npErr").textContent = ""; upTree(); };
-  $q("#npDesc").oninput = (e) => { st.description = e.target.value; };
-  $q("#npAuthor").oninput = (e) => { st.author = e.target.value; };
-  $q("#npPrefix").oninput = (e) => { st.prefix = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); e.target.value = st.prefix; };
-  $q("#npVer").onchange = (e) => { st.targetVersion = e.target.value; };
-  $q("#npDed").onclick = () => { st.dedicatedFlag = !st.dedicatedFlag; rr(); };
-  $q("#npAdv").onclick = () => { st.advOpen = !st.advOpen; rr(); };
-  const nl = $q("#npNoLogo"); if (nl) nl.onclick = () => { st.cover = null; rr(); };
+  $q("#npName").oninput = (e) => {
+    st.name = e.target.value;
+    st.err = "";
+    $q("#npErr").textContent = "";
+    upTree();
+  };
+  $q("#npDesc").oninput = (e) => {
+    st.description = e.target.value;
+  };
+  $q("#npAuthor").oninput = (e) => {
+    st.author = e.target.value;
+  };
+  $q("#npPrefix").oninput = (e) => {
+    st.prefix = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+    e.target.value = st.prefix;
+  };
+  $q("#npVer").onchange = (e) => {
+    st.targetVersion = e.target.value;
+  };
+  $q("#npDed").onclick = () => {
+    st.dedicatedFlag = !st.dedicatedFlag;
+    rr();
+  };
+  $q("#npAdv").onclick = () => {
+    st.advOpen = !st.advOpen;
+    rr();
+  };
+  const nl = $q("#npNoLogo");
+  if (nl) nl.onclick = () => {
+    st.cover = null;
+    rr();
+  };
   $q("#npLogo").onclick = () => {
     const ci = document.getElementById("coverInput");
     ci.onchange = () => {
       const f = ci.files[0];
-      if (f) { const r = new FileReader(); r.onload = () => { fdIconFromUrl(r.result, 256).then((u) => { st.cover = u || r.result; rr(); }); }; r.readAsDataURL(f); }
+      if (f) {
+        const r = new FileReader();
+        r.onload = () => {
+          fdIconFromUrl(r.result, 256).then((u) => {
+            st.cover = u || r.result;
+            rr();
+          });
+        };
+        r.readAsDataURL(f);
+      }
       ci.value = "";
     };
     ci.click();
   };
-  el.querySelectorAll("[data-pack]").forEach((c) => c.addEventListener("click", (e) => { if (e.target.closest("[data-dep]")) return; const k = c.getAttribute("data-pack"); st.packs[k] = !st.packs[k]; rr(); }));
-  el.querySelectorAll("[data-dep]").forEach((c) => c.addEventListener("click", (e) => { e.stopPropagation(); const k = c.getAttribute("data-dep"); st.deps[k] = !st.deps[k]; rr(); }));
-  el.querySelectorAll("[data-file]").forEach((c) => c.addEventListener("click", () => { const k = c.getAttribute("data-file"); st.files[k] = !st.files[k]; rr(); }));
+  el.querySelectorAll("[data-pack]").forEach((c) => c.addEventListener("click", (e) => {
+    if (e.target.closest("[data-dep]")) return;
+    const k = c.getAttribute("data-pack");
+    st.packs[k] = !st.packs[k];
+    rr();
+  }));
+  el.querySelectorAll("[data-dep]").forEach((c) => c.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const k = c.getAttribute("data-dep");
+    st.deps[k] = !st.deps[k];
+    rr();
+  }));
+  el.querySelectorAll("[data-file]").forEach((c) => c.addEventListener("click", () => {
+    const k = c.getAttribute("data-file");
+    st.files[k] = !st.files[k];
+    rr();
+  }));
   $q("#npCreate").onclick = () => {
-    const fail = (m, sel) => { st.err = m; rr(); const i = el.querySelector(sel); i && i.focus(); };
+    const fail = (m, sel) => {
+      st.err = m;
+      rr();
+      const i = el.querySelector(sel);
+      i && i.focus();
+    };
     if (!st.name.trim()) return fail("Escribe un nombre para tu addon.", "#npName");
     if (!st.packs.behavior && !st.packs.resource && !st.packs.skin && !st.packs.world) return fail("Elige al menos un tipo de pack.", "#npName");
-    $q("#npCreate").disabled = true; $q("#npCreate").textContent = "Creando…";
+    $q("#npCreate").disabled = true;
+    $q("#npCreate").textContent = "Creando\u2026";
     submitWizard(st);
   };
-  setTimeout(() => { const i = $q("#npName"); if (i && !st.name) i.focus(); }, 30);
+  setTimeout(() => {
+    const i = $q("#npName");
+    if (i && !st.name) i.focus();
+  }, 30);
 }
 function addFolderNode(arg122, arg123) {
   const obj6 = { "id": genId(), "type": "folder", "name": arg123, "open": true, "children": [] };
@@ -633,7 +774,10 @@ function buildProjectFromWizard(arg133) {
 }
 async function submitWizard(arg134) {
   arg134.name = (arg134.name || "").trim() || "Mi addon";
-  try { localStorage.setItem("fd_author", arg134.author || ""); } catch (e) { }
+  try {
+    localStorage.setItem("fd_author", arg134.author || "");
+  } catch (e) {
+  }
   const own = arg134.cover;
   arg134.cover = own || await (fdLogoP || fdIconFromUrl(FD_URL("img/logo.png"), 256));
   const v80 = buildProjectFromWizard(arg134), v81 = genId();
@@ -659,7 +803,10 @@ function openTargetFor(id, data) {
   }
   return FD_URL("edit/?id=") + id;
 }
-(function () {
+(function() {
   const _rp = renderProjects;
-  renderProjects = async function () { await _rp.apply(this, arguments); document.dispatchEvent(new CustomEvent("fd:projects")); };
+  renderProjects = async function() {
+    await _rp.apply(this, arguments);
+    document.dispatchEvent(new CustomEvent("fd:projects"));
+  };
 })();

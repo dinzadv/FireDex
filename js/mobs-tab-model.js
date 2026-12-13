@@ -1,47 +1,55 @@
-(function () {
+(function() {
   "use strict";
   const C = window.FD_MOBS_CORE, Mech = window.FD_MOBS_MECH, VW = window.FD_MOBS_VIEW, PAINT = window.FD_MOBS_PAINT;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const T = (s) => (window.FD_I18N ? window.FD_I18N.t(s) : s);
-  const numv = (el, d) => { const n = parseFloat(el.value); return isFinite(n) ? n : d; };
-
+  const T = (s) => window.FD_I18N ? window.FD_I18N.t(s) : s;
+  const numv = (el, d) => {
+    const n = parseFloat(el.value);
+    return isFinite(n) ? n : d;
+  };
   function geoChoices(M) {
     const out = [];
     M.b.geo.forEach((f, fi) => {
       let j = null;
-      try { j = C.parse(f.text); } catch (e) { return; }
+      try {
+        j = C.parse(f.text);
+      } catch (e) {
+        return;
+      }
       C.definesIds("geo", j).forEach((id) => out.push({ fi, id }));
     });
     return out;
   }
-
   function wantedGeo(M) {
     const choices = geoChoices(M);
     if (!choices.length) return null;
-    if (M.geoSel) { const hit = choices.find((c) => c.fi === M.geoSel.fi && c.id === M.geoSel.id); if (hit) return hit; }
+    if (M.geoSel) {
+      const hit = choices.find((c) => c.fi === M.geoSel.fi && c.id === M.geoSel.id);
+      if (hit) return hit;
+    }
     const d = M.clientDesc();
     const want = d && d.geometry && (d.geometry.default || Object.values(d.geometry)[0]);
     return choices.find((c) => c.id === want) || choices[0];
   }
-
   function editGeo(text, id, fn) {
     const j = C.parse(text);
     let node = null;
     if (Array.isArray(j["minecraft:geometry"])) node = j["minecraft:geometry"].find((g) => g.description && g.description.identifier === id);
-    else { const k = Object.keys(j).find((x) => x.split(":")[0] === id); node = k ? j[k] : null; }
+    else {
+      const k = Object.keys(j).find((x) => x.split(":")[0] === id);
+      node = k ? j[k] : null;
+    }
     if (!node) throw new Error("geometry");
     node.bones = node.bones || [];
     fn(node.bones, node);
     return C.J(j);
   }
-
   function texIndexFor(M) {
     const d = M.clientDesc();
     const p = d && d.textures && (d.textures.default || Object.values(d.textures)[0]);
     const i = p ? M.b.tex.findIndex((t) => t.path.replace(/\.png$/i, "") === p) : -1;
     return i >= 0 ? i : M.b.tex.length ? 0 : -1;
   }
-
   function loadImg(src) {
     return new Promise((res) => {
       if (!src) return res(null);
@@ -51,7 +59,6 @@
       im.src = src;
     });
   }
-
   function ensureTexture(M) {
     if (M.b.tex.length) return false;
     const d = M.clientDesc();
@@ -61,13 +68,15 @@
     const g = M.geo ? C.parse(M.b.geo[0] ? M.b.geo[0].text : "{}") : null;
     let w = 64, h = 64;
     const m = M.b.geo[0] ? VW.parseModel(M.b.geo[0].text) : null;
-    if (m) { w = m.texW; h = m.texH; }
+    if (m) {
+      w = m.texW;
+      h = m.texH;
+    }
     c.width = w;
     c.height = h;
     M.b.tex.push({ path: p + ".png", data: c.toDataURL("image/png") });
     return !!g || true;
   }
-
   function model(ctx) {
     const { M, el } = ctx;
     ctx.cleanup();
@@ -75,9 +84,19 @@
     const anims = [];
     const d = M.clientDesc();
     const animDefs = {};
-    M.b.anim.forEach((f) => { try { Object.assign(animDefs, C.parse(f.text).animations || {}); } catch (e) { } });
-    if (d && d.animations) Object.keys(d.animations).forEach((k) => { const id = d.animations[k]; if (animDefs[id]) anims.push({ key: k, id }); });
-    Object.keys(animDefs).forEach((id) => { if (!anims.some((a) => a.id === id)) anims.push({ key: id.replace(/^animation\./, ""), id }); });
+    M.b.anim.forEach((f) => {
+      try {
+        Object.assign(animDefs, C.parse(f.text).animations || {});
+      } catch (e) {
+      }
+    });
+    if (d && d.animations) Object.keys(d.animations).forEach((k) => {
+      const id = d.animations[k];
+      if (animDefs[id]) anims.push({ key: k, id });
+    });
+    Object.keys(animDefs).forEach((id) => {
+      if (!anims.some((a) => a.id === id)) anims.push({ key: id.replace(/^animation\./, ""), id });
+    });
     const choices = geoChoices(M);
     el.innerHTML = `<div class="mb-model">
 <div class="mb-vp"><canvas id="mbCv"></canvas>
@@ -108,22 +127,25 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
     }
     let sel = M.selBone || null;
     const cv = q("#mbCv");
-    const viewer = VW.create(cv, { onPick: (b) => { selectBone(b); } });
+    const viewer = VW.create(cv, { onPick: (b) => {
+      selectBone(b);
+    } });
     ctx.onClean(() => viewer.destroy());
     M.geoSel = { fi: choice.fi, id: choice.id };
     const geoText = () => M.b.geo[choice.fi].text;
     q("#mbGeoTxt").value = geoText();
-
     const reload = () => {
       const m = viewer.setModel(geoText(), choice.id);
       drawBones();
       if (sel) viewer.select(sel);
       return m;
     };
-
     function drawBones() {
       const m = viewer.model, box = q("#mbBones");
-      if (!m) { box.innerHTML = `<div class="mb-empty">Invalid geometry.</div>`; return; }
+      if (!m) {
+        box.innerHTML = `<div class="mb-empty">Invalid geometry.</div>`;
+        return;
+      }
       box.innerHTML = m.bones.map((b) => `<div class="mb-bone${sel === b.name ? " on" : ""}" data-b="${esc(b.name)}"><button class="mb-eye${viewer.isHidden(b.name) ? " off" : ""}" data-eye="${esc(b.name)}" title="Show or hide">&#9673;</button><span class="mb-bn" data-i18n-skip>${esc(b.name)}</span><small data-i18n-skip>${b.cubes.length}</small></div>`).join("");
       q("#mbSelName").textContent = sel || "\u2014";
     }
@@ -142,15 +164,22 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
         viewer.setTexture(im);
       }
     })();
-
     q("#mbBones").onclick = (e) => {
       const eye = e.target.closest("[data-eye]");
-      if (eye) { viewer.setHidden(eye.dataset.eye, !viewer.isHidden(eye.dataset.eye)); drawBones(); return; }
+      if (eye) {
+        viewer.setHidden(eye.dataset.eye, !viewer.isHidden(eye.dataset.eye));
+        drawBones();
+        return;
+      }
       const b = e.target.closest("[data-b]");
       if (b) selectBone(b.dataset.b);
     };
     q("#mbReset").onclick = () => viewer.resetView();
-    q("#mbWire").onclick = (e) => { const on = !e.currentTarget.classList.contains("on"); e.currentTarget.classList.toggle("on", on); viewer.setWire(on); };
+    q("#mbWire").onclick = (e) => {
+      const on = !e.currentTarget.classList.contains("on");
+      e.currentTarget.classList.toggle("on", on);
+      viewer.setWire(on);
+    };
     q("#mbShot").onclick = () => {
       const a = document.createElement("a");
       a.href = viewer.snapshot();
@@ -162,14 +191,23 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
     q("#mbAnim").onchange = (e) => {
       const def = animDefs[e.target.value] || null;
       viewer.setAnimation(def);
-      if (def && !viewer.playing) { viewer.play(true); q("#mbPlay").textContent = T("Pause"); }
+      if (def && !viewer.playing) {
+        viewer.play(true);
+        q("#mbPlay").textContent = T("Pause");
+      }
     };
-    q("#mbPlay").onclick = (e) => { const p = viewer.play(); e.currentTarget.textContent = T(p ? "Pause" : "Play"); };
+    q("#mbPlay").onclick = (e) => {
+      const p = viewer.play();
+      e.currentTarget.textContent = T(p ? "Pause" : "Play");
+    };
     q("#mbSpd").oninput = (e) => viewer.setSpeed(+e.target.value);
     q("#mbWalk").oninput = (e) => viewer.setWalk(+e.target.value);
     const gs = q("#mbGeoSel");
-    if (gs) gs.onchange = () => { const c = choices[+gs.value]; M.geoSel = { fi: c.fi, id: c.id }; ctx.rerender(); };
-
+    if (gs) gs.onchange = () => {
+      const c = choices[+gs.value];
+      M.geoSel = { fi: c.fi, id: c.id };
+      ctx.rerender();
+    };
     const commit = (fn, okMsg) => {
       try {
         M.b.geo[choice.fi].text = editGeo(geoText(), choice.id, fn);
@@ -184,14 +222,23 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
     };
     q("#mbAddCube").onclick = () => {
       if (!sel) return ctx.toast(T("Select a bone first."));
-      const v = (id, d) => numv(q(id), d);
+      const v = (id, d2) => numv(q(id), d2);
       const cube = { origin: [v("#cOx", 0), v("#cOy", 0), v("#cOz", 0)], size: [v("#cSx", 1), v("#cSy", 1), v("#cSz", 1)], uv: [v("#cU", 0), v("#cV", 0)] };
       if (v("#cI", 0)) cube.inflate = v("#cI", 0);
-      commit((bones) => { const b = bones.find((x) => x.name === sel); if (b) { b.cubes = b.cubes || []; b.cubes.push(cube); } }, "Cube added.");
+      commit((bones) => {
+        const b = bones.find((x) => x.name === sel);
+        if (b) {
+          b.cubes = b.cubes || [];
+          b.cubes.push(cube);
+        }
+      }, "Cube added.");
     };
     q("#mbDelCube").onclick = () => {
       if (!sel) return ctx.toast(T("Select a bone first."));
-      commit((bones) => { const b = bones.find((x) => x.name === sel); if (b && b.cubes && b.cubes.length) b.cubes.pop(); }, "Cube removed.");
+      commit((bones) => {
+        const b = bones.find((x) => x.name === sel);
+        if (b && b.cubes && b.cubes.length) b.cubes.pop();
+      }, "Cube removed.");
     };
     q("#mbDelBone").onclick = () => {
       if (!sel) return ctx.toast(T("Select a bone first."));
@@ -199,7 +246,12 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
         const i = bones.findIndex((x) => x.name === sel);
         if (i < 0) return;
         const par = bones[i].parent;
-        bones.forEach((b) => { if (b.parent === sel) { if (par) b.parent = par; else delete b.parent; } });
+        bones.forEach((b) => {
+          if (b.parent === sel) {
+            if (par) b.parent = par;
+            else delete b.parent;
+          }
+        });
         bones.splice(i, 1);
       }, "Bone deleted.");
       sel = null;
@@ -223,7 +275,11 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
         M.b.geo[choice.fi].text = Mech.scaleModelText(geoText(), k);
         if (q("#mbScaleBox").checked && M.b.bp) {
           const j = C.parse(M.b.bp.text), cb = Mech.comps(j) && Mech.comps(j)["minecraft:collision_box"];
-          if (cb) { cb.width = Math.round(cb.width * k * 100) / 100; cb.height = Math.round(cb.height * k * 100) / 100; M.b.bp.text = C.J(j); }
+          if (cb) {
+            cb.width = Math.round(cb.width * k * 100) / 100;
+            cb.height = Math.round(cb.height * k * 100) / 100;
+            M.b.bp.text = C.J(j);
+          }
         }
         q("#mbGeoTxt").value = geoText();
         ctx.touch();
@@ -249,7 +305,6 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
       }, 450);
     };
   }
-
   async function texture(ctx) {
     const { M, el } = ctx;
     ctx.cleanup();
@@ -273,7 +328,9 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
 </div>`;
     const q = (s) => el.querySelector(s);
     const paint = PAINT.create(q("#mbPaint"), {
-      texW: mdl ? mdl.texW : 64, texH: mdl ? mdl.texH : 64, name: () => (M.b.tex[ti].path.split("/").pop() || "texture").replace(/\.png$/i, ""),
+      texW: mdl ? mdl.texW : 64,
+      texH: mdl ? mdl.texH : 64,
+      name: () => (M.b.tex[ti].path.split("/").pop() || "texture").replace(/\.png$/i, ""),
       onChange(cvs, soft) {
         pv.setTexture(cvs);
         pv.invalidate();
@@ -282,25 +339,42 @@ ${choices.length > 1 ? `<div class="mb-field"><label>Geometry</label><select id=
           ctx.touch();
         }
       },
-      onPickUv(b) { q("#mbTexBone").value = b; paint.select(b); pv.select(b); M.selBone = b; }
+      onPickUv(b) {
+        q("#mbTexBone").value = b;
+        paint.select(b);
+        pv.select(b);
+        M.selBone = b;
+      }
     });
     const pv = VW.create(q("#mbPv"));
-    ctx.onClean(() => { paint.destroy(); pv.destroy(); });
+    ctx.onClean(() => {
+      paint.destroy();
+      pv.destroy();
+    });
     if (choice) pv.setModel(M.b.geo[choice.fi].text, choice.id);
     await paint.setImage(M.b.tex[ti].data);
     pv.setTexture(paint.canvas);
     if (mdl) paint.setRects(VW.uvRects(mdl), mdl.texW, mdl.texH);
-    if (M.selBone) { paint.select(M.selBone); pv.select(M.selBone); }
+    if (M.selBone) {
+      paint.select(M.selBone);
+      pv.select(M.selBone);
+    }
     const info = () => {
       const [w, h] = paint.size;
-      const bad = mdl && (w / mdl.texW !== h / mdl.texH);
-      q("#mbTexInfo").innerHTML = mdl ? `<span>${esc(T("Texture"))}: ${w}\u00D7${h}</span><span>${esc(T("Model expects"))}: ${mdl.texW}\u00D7${mdl.texH}</span>${bad ? `<span class="warn">${esc(T("The proportions do not match the model."))}</span>` : ""}` : `<span>${w}\u00D7${h}</span>`;
+      const bad = mdl && w / mdl.texW !== h / mdl.texH;
+      q("#mbTexInfo").innerHTML = mdl ? `<span>${esc(T("Texture"))}: ${w}\xD7${h}</span><span>${esc(T("Model expects"))}: ${mdl.texW}\xD7${mdl.texH}</span>${bad ? `<span class="warn">${esc(T("The proportions do not match the model."))}</span>` : ""}` : `<span>${w}\xD7${h}</span>`;
     };
     info();
-    q("#mbTexSel").onchange = (e) => { M.texSel = +e.target.value; ctx.rerender(); };
-    q("#mbTexBone").onchange = (e) => { paint.select(e.target.value); pv.select(e.target.value || null); M.selBone = e.target.value || null; };
+    q("#mbTexSel").onchange = (e) => {
+      M.texSel = +e.target.value;
+      ctx.rerender();
+    };
+    q("#mbTexBone").onchange = (e) => {
+      paint.select(e.target.value);
+      pv.select(e.target.value || null);
+      M.selBone = e.target.value || null;
+    };
     q("#mbPaint").addEventListener("pointerup", () => setTimeout(info, 60));
   }
-
   window.FD_MOBS_TABS = { model, texture, geoChoices, wantedGeo, editGeo, texIndexFor };
 })();

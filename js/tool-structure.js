@@ -235,10 +235,10 @@
   }
   let nameSet = null, listP = null, redrawHook = null;
   function ensureList() {
-    if (!listP) listP = (VAN ? VAN.list() : Promise.resolve([])).then((l) => nameSet = new Set(l)).catch(() => nameSet =  new Set());
+    if (!listP) listP = (VAN ? VAN.list() : Promise.resolve([])).then((l) => nameSet = new Set(l)).catch(() => nameSet = new Set());
     return listP;
   }
-  const TX =  new Map();
+  const TX = new Map();
   function avgColor(img) {
     try {
       const c = document.createElement("canvas");
@@ -271,7 +271,7 @@
     }).catch(() => e);
     return e;
   }
-  const IX =  new Map();
+  const IX = new Map();
   function ix(name) {
     if (MC) return MC.item(name);
     let e = IX.get(name);
@@ -318,10 +318,10 @@
     el.style.background = D.colorFor(base);
     if (MC) {
       const ic = MC.icon(base, s);
-      const apply = () => {
+      const apply2 = () => {
         if (ic.url) pix(el, ic.url);
       };
-      ic.url ? apply() : ic.p.then(apply);
+      ic.url ? apply2() : ic.p.then(apply2);
       return;
     }
     const e = tx(base);
@@ -348,8 +348,8 @@
     const tryBlock = () => {
       if (MC) {
         const ic = MC.icon("minecraft:" + n, "");
-        const a = () => ic.url ? pix(el, ic.url) : letter();
-        ic.url ? a() : ic.p.then(a);
+        const a2 = () => ic.url ? pix(el, ic.url) : letter();
+        ic.url ? a2() : ic.p.then(a2);
         return;
       }
       const b = tx(n);
@@ -566,7 +566,7 @@
       sz: 16,
       grid: null,
       pal: ["minecraft:air"],
-      pmap:  new Map([["minecraft:air", 0]]),
+      pmap: new Map([["minecraft:air", 0]]),
       layer: 0,
       tool: "pencil",
       mx: false,
@@ -586,7 +586,7 @@
       split: true,
       tile: 64,
       walls: true,
-      chests:  new Map(),
+      chests: new Map(),
       loots: [],
       selChest: null,
       sel: null,
@@ -763,7 +763,7 @@
   }
   function transformAll(o) {
     fullOp(() => {
-      const r = xfArray(S.grid, S.sx, S.sy, S.sz, o), nc =  new Map();
+      const r = xfArray(S.grid, S.sx, S.sy, S.sz, o), nc = new Map();
       S.chests.forEach((c, k) => {
         const [x, y, z] = k.split(",").map(Number);
         nc.set(r.map(x, y, z).join(","), c);
@@ -784,7 +784,7 @@
         const a = (x * S.sy + y) * S.sz, b = (x * ny + y) * nz;
         g.set(S.grid.subarray(a, a + mz), b);
       }
-      const nc =  new Map();
+      const nc = new Map();
       S.chests.forEach((c, k) => {
         const [x, y, z] = k.split(",").map(Number);
         if (x < nx && y < ny && z < nz) nc.set(k, c);
@@ -820,7 +820,7 @@
     if (!b) return;
     const nx = b.x1 - b.x0 + 1, ny = b.y1 - b.y0 + 1, nz = b.z1 - b.z0 + 1;
     fullOp(() => {
-      const g = new Uint16Array(nx * ny * nz), nc =  new Map();
+      const g = new Uint16Array(nx * ny * nz), nc = new Map();
       for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) {
         const a = ((x + b.x0) * S.sy + y + b.y0) * S.sz + b.z0;
         g.set(S.grid.subarray(a, a + nz), (x * ny + y) * nz);
@@ -1085,23 +1085,23 @@
     popDialog(`<div class="st-dh"><b>${T("Structure")}</b></div><div class="st-more">${items.map((m) => `<button class="st-btn${m[0] === "create" ? " primary" : ""}${m[0] === "clear" ? " danger" : ""}" data-more="${m[0]}">${T(m[1])}</button>`).join("")}</div>`, () => true);
   }
   function moreClick(e) {
-      const b = e.target.closest("[data-more]");
-      if (!b) return;
-      const m = b.dataset.more;
-      $("#stPop").hidden = true;
-      $("#stPop").innerHTML = "";
-      if (m === "rename") {
-        const n = prompt(T("Structure name"), S.name);
-        if (n !== null && n.trim()) {
-          S.name = n.trim();
-          $("#stName").value = S.name;
-          renderExport();
-        }
-      } else if (m === "create") create();
-      else if (m === "loot" || m === "export") {
-        setTab(m);
-        root.dataset.sheet = "1";
-      } else $("#stMenuList").querySelector('[data-m="' + m + '"]').click();
+    const b = e.target.closest("[data-more]");
+    if (!b) return;
+    const m = b.dataset.more;
+    $("#stPop").hidden = true;
+    $("#stPop").innerHTML = "";
+    if (m === "rename") {
+      const n = prompt(T("Structure name"), S.name);
+      if (n !== null && n.trim()) {
+        S.name = n.trim();
+        $("#stName").value = S.name;
+        renderExport();
+      }
+    } else if (m === "create") create();
+    else if (m === "loot" || m === "export") {
+      setTab(m);
+      root.dataset.sheet = "1";
+    } else $("#stMenuList").querySelector('[data-m="' + m + '"]').click();
   }
   function setTab(t) {
     S.tab = t;
@@ -1585,7 +1585,7 @@
     return { x0: Math.min(s.x0, s.x1), x1: Math.max(s.x0, s.x1), z0: Math.min(s.z0, s.z1), z1: Math.max(s.z0, s.z1), y0: s.y0, y1: Math.min(S.sy - 1, s.y1) };
   }
   function copySel() {
-    const b = selBox(), w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, d = b.z1 - b.z0 + 1, cells = new Uint16Array(w * h * d), ch =  new Map();
+    const b = selBox(), w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, d = b.z1 - b.z0 + 1, cells = new Uint16Array(w * h * d), ch = new Map();
     for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) for (let z = 0; z < d; z++) {
       cells[(x * h + y) * d + z] = S.grid[gi(b.x0 + x, b.y0 + y, b.z0 + z)];
       const k = b.x0 + x + "," + (b.y0 + y) + "," + (b.z0 + z);
@@ -1614,7 +1614,7 @@
     endOp();
   }
   function xfClip(o) {
-    const c = S.clip, r = xfArray(c.cells, c.w, c.h, c.d, o), nc =  new Map();
+    const c = S.clip, r = xfArray(c.cells, c.w, c.h, c.d, o), nc = new Map();
     c.chests.forEach((v, k) => {
       const [x, y, z] = k.split(",").map(Number);
       nc.set(r.map(x, y, z).join(","), v);
@@ -1622,7 +1622,7 @@
     S.clip = { w: r.w, h: r.h, d: r.d, cells: r.dst, chests: nc };
   }
   let drag = null;
-  const ptrs =  new Map();
+  const ptrs = new Map();
   let spaceDown = false;
   function cellAt(e) {
     const r = cv.getBoundingClientRect(), v = S.view;
@@ -2103,7 +2103,7 @@
     };
     const SOLID_NO = /(stairs|slab|door|trapdoor|fence|pane|bars|torch|lantern|ladder|button|plate|carpet|rail|sapling|flower|grass|fern|vine|lever|banner|head|skull|candle|bed$|chain|water|lava|leaves|web|petals|rod|campfire|cauldron|hopper|anvil|chest|bell|lectern|scaffolding|pot|frame|bush|coral|kelp|seagrass|mushroom|roots|tulip|orchid|allium|bluet|daisy|cornflower|lily|poppy|dandelion|rose|peony|lilac|sunflower|cake|air)/;
     const conn = (s) => !!s && (D.isWall(s) || !SOLID_NO.test(shortName(s)));
-    const wallSet =  new Set();
+    const wallSet = new Set();
     S.pal.forEach((s, i) => {
       if (D.isWall(s)) wallSet.add(i);
     });
@@ -2148,7 +2148,7 @@
     if (!countBlocks()) return toast(T("Build something first (the structure is empty)."));
     const { grid, pal } = prepareExport(), folderPath = (S.folder || "BP/structures").replace(/^\/+|\/+$/g, ""), folder = U.folderByPath(folderPath), report = [];
     const bp = U.ensurePack("bp");
-    const used =  new Map();
+    const used = new Map();
     S.chests.forEach((c) => {
       if (c.mode === "loot" && c.loot) {
         const L = S.loots.find((l) => l.id === c.loot);
@@ -2362,7 +2362,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       if (!f || !t) return false;
       const ti = palIdx(t === "minecraft:air" ? "minecraft:air" : defaultId(t));
       let n = 0;
-      const ids =  new Set();
+      const ids = new Set();
       S.pal.forEach((s, i) => {
         if (baseOf(s) === f) ids.add(i);
       });
@@ -2448,7 +2448,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       else if (m === "clear") {
         if (confirm(T("Clear everything") + "?")) fullOp(() => {
           S.grid = new Uint16Array(S.sx * S.sy * S.sz);
-          S.chests =  new Map();
+          S.chests = new Map();
           S.selChest = null;
         });
       } else transformAll(m);

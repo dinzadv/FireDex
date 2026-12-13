@@ -1,4 +1,4 @@
-/* Fuentes del proyecto (rutas relativas a css/) */
+
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Minecraft"; src: url("../fonts/minecraft.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -1496,7 +1496,6 @@ button {
   background: transparent;
 }
 
-/* VSCode Dark+ inspired skin */
 :root {
   --ui:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
   --mono:Consolas,"Cascadia Code","Courier New",monospace;
@@ -1965,7 +1964,6 @@ button {
   }
 }
 
-/* AI chat */
 .ed-ai {
   flex: 1;
   min-height: 0;
@@ -3185,7 +3183,6 @@ button {
   font: 11px var(--mono);
 }
 
-/* Fuentes del editor */
 .ed-app.font-pixel .ed-hl,
 .ed-app.font-pixel .ed-ta,
 .ed-app.font-pixel .ed-nums,
@@ -3221,7 +3218,6 @@ button {
   font: var(--fs) / 1.45 var(--mono);
 }
 
-/* ===== v2: barra FireCode AI, menu inferior, tactil ===== */
 img[src$="ic1.jpg"] { border-radius: 22%; object-fit: cover; }
 @media (min-width: 861px) {
 .ed-side { width: var(--side-w, 284px); }
@@ -3254,14 +3250,12 @@ img[src$="ic1.jpg"] { border-radius: 22%; object-fit: cover; }
 .ed-foot-btn svg { width: 20px; height: 20px; }
 .ed-foot-btn:hover { background: #2a2d2e; }
 
-/* redimensionar sidebar (PC) */
 .ed-side-resize { position: absolute; top: 0; bottom: 0; right: -3px; width: 7px; cursor: col-resize; z-index: 70; touch-action: none; }
 .ed-side-resize:hover, body.side-dragging .ed-side-resize { background: rgba(76,141,255,.45); }
 body.side-dragging { user-select: none; cursor: col-resize; }
 @media (min-width: 861px) { .ed-side { position: relative; } }
 @media (max-width: 860px) { .ed-side-resize { display: none; } }
 
-/* tactil: objetivos de toque grandes */
 @media (pointer: coarse), (max-width: 860px) {
   .tr-row { min-height: 38px; }
   .tr-more { width: 40px; height: 40px; margin: -4px 0; border-radius: 12px; margin-right: 2px; opacity: 1; }
@@ -3276,7 +3270,7 @@ body.side-dragging { user-select: none; cursor: col-resize; }
   .ed-tab { min-height: 42px; }
   .ed-search input { height: 44px; }
 }
-/* IA: avatar de nube en cada respuesta */
+
 .chat-msg.assistant { gap: 10px; align-items: flex-start; }
 .chat-msg.assistant .chat-bubble { flex: 1; max-width: calc(100% - 38px); }
 .chat-av { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(76,141,255,.14); border: 1px solid rgba(76,141,255,.35); margin-top: 1px; }
@@ -3287,7 +3281,6 @@ body.side-dragging { user-select: none; cursor: col-resize; }
 @keyframes chatAvBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 .chat-typing { display: flex; align-items: center; gap: 8px; color: var(--text-dim); font-size: 13px; padding-top: 5px !important; }
 
-/* ===== v1.4.6: buscador redondeado, fijados, abrir rápido, reemplazo, bandera ===== */
 .ed-search input { height: 42px; border-radius: 999px; border: 1px solid transparent; background: rgba(255,255,255,.06); padding: 0 44px 0 40px; transition: background .15s, border-color .15s, box-shadow .15s; }
 .ed-search input:hover { background: rgba(255,255,255,.08); }
 .ed-search input:focus { background: rgba(76,141,255,.08); border-color: rgba(76,141,255,.55); box-shadow: 0 0 0 4px rgba(76,141,255,.14); }
@@ -3334,7 +3327,6 @@ body.side-dragging { user-select: none; cursor: col-resize; }
 .rp-actions .btn.danger { background: #d6455a; }
 @media (max-width: 520px) { .rp-actions .btn { flex: 1 1 100%; } }
 
-/* bandera: sugerencias de la API de Minecraft */
 .ac-k.flag { background: rgba(76,141,255,.2); color: #7db4ff; }
 .ac-k.flag svg { width: 14px; height: 14px; display: block; }
 .ac-it.on .ac-k.flag { background: #4c8dff; color: #fff; box-shadow: 0 0 0 2px rgba(76,141,255,.35); }

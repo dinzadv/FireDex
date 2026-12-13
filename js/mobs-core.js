@@ -1,16 +1,14 @@
-(function (root, factory) {
+(function(root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./mcresolve.js"));
   else root.FD_MOBS_CORE = factory(root.FD_MCRESOLVE);
-})(typeof self !== "undefined" ? self : this, function (R) {
+})(typeof self !== "undefined" ? self : this, function(R) {
   "use strict";
-
   const parse = (t) => R.parseLoose(t);
   const J = (o) => JSON.stringify(o, null, 2).replace(/\[\s*(-?[\d.eE+-]+(?:,\s*-?[\d.eE+-]+)*)\s*\]/g, (m, a) => "[" + a.replace(/\s+/g, " ") + "]") + "\n";
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
-  const strip = (id, pre) => (String(id).startsWith(pre) ? String(id).slice(pre.length) : String(id));
+  const strip = (id, pre) => String(id).startsWith(pre) ? String(id).slice(pre.length) : String(id);
   const safe = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
-
   const DIRS = {
     geo: ["resource_pack/models/entity/", "resource_pack/models/"],
     anim: ["resource_pack/animations/"],
@@ -19,7 +17,6 @@
   };
   const BP_TOP = ["entities", "spawn_rules", "loot_tables", "trading", "items", "recipes", "scripts", "blocks", "functions", "structures", "feature_rules", "features", "biomes", "dialogue"];
   const RP_TOP = ["entity", "models", "animations", "animation_controllers", "render_controllers", "textures", "texts", "sounds", "particles", "materials", "attachables", "ui", "fogs", "items", "blocks"];
-
   function definesIds(kind, j) {
     if (!isObj(j)) return [];
     if (kind === "geo") {
@@ -29,7 +26,6 @@
     const map = { anim: "animations", ctrl: "animation_controllers", render: "render_controllers" };
     return isObj(j[map[kind]]) ? Object.keys(j[map[kind]]) : [];
   }
-
   function geoDefs(j) {
     const out = {};
     if (!isObj(j)) return out;
@@ -47,22 +43,28 @@
     });
     return out;
   }
-
   function clientDesc(j) {
     const c = isObj(j) && j["minecraft:client_entity"];
     return c && c.description ? c.description : null;
   }
-
   function renderIds(desc) {
-    return (desc && Array.isArray(desc.render_controllers) ? desc.render_controllers : []).map((r) => (typeof r === "string" ? r : isObj(r) ? Object.keys(r)[0] : null)).filter(Boolean);
+    return (desc && Array.isArray(desc.render_controllers) ? desc.render_controllers : []).map((r) => typeof r === "string" ? r : isObj(r) ? Object.keys(r)[0] : null).filter(Boolean);
   }
-
   function deepStrings(o, fn) {
-    if (Array.isArray(o)) o.forEach((v, i) => { if (typeof v === "string") { const r = fn(v); if (r !== undefined) o[i] = r; } else deepStrings(v, fn); });
-    else if (isObj(o)) Object.keys(o).forEach((k) => { if (typeof o[k] === "string") { const r = fn(o[k]); if (r !== undefined) o[k] = r; } else deepStrings(o[k], fn); });
+    if (Array.isArray(o)) o.forEach((v, i) => {
+      if (typeof v === "string") {
+        const r = fn(v);
+        if (r !== void 0) o[i] = r;
+      } else deepStrings(v, fn);
+    });
+    else if (isObj(o)) Object.keys(o).forEach((k) => {
+      if (typeof o[k] === "string") {
+        const r = fn(o[k]);
+        if (r !== void 0) o[k] = r;
+      } else deepStrings(o[k], fn);
+    });
     return o;
   }
-
   function refsOfBp(j) {
     const loot = [], trade = [];
     deepStrings(clone(j), (s) => {
@@ -71,12 +73,14 @@
     });
     return { loot: [...new Set(loot)], trade: [...new Set(trade)] };
   }
-
   async function tryText(P, rel) {
     if (P.has && !P.has(rel)) return null;
-    try { return await P.text(rel); } catch (e) { return null; }
+    try {
+      return await P.text(rel);
+    } catch (e) {
+      return null;
+    }
   }
-
   function candidates(kind, id) {
     const pre = { geo: "geometry.", anim: "animation.", ctrl: "controller.animation.", render: "controller.render." }[kind];
     const rest = strip(id, pre), parts = rest.split(".");
@@ -87,7 +91,6 @@
     if (kind === "geo") out.push("resource_pack/models/mobs.json");
     return out;
   }
-
   async function findDef(P, kind, id) {
     P.reg = P.reg || {};
     const key = kind + "|" + id;
@@ -97,10 +100,16 @@
       const t = await tryText(P, rel);
       if (t == null) return null;
       let j = null;
-      try { j = parse(t); } catch (e) { j = null; }
+      try {
+        j = parse(t);
+      } catch (e) {
+        j = null;
+      }
       if (!j) return null;
       P.parsed[rel] = j;
-      definesIds(kind, j).forEach((i) => { P.reg[kind + "|" + i] = P.reg[kind + "|" + i] || rel; });
+      definesIds(kind, j).forEach((i) => {
+        P.reg[kind + "|" + i] = P.reg[kind + "|" + i] || rel;
+      });
       return j;
     };
     if (P.index && P.index.ids && P.index.ids[id]) {
@@ -121,28 +130,34 @@
     }
     return null;
   }
-
   async function collectGeo(P, ids, warns) {
     const defs = {}, queue = ids.slice();
     while (queue.length) {
       const id = queue.shift();
       if (defs[id]) continue;
       const f = await findDef(P, "geo", id);
-      if (!f) { warns.push({ kind: "geo", id }); continue; }
+      if (!f) {
+        warns.push({ kind: "geo", id });
+        continue;
+      }
       const all = geoDefs(f.json);
-      if (!all[id]) { warns.push({ kind: "geo", id }); continue; }
+      if (!all[id]) {
+        warns.push({ kind: "geo", id });
+        continue;
+      }
       defs[id] = all[id];
       if (all[id].parent) queue.push(all[id].parent);
     }
     return defs;
   }
-
   function packGeo(defs, id) {
     const files = [];
     const legacy = Object.keys(defs).filter((k) => defs[k].fmt === "legacy"), modern = Object.keys(defs).filter((k) => defs[k].fmt === "new");
     if (legacy.length) {
       const o = { format_version: "1.8.0" };
-      legacy.forEach((k) => { o[defs[k].key] = clone(defs[k].obj); });
+      legacy.forEach((k) => {
+        o[defs[k].key] = clone(defs[k].obj);
+      });
       files.push({ path: "models/entity/" + id + ".geo.json", text: J(o) });
     }
     if (modern.length) {
@@ -150,19 +165,20 @@
     }
     return files;
   }
-
   async function collectNamed(P, kind, ids, warns) {
     const out = {}, ver = { v: null };
     for (const id of ids) {
       const f = await findDef(P, kind, id);
       const bag = { anim: "animations", ctrl: "animation_controllers", render: "render_controllers" }[kind];
-      if (!f || !isObj(f.json[bag]) || !f.json[bag][id]) { warns.push({ kind, id }); continue; }
+      if (!f || !isObj(f.json[bag]) || !f.json[bag][id]) {
+        warns.push({ kind, id });
+        continue;
+      }
       out[id] = clone(f.json[bag][id]);
       if (!ver.v && f.json.format_version) ver.v = f.json.format_version;
     }
     return { out, ver: ver.v };
   }
-
   async function resolveBundle(P, id, opt) {
     opt = opt || {};
     const b = { id, source: opt.source || "vanilla", bp: null, client: null, geo: [], tex: [], anim: [], ctrl: [], render: [], extra: [], warnings: [] };
@@ -173,9 +189,19 @@
     let desc = null, bpJ = null;
     if (clT != null) {
       b.client = { path: clRel.replace(/^resource_pack\//, ""), text: clT };
-      try { desc = clientDesc(parse(clT)); } catch (e) { b.warnings.push({ kind: "json", id: b.client.path }); }
+      try {
+        desc = clientDesc(parse(clT));
+      } catch (e) {
+        b.warnings.push({ kind: "json", id: b.client.path });
+      }
     }
-    if (bpT != null) { try { bpJ = parse(bpT); } catch (e) { b.warnings.push({ kind: "json", id: b.bp.path }); } }
+    if (bpT != null) {
+      try {
+        bpJ = parse(bpT);
+      } catch (e) {
+        b.warnings.push({ kind: "json", id: b.bp.path });
+      }
+    }
     const warns = b.warnings;
     if (desc) {
       const gids = Object.values(desc.geometry || {}).filter((v) => typeof v === "string");
@@ -193,7 +219,11 @@
         if (typeof p !== "string" || seen.has(p)) continue;
         seen.add(p);
         let data = null;
-        try { data = await P.bin("resource_pack/" + p + ".png"); } catch (e) { data = null; }
+        try {
+          data = await P.bin("resource_pack/" + p + ".png");
+        } catch (e) {
+          data = null;
+        }
         if (data) b.tex.push({ path: p + ".png", data });
         else warns.push({ kind: "tex", id: p });
       }
@@ -214,34 +244,62 @@
     }
     return b;
   }
-
   function identOf(b) {
     try {
       const j = parse(b.bp.text);
       return j["minecraft:entity"].description.identifier;
     } catch (e) {
-      try { return clientDesc(parse(b.client.text)).identifier; } catch (e2) { return null; }
+      try {
+        return clientDesc(parse(b.client.text)).identifier;
+      } catch (e2) {
+        return null;
+      }
     }
   }
-
   function renameBundle(b, o) {
     const c = clone(b), full = o.ns + ":" + o.name, key = o.ns + "_" + o.name;
     const oldBase = b.id;
     const gm = {}, am = {}, rm = {}, tm = {}, pm = {};
     let desc = null, cj = null;
-    if (c.client) { try { cj = parse(c.client.text); desc = clientDesc(cj); } catch (e) { cj = null; } }
+    if (c.client) {
+      try {
+        cj = parse(c.client.text);
+        desc = clientDesc(cj);
+      } catch (e) {
+        cj = null;
+      }
+    }
     const gIds = [];
-    c.geo.forEach((f) => { try { definesIds("geo", parse(f.text)).forEach((i) => gIds.push(i)); } catch (e) { } });
+    c.geo.forEach((f) => {
+      try {
+        definesIds("geo", parse(f.text)).forEach((i) => gIds.push(i));
+      } catch (e) {
+      }
+    });
     const primary = desc && desc.geometry && (desc.geometry.default || Object.values(desc.geometry)[0]);
-    gIds.forEach((i) => { gm[i] = i === primary ? "geometry." + key : "geometry." + key + "." + strip(i, "geometry."); });
+    gIds.forEach((i) => {
+      gm[i] = i === primary ? "geometry." + key : "geometry." + key + "." + strip(i, "geometry.");
+    });
     const named = (kind, pre) => {
       c[kind].forEach((f) => {
-        try { definesIds(kind, parse(f.text)).forEach((i) => { am[i] = pre + key + "." + strip(i, pre); }); } catch (e) { }
+        try {
+          definesIds(kind, parse(f.text)).forEach((i) => {
+            am[i] = pre + key + "." + strip(i, pre);
+          });
+        } catch (e) {
+        }
       });
     };
     named("anim", "animation.");
     named("ctrl", "controller.animation.");
-    c.render.forEach((f) => { try { definesIds("render", parse(f.text)).forEach((i) => { rm[i] = "controller.render." + key + "." + strip(i, "controller.render."); }); } catch (e) { } });
+    c.render.forEach((f) => {
+      try {
+        definesIds("render", parse(f.text)).forEach((i) => {
+          rm[i] = "controller.render." + key + "." + strip(i, "controller.render.");
+        });
+      } catch (e) {
+      }
+    });
     const used = new Set();
     c.tex.forEach((t) => {
       const base = t.path.split("/").pop().replace(/\.png$/i, "");
@@ -251,10 +309,12 @@
       tm[t.path.replace(/\.png$/i, "")] = np;
       t.path = np + ".png";
     });
-    const renamePath = (p) => p.split("/").map((seg, i, a) => (i === a.length - 1 ? seg.split(".").map((s2, k) => (k === 0 && s2 === oldBase ? o.name : s2)).join(".") : seg)).join("/");
+    const renamePath = (p) => p.split("/").map((seg, i, a) => i === a.length - 1 ? seg.split(".").map((s2, k) => k === 0 && s2 === oldBase ? o.name : s2).join(".") : seg).join("/");
     c.geo.forEach((f) => {
       const j = parse(f.text);
-      if (Array.isArray(j["minecraft:geometry"])) j["minecraft:geometry"].forEach((g) => { if (g.description && gm[g.description.identifier]) g.description.identifier = gm[g.description.identifier]; });
+      if (Array.isArray(j["minecraft:geometry"])) j["minecraft:geometry"].forEach((g) => {
+        if (g.description && gm[g.description.identifier]) g.description.identifier = gm[g.description.identifier];
+      });
       else {
         Object.keys(j).forEach((k) => {
           if (!k.startsWith("geometry.")) return;
@@ -269,7 +329,9 @@
     });
     const renameKeys = (arr, bag, map) => arr.forEach((f) => {
       const j = parse(f.text), src = j[bag] || {}, dst = {};
-      Object.keys(src).forEach((k) => { dst[map[k] || k] = src[k]; });
+      Object.keys(src).forEach((k) => {
+        dst[map[k] || k] = src[k];
+      });
       j[bag] = dst;
       f.text = J(j);
       f.path = renamePath(f.path);
@@ -279,9 +341,15 @@
     renameKeys(c.render, "render_controllers", rm);
     if (cj && desc) {
       desc.identifier = full;
-      Object.keys(desc.geometry || {}).forEach((k) => { desc.geometry[k] = gm[desc.geometry[k]] || desc.geometry[k]; });
-      Object.keys(desc.animations || {}).forEach((k) => { desc.animations[k] = am[desc.animations[k]] || desc.animations[k]; });
-      Object.keys(desc.textures || {}).forEach((k) => { desc.textures[k] = tm[desc.textures[k]] || desc.textures[k]; });
+      Object.keys(desc.geometry || {}).forEach((k) => {
+        desc.geometry[k] = gm[desc.geometry[k]] || desc.geometry[k];
+      });
+      Object.keys(desc.animations || {}).forEach((k) => {
+        desc.animations[k] = am[desc.animations[k]] || desc.animations[k];
+      });
+      Object.keys(desc.textures || {}).forEach((k) => {
+        desc.textures[k] = tm[desc.textures[k]] || desc.textures[k];
+      });
       if (Array.isArray(desc.render_controllers)) {
         desc.render_controllers = desc.render_controllers.map((r) => {
           if (typeof r === "string") return rm[r] || r;
@@ -290,13 +358,17 @@
         });
       }
       if (o.egg) desc.spawn_egg = { base_color: o.egg.base, overlay_color: o.egg.overlay };
-      else if (desc.spawn_egg && desc.spawn_egg.texture === undefined && !desc.spawn_egg.base_color) delete desc.spawn_egg;
+      else if (desc.spawn_egg && desc.spawn_egg.texture === void 0 && !desc.spawn_egg.base_color) delete desc.spawn_egg;
       c.client.text = J(cj);
       c.client.path = "entity/" + o.name + ".entity.json";
     }
     if (c.bp) {
       let bj = null;
-      try { bj = parse(c.bp.text); } catch (e) { bj = null; }
+      try {
+        bj = parse(c.bp.text);
+      } catch (e) {
+        bj = null;
+      }
       if (bj && bj["minecraft:entity"]) {
         const d = bj["minecraft:entity"].description = bj["minecraft:entity"].description || {};
         const prev = d.identifier;
@@ -319,7 +391,8 @@
           const s = parse(x.text), r = s["minecraft:spawn_rules"];
           if (r && r.description) r.description.identifier = full;
           x.text = J(s);
-        } catch (e) { }
+        } catch (e) {
+        }
         x.path = "spawn_rules/" + o.name + ".json";
       }
     });
@@ -327,7 +400,6 @@
     c.source = "new";
     return c;
   }
-
   function langLines(o) {
     const full = o.ns + ":" + o.name, en = o.display.en || o.name, es = o.display.es || en;
     return {
@@ -335,7 +407,6 @@
       es_ES: ["entity." + full + ".name=" + es, "item.spawn_egg.entity." + full + ".name=Generar " + es]
     };
   }
-
   function exportPlan(b, o) {
     const c = o.mode === "new" ? renameBundle(b, o) : b;
     const files = [];
@@ -350,38 +421,79 @@
     const lang = o.mode === "new" || o.lang ? langLines(o) : null;
     return { files, lang, bundle: c };
   }
-
   function validate(b) {
     const out = [];
     const bad = (m) => out.push(m);
     let bp = null, cl = null;
-    if (b.bp) { try { bp = parse(b.bp.text); } catch (e) { bad({ sev: "error", msg: "Behavior JSON is not valid: " + e.message }); } }
-    if (b.client) { try { cl = parse(b.client.text); } catch (e) { bad({ sev: "error", msg: "Client entity JSON is not valid: " + e.message }); } }
-    ["geo", "anim", "ctrl", "render"].forEach((k) => b[k].forEach((f) => { try { parse(f.text); } catch (e) { bad({ sev: "error", msg: f.path + ": " + e.message }); } }));
-    b.extra.forEach((f) => { try { parse(f.text); } catch (e) { bad({ sev: "error", msg: f.path + ": " + e.message }); } });
+    if (b.bp) {
+      try {
+        bp = parse(b.bp.text);
+      } catch (e) {
+        bad({ sev: "error", msg: "Behavior JSON is not valid: " + e.message });
+      }
+    }
+    if (b.client) {
+      try {
+        cl = parse(b.client.text);
+      } catch (e) {
+        bad({ sev: "error", msg: "Client entity JSON is not valid: " + e.message });
+      }
+    }
+    ["geo", "anim", "ctrl", "render"].forEach((k) => b[k].forEach((f) => {
+      try {
+        parse(f.text);
+      } catch (e) {
+        bad({ sev: "error", msg: f.path + ": " + e.message });
+      }
+    }));
+    b.extra.forEach((f) => {
+      try {
+        parse(f.text);
+      } catch (e) {
+        bad({ sev: "error", msg: f.path + ": " + e.message });
+      }
+    });
     const idRe = /^[a-z0-9_.-]+:[a-z0-9_.-]+$/;
     if (bp && bp["minecraft:entity"]) {
       const id = bp["minecraft:entity"].description && bp["minecraft:entity"].description.identifier;
       if (!id || !idRe.test(id)) bad({ sev: "error", msg: "Invalid behavior identifier." });
-      if (cl) { const cd = clientDesc(cl); if (cd && cd.identifier !== id) bad({ sev: "warn", msg: "Behavior and client identifiers differ." }); }
+      if (cl) {
+        const cd = clientDesc(cl);
+        if (cd && cd.identifier !== id) bad({ sev: "warn", msg: "Behavior and client identifiers differ." });
+      }
     } else if (b.bp && bp) bad({ sev: "error", msg: "Behavior file has no minecraft:entity." });
     if (cl) {
       const d = clientDesc(cl);
       if (!d) bad({ sev: "error", msg: "Client file has no minecraft:client_entity description." });
       else {
         const have = new Set();
-        b.geo.forEach((f) => { try { definesIds("geo", parse(f.text)).forEach((i) => have.add(i)); } catch (e) { } });
-        Object.values(d.geometry || {}).forEach((g) => { if (!have.has(g)) bad({ sev: "warn", msg: "Geometry not found in the files: " + g }); });
+        b.geo.forEach((f) => {
+          try {
+            definesIds("geo", parse(f.text)).forEach((i) => have.add(i));
+          } catch (e) {
+          }
+        });
+        Object.values(d.geometry || {}).forEach((g) => {
+          if (!have.has(g)) bad({ sev: "warn", msg: "Geometry not found in the files: " + g });
+        });
         const tex = new Set(b.tex.map((t) => t.path.replace(/\.png$/i, "")));
-        Object.values(d.textures || {}).forEach((t) => { if (!tex.has(t)) bad({ sev: "warn", msg: "Texture not found: " + t }); });
+        Object.values(d.textures || {}).forEach((t) => {
+          if (!tex.has(t)) bad({ sev: "warn", msg: "Texture not found: " + t });
+        });
         const rcs = new Set();
-        b.render.forEach((f) => { try { definesIds("render", parse(f.text)).forEach((i) => rcs.add(i)); } catch (e) { } });
-        renderIds(d).forEach((r) => { if (!rcs.has(r) && !/^controller\.render\.default$/.test(r)) bad({ sev: "warn", msg: "Render controller not found: " + r }); });
+        b.render.forEach((f) => {
+          try {
+            definesIds("render", parse(f.text)).forEach((i) => rcs.add(i));
+          } catch (e) {
+          }
+        });
+        renderIds(d).forEach((r) => {
+          if (!rcs.has(r) && !/^controller\.render\.default$/.test(r)) bad({ sev: "warn", msg: "Render controller not found: " + r });
+        });
       }
     }
     return out;
   }
-
   function relOf(name) {
     const parts = String(name).replace(/\\/g, "/").split("/");
     for (let i = 0; i < parts.length; i++) {
@@ -389,14 +501,17 @@
     }
     return null;
   }
-
   function classify(name, text) {
     const low = String(name).toLowerCase();
     if (/\.(png|tga)$/.test(low)) return { type: "tex", pack: "rp" };
     if (/\.lang$/.test(low)) return { type: "lang", pack: "rp" };
     if (!/\.json$/.test(low)) return null;
     let j = null;
-    try { j = parse(text); } catch (e) { return null; }
+    try {
+      j = parse(text);
+    } catch (e) {
+      return null;
+    }
     if (!isObj(j)) return null;
     if (j["minecraft:entity"]) return { type: "bp", pack: "bp", json: j };
     if (j["minecraft:client_entity"]) return { type: "client", pack: "rp", json: j };
@@ -409,19 +524,25 @@
     if (Array.isArray(j.tiers)) return { type: "trade", pack: "bp", json: j };
     return null;
   }
-
   function importProvider(entries) {
     const files = {};
-    entries.forEach((e) => { files[e.rel] = e; });
+    entries.forEach((e) => {
+      files[e.rel] = e;
+    });
     return {
       files,
       has: (r) => !!files[r],
-      text: async (r) => { if (!files[r] || files[r].text == null) throw new Error("x"); return files[r].text; },
-      bin: async (r) => { if (!files[r] || !files[r].data) throw new Error("x"); return files[r].data; },
+      text: async (r) => {
+        if (!files[r] || files[r].text == null) throw new Error("x");
+        return files[r].text;
+      },
+      bin: async (r) => {
+        if (!files[r] || !files[r].data) throw new Error("x");
+        return files[r].data;
+      },
       list: (dirs) => Object.keys(files).filter((k) => dirs.some((d) => k.startsWith(d)))
     };
   }
-
   async function importEntries(entries) {
     const prepared = [];
     entries.forEach((e) => {
@@ -440,7 +561,11 @@
     const out = [];
     for (const p of bps) {
       let ident = null;
-      try { ident = p.kind.json["minecraft:entity"].description.identifier; } catch (e) { ident = null; }
+      try {
+        ident = p.kind.json["minecraft:entity"].description.identifier;
+      } catch (e) {
+        ident = null;
+      }
       if (!ident) continue;
       const short = ident.replace(/^[^:]*:/, "");
       const cl = prepared.find((q) => q.kind.type === "client" && clientDesc(q.kind.json) && clientDesc(q.kind.json).identifier === ident);
@@ -462,7 +587,6 @@
     }
     return out;
   }
-
   function newBundle(ns, name) {
     const full = ns + ":" + name, key = ns + "_" + name;
     const bp = { format_version: "1.21.50", "minecraft:entity": { description: { identifier: full, is_spawnable: true, is_summonable: true, is_experimental: false }, components: { "minecraft:type_family": { family: [name, "mob"] }, "minecraft:health": { value: 10, max: 10 }, "minecraft:movement": { value: 0.25 }, "minecraft:navigation.walk": { can_path_over_water: false, avoid_water: true }, "minecraft:movement.basic": {}, "minecraft:jump.static": {}, "minecraft:physics": {}, "minecraft:pushable": { is_pushable: true, is_pushable_by_piston: true }, "minecraft:collision_box": { width: 0.6, height: 1.8 }, "minecraft:behavior.float": { priority: 0 }, "minecraft:behavior.random_stroll": { priority: 6, speed_multiplier: 1 }, "minecraft:behavior.look_at_player": { priority: 7, look_distance: 6, probability: 0.02 }, "minecraft:behavior.random_look_around": { priority: 9 } } } };
@@ -471,6 +595,5 @@
     const rc = { format_version: "1.8.0", render_controllers: { ["controller.render." + key]: { arrays: {}, geometry: "Geometry.default", materials: [{ "*": "Material.default" }], textures: ["Texture.default"] } } };
     return { id: name, source: "blank", bp: { path: "entities/" + name + ".json", text: J(bp) }, client: { path: "entity/" + name + ".entity.json", text: J(cl) }, geo: [{ path: "models/entity/" + name + ".geo.json", text: J(geo) }], tex: [], anim: [], ctrl: [], render: [{ path: "render_controllers/" + name + ".render_controllers.json", text: J(rc) }], extra: [], warnings: [] };
   }
-
   return { parse, J, clone, safe, strip, definesIds, geoDefs, clientDesc, renderIds, resolveBundle, renameBundle, exportPlan, validate, classify, importEntries, importProvider, newBundle, identOf, findDef, DIRS, relOf, langLines, isObj };
 });

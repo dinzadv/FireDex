@@ -1,9 +1,9 @@
-(function () {
-  const hooks = (window.FD_STRUCT_HOOKS = window.FD_STRUCT_HOOKS || []);
-  const T = (s) => (window.FD_I18N ? FD_I18N.t(s) : s);
-  const CAP = 120000;
+(function() {
+  const hooks = window.FD_STRUCT_HOOKS = window.FD_STRUCT_HOOKS || [];
+  const T = (s) => window.FD_I18N ? FD_I18N.t(s) : s;
+  const CAP = 12e4;
   const TRANS = /glass|leaves|ice$|water|lava|barrier|bars|flower|torch|grass$|fern|vine|sapling|rose|tulip|dandelion|web|rail|ladder|sign|door|fence|pane|portal|candle|button|lever|banner|carpet|slab|stairs|bed$|chest|barrel|skull|head|pot$|lantern|chain|bell|anvil|cauldron|hopper|snow_layer|mushroom|roots|fungus|reeds|bush|orchid|allium|azure|cornflower|daisy|dead|sugar_cane/;
-    const FACES = [
+  const FACES = [
     { n: [0, 1, 0], o: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1], sh: 1 },
     { n: [0, -1, 0], o: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1], sh: 0.5 },
     { n: [1, 0, 0], o: [1, 1, 1], u: [0, 0, -1], v: [0, -1, 0], sh: 0.78 },
@@ -16,7 +16,6 @@
   let A = null, root = null, cv = null, bar = null, hint = null, nF = 0, raf = 0, on = false, hover = null, note = "";
   const ptrs = new Map();
   let drag = null, pinch = null, M = null;
-
   const ICO = {
     place: '<path d="M12 5v14M5 12h14"/>',
     remove: '<path d="M5 12h14"/>',
@@ -26,12 +25,11 @@
     reset: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>'
   };
   const ic = (k) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + "</svg>";
-
   function matrix() {
     const S = A.S, W = cv.clientWidth || 600, H = cv.clientHeight || 400;
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     const R = 0.5 * Math.sqrt(S.sx * S.sx + S.sy * S.sy + S.sz * S.sz) || 8;
-    const s = (Math.min(W, H) / (2 * R)) * 0.92 * cam.zoom;
+    const s = Math.min(W, H) / (2 * R) * 0.92 * cam.zoom;
     M = { W, H, cy, sy, cp, sp, s, cx: S.sx / 2, cyy: S.sy / 2, cz: S.sz / 2, ox: W / 2 + cam.px, oy: H / 2 + cam.py };
     return M;
   }
@@ -46,19 +44,16 @@
     proj(x, y, z, tmp, 0);
     return [tmp[0], tmp[1]];
   }
-
   function entryFor(str) {
     const base = A.baseOf(str), e = A.tx(base);
     return { base, e };
   }
-  // Textura de una cara concreta (up/down/north/south/east/west) con su tinte ya aplicado
   const DIRN = [[0, 1, 0, "up"], [0, -1, 0, "down"], [1, 0, 0, "east"], [-1, 0, 0, "west"], [0, 0, 1, "south"], [0, 0, -1, "north"]];
   function faceTile(e, fi) {
     if (!e || !e.faces) return e && (e.tile || e.img) || null;
     const f = e.faces[DIRN[fi][3]];
     return f && f.tile || null;
   }
-  // Dibuja un paralelogramo texturizado: origen (ox,oy,oz) + u + v en coordenadas de mundo
   function texQuad(g, dpr, o, u, v, img, rect, shade) {
     proj(o[0], o[1], o[2], P2, 0);
     proj(o[0] + u[0], o[1] + u[1], o[2] + u[2], P2, 2);
@@ -73,7 +68,6 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   const P2 = new Float32Array(8);
-
   function draw() {
     raf = 0;
     if (!on || !cv || !A || !A.S) return;
@@ -103,14 +97,13 @@
     quad(gq);
     g.fillStyle = "rgba(120,140,200,.10)";
     g.fill();
-
     const y1 = S.cut ? Math.min(S.layer, S.sy - 1) : S.sy - 1;
     let y0 = 0;
     const b = A.bbox();
     note = "";
     if (b) {
       const vol = (b.x1 - b.x0 + 1) * (b.z1 - b.z0 + 1) * (Math.min(y1, b.y1) - Math.max(0, b.y0) + 1);
-      if (vol > 2500000) {
+      if (vol > 25e5) {
         y0 = Math.max(0, y1 - 5);
         note = T("Big structure: showing a few layers. Move the layer slider.");
       }
@@ -141,7 +134,7 @@
     const s = M.s, flat = s < 3.2, margin = s * 2;
     nF = 0;
     g.imageSmoothingEnabled = false;
-    const cell = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= S.sx || y >= sy || z >= sz ? 0 : gridA[(x * sy + y) * sz + z]);
+    const cell = (x, y, z) => x < 0 || y < 0 || z < 0 || x >= S.sx || y >= sy || z >= sz ? 0 : gridA[(x * sy + y) * sz + z];
     const P = new Float32Array(16);
     for (let ix = 0; ix < xs.length; ix++) {
       const x = xs[ix];
@@ -202,7 +195,7 @@
               g.setTransform(dpr, 0, 0, dpr, 0, 0);
             } else {
               const cc = fi < 2 ? c : cs;
-              g.fillStyle = "rgb(" + ((cc[0] * f.sh) | 0) + "," + ((cc[1] * f.sh) | 0) + "," + ((cc[2] * f.sh) | 0) + ")";
+              g.fillStyle = "rgb(" + (cc[0] * f.sh | 0) + "," + (cc[1] * f.sh | 0) + "," + (cc[2] * f.sh | 0) + ")";
               g.beginPath();
               g.moveTo(P[0], P[1]);
               g.lineTo(P[2], P[3]);
@@ -264,11 +257,10 @@
     if (!on || raf) return;
     raf = requestAnimationFrame(draw);
   }
-
   function inQuad(px, py, k) {
     let sg = 0;
     for (let i = 0; i < 4; i++) {
-      const ax = fpts[k + i * 2], ay = fpts[k + i * 2 + 1], bx = fpts[k + ((i + 1) % 4) * 2], by = fpts[k + ((i + 1) % 4) * 2 + 1];
+      const ax = fpts[k + i * 2], ay = fpts[k + i * 2 + 1], bx = fpts[k + (i + 1) % 4 * 2], by = fpts[k + (i + 1) % 4 * 2 + 1];
       const cr = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
       if (cr === 0) continue;
       const s = cr > 0 ? 1 : -1;
@@ -321,7 +313,6 @@
     A.endOp();
     A.afterEdit();
   }
-
   function local(e) {
     const r = cv.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -345,7 +336,7 @@
         if (e.pointerType === "mouse") {
           matrix();
           const h = pick(x, y);
-          const key = h ? (h.ground ? "g" + h.x + "," + h.z : "f" + h.face) : "";
+          const key = h ? h.ground ? "g" + h.x + "," + h.z : "f" + h.face : "";
           if (key !== (hover && hover.key)) {
             hover = h ? Object.assign({ key }, h) : null;
             redraw();
@@ -373,8 +364,8 @@
           cam.px += dx;
           cam.py += dy;
         } else {
-          cam.yaw += dx * 0.008;
-          cam.pitch = Math.max(0.08, Math.min(1.5, cam.pitch + dy * 0.008));
+          cam.yaw += dx * 8e-3;
+          cam.pitch = Math.max(0.08, Math.min(1.5, cam.pitch + dy * 8e-3));
         }
         hover = null;
         redraw();
@@ -395,12 +386,11 @@
     cv.addEventListener("pointercancel", up);
     cv.addEventListener("wheel", (e) => {
       e.preventDefault();
-      cam.zoom = Math.max(0.15, Math.min(60, cam.zoom * Math.exp(-e.deltaY * 0.0015)));
+      cam.zoom = Math.max(0.15, Math.min(60, cam.zoom * Math.exp(-e.deltaY * 15e-4)));
       redraw();
     }, { passive: false });
     if (window.ResizeObserver) new ResizeObserver(redraw).observe(cv.parentElement);
   }
-
   function mkBar() {
     bar = document.createElement("div");
     bar.className = "s3-bar";
@@ -440,7 +430,6 @@
     };
     sync();
   }
-
   function show(v) {
     on = !!v;
     if (on) {
@@ -448,7 +437,6 @@
       redraw();
     }
   }
-
   hooks.push((api) => {
     A = api;
     root = api.root;
@@ -463,5 +451,7 @@
     on = !!api.S.mode3;
     if (on) redraw();
   });
-  window.FD_S3 = { redraw, show, cam, get hits() { return nF; } };
+  window.FD_S3 = { redraw, show, cam, get hits() {
+    return nF;
+  } };
 })();

@@ -1,15 +1,17 @@
-(function (root, factory) {
+(function(root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./mobs-core.js"));
   else root.FD_MOBS_VIEW = factory(root.FD_MOBS_CORE);
-})(typeof self !== "undefined" ? self : this, function (C) {
+})(typeof self !== "undefined" ? self : this, function(C) {
   "use strict";
-
   const D2R = Math.PI / 180;
-  const num = (v, d) => (typeof v === "number" && isFinite(v) ? v : d);
-
+  const num = (v, d) => typeof v === "number" && isFinite(v) ? v : d;
   function parseModel(text, wantId) {
     let j;
-    try { j = C.parse(text); } catch (e) { return null; }
+    try {
+      j = C.parse(text);
+    } catch (e) {
+      return null;
+    }
     const defs = C.geoDefs(j), ids = Object.keys(defs);
     if (!ids.length) return null;
     const id = wantId && defs[wantId] ? wantId : ids[0];
@@ -22,21 +24,26 @@
       const bone = { name: b.name, parent: b.parent || null, pivot: Array.isArray(b.pivot) ? b.pivot.map((x) => num(x, 0)) : [0, 0, 0], rotation: Array.isArray(b.rotation) ? b.rotation.map((x) => num(x, 0)) : [0, 0, 0], mirror: !!b.mirror, neverRender: !!b.neverRender, cubes: [] };
       (b.cubes || []).forEach((c) => {
         if (!Array.isArray(c.origin) || !Array.isArray(c.size)) return;
-        bone.cubes.push({ origin: c.origin.map((x) => num(x, 0)), size: c.size.map((x) => num(x, 0)), uv: c.uv, pivot: Array.isArray(c.pivot) ? c.pivot.map((x) => num(x, 0)) : [0, 0, 0], rotation: Array.isArray(c.rotation) ? c.rotation.map((x) => num(x, 0)) : null, inflate: num(c.inflate, num(b.inflate, 0)), mirror: c.mirror !== undefined ? !!c.mirror : !!b.mirror });
+        bone.cubes.push({ origin: c.origin.map((x) => num(x, 0)), size: c.size.map((x) => num(x, 0)), uv: c.uv, pivot: Array.isArray(c.pivot) ? c.pivot.map((x) => num(x, 0)) : [0, 0, 0], rotation: Array.isArray(c.rotation) ? c.rotation.map((x) => num(x, 0)) : null, inflate: num(c.inflate, num(b.inflate, 0)), mirror: c.mirror !== void 0 ? !!c.mirror : !!b.mirror });
       });
       byName[b.name.toLowerCase()] = bone;
       bones.push(bone);
     };
     (g.bones || []).forEach(add);
-    bones.forEach((b) => { b.parentRef = b.parent ? byName[b.parent.toLowerCase()] || null : null; });
+    bones.forEach((b) => {
+      b.parentRef = b.parent ? byName[b.parent.toLowerCase()] || null : null;
+    });
     return { id, ids, texW: tw, texH: th, bones, byName, parentId: d.parent };
   }
-
   function parseModelWithParents(text, wantId, extraTexts) {
     let m = parseModel(text, wantId);
     if (!m || !m.parentId) return m;
     let j;
-    try { j = C.parse(text); } catch (e) { return m; }
+    try {
+      j = C.parse(text);
+    } catch (e) {
+      return m;
+    }
     const defs = C.geoDefs(j);
     const chain = [];
     let cur = m.parentId;
@@ -56,10 +63,11 @@
         }
       });
     });
-    m.bones.forEach((b) => { b.parentRef = b.parent ? m.byName[b.parent.toLowerCase()] || null : null; });
+    m.bones.forEach((b) => {
+      b.parentRef = b.parent ? m.byName[b.parent.toLowerCase()] || null : null;
+    });
     return m;
   }
-
   const ident = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
   function mul(A, B) {
     const o = new Array(12);
@@ -78,16 +86,15 @@
     return mul(Z, mul(Y, X));
   }
   const apply = (M, p) => [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]];
-
   function faceRects(cube, tw, th) {
     const [w, h, d] = cube.size;
     const out = {};
     if (cube.uv && !Array.isArray(cube.uv) && typeof cube.uv === "object") {
       ["north", "south", "east", "west", "up", "down"].forEach((f) => {
-        const u = cube.uv[f];
-        if (!u || !Array.isArray(u.uv)) return;
-        const sz = Array.isArray(u.uv_size) ? u.uv_size : [0, 0];
-        out[f] = { x: u.uv[0], y: u.uv[1], w: sz[0], h: sz[1] };
+        const u2 = cube.uv[f];
+        if (!u2 || !Array.isArray(u2.uv)) return;
+        const sz = Array.isArray(u2.uv_size) ? u2.uv_size : [0, 0];
+        out[f] = { x: u2.uv[0], y: u2.uv[1], w: sz[0], h: sz[1] };
       });
       return out;
     }
@@ -103,11 +110,12 @@
       const e = out.east;
       out.east = out.west;
       out.west = e;
-      Object.keys(out).forEach((k) => { out[k] = Object.assign({}, out[k], { flipU: true }); });
+      Object.keys(out).forEach((k) => {
+        out[k] = Object.assign({}, out[k], { flipU: true });
+      });
     }
     return out;
   }
-
   function uvRects(model, boneName) {
     const out = [];
     model.bones.forEach((b) => {
@@ -119,28 +127,53 @@
     });
     return out;
   }
-
   function corners(o, s, f) {
     const x0 = o[0], y0 = o[1], z0 = o[2], x1 = o[0] + s[0], y1 = o[1] + s[1], z1 = o[2] + s[2];
     switch (f) {
-      case "north": return [[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]];
-      case "south": return [[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]];
-      case "east": return [[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]];
-      case "west": return [[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]];
-      case "up": return [[x1, y1, z1], [x0, y1, z1], [x0, y1, z0], [x1, y1, z0]];
-      default: return [[x1, y0, z0], [x0, y0, z0], [x0, y0, z1], [x1, y0, z1]];
+      case "north":
+        return [[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]];
+      case "south":
+        return [[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]];
+      case "east":
+        return [[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]];
+      case "west":
+        return [[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]];
+      case "up":
+        return [[x1, y1, z1], [x0, y1, z1], [x0, y1, z0], [x1, y1, z0]];
+      default:
+        return [[x1, y0, z0], [x0, y0, z0], [x0, y0, z1], [x1, y0, z1]];
     }
   }
   const SHADE = { up: 1, down: 0.5, north: 0.82, south: 0.82, east: 0.66, west: 0.66 };
-
   const MATH = {
-    sin: (d) => Math.sin(d * D2R), cos: (d) => Math.cos(d * D2R), asin: (v) => Math.asin(v) / D2R, acos: (v) => Math.acos(v) / D2R, atan: (v) => Math.atan(v) / D2R, atan2: (a, b) => Math.atan2(a, b) / D2R,
-    abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round, trunc: Math.trunc, sqrt: Math.sqrt, pow: Math.pow, min: Math.min, max: Math.max, exp: Math.exp, ln: Math.log,
-    clamp: (v, a, b) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t, mod: (a, b) => a % b, pi: Math.PI, random: () => 0.5, die_roll: (n, a, b) => n * (a + b) / 2, hermite_blend: (t) => 3 * t * t - 2 * t * t * t,
+    sin: (d) => Math.sin(d * D2R),
+    cos: (d) => Math.cos(d * D2R),
+    asin: (v) => Math.asin(v) / D2R,
+    acos: (v) => Math.acos(v) / D2R,
+    atan: (v) => Math.atan(v) / D2R,
+    atan2: (a, b) => Math.atan2(a, b) / D2R,
+    abs: Math.abs,
+    floor: Math.floor,
+    ceil: Math.ceil,
+    round: Math.round,
+    trunc: Math.trunc,
+    sqrt: Math.sqrt,
+    pow: Math.pow,
+    min: Math.min,
+    max: Math.max,
+    exp: Math.exp,
+    ln: Math.log,
+    clamp: (v, a, b) => Math.min(b, Math.max(a, v)),
+    lerp: (a, b, t) => a + (b - a) * t,
+    mod: (a, b) => a % b,
+    pi: Math.PI,
+    random: () => 0.5,
+    die_roll: (n, a, b) => n * (a + b) / 2,
+    hermite_blend: (t) => 3 * t * t - 2 * t * t * t,
     lerprotate: (a, b, t) => a + (b - a) * t
   };
-  const zeroProxy = (base) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : 0), has: () => true });
-  const mathProxy = new Proxy(MATH, { get: (t, k) => (k in t ? t[k] : () => 0) });
+  const zeroProxy = (base) => new Proxy(base, { get: (t, k) => k in t ? t[k] : 0, has: () => true });
+  const mathProxy = new Proxy(MATH, { get: (t, k) => k in t ? t[k] : () => 0 });
   const cache = new Map();
   function compile(expr) {
     if (cache.has(expr)) return cache.get(expr);
@@ -152,7 +185,11 @@
     } else if (/^[a-z0-9_.+\-*/%()<>=!&|?:,\s]*$/.test(src)) {
       src = src.replace(/\bmath\.(\w+)/g, "M.$1").replace(/\b(?:query|q)\.(\w+)/g, "Q.$1").replace(/\b(?:variable|v)\.(\w+)/g, "V.$1").replace(/\btemp\.(\w+)/g, "T.$1").replace(/\bthis\b/g, "0").replace(/\btrue\b/g, "1").replace(/\bfalse\b/g, "0");
       src = src.replace(/;\s*$/, "");
-      try { fn = new Function("M", "Q", "V", "T", "return (" + src + ");"); } catch (e) { fn = null; }
+      try {
+        fn = new Function("M", "Q", "V", "T", "return (" + src + ");");
+      } catch (e) {
+        fn = null;
+      }
     }
     cache.set(expr, fn);
     return fn;
@@ -164,18 +201,21 @@
     try {
       const r = fn(mathProxy, env.Q, env.V, env.T);
       return typeof r === "number" && isFinite(r) ? r : r ? 1 : 0;
-    } catch (err) { return 0; }
+    } catch (err) {
+      return 0;
+    }
   }
-
   function evalVec(v, env) {
-    if (v === undefined || v === null) return null;
+    if (v === void 0 || v === null) return null;
     if (Array.isArray(v)) return [evalExpr(v[0], env), evalExpr(v[1], env), evalExpr(v[2], env)];
-    if (typeof v === "number" || typeof v === "string") { const n = evalExpr(v, env); return [n, n, n]; }
+    if (typeof v === "number" || typeof v === "string") {
+      const n = evalExpr(v, env);
+      return [n, n, n];
+    }
     return null;
   }
-
   function sampleChannel(ch, t, env) {
-    if (ch === undefined || ch === null) return null;
+    if (ch === void 0 || ch === null) return null;
     if (Array.isArray(ch) || typeof ch === "number" || typeof ch === "string") return evalVec(ch, env);
     if (typeof ch !== "object") return null;
     const keys = Object.keys(ch).filter((k) => !isNaN(parseFloat(k))).map((k) => ({ t: parseFloat(k), k })).sort((a, b) => a.t - b.t);
@@ -199,12 +239,10 @@
     }
     return null;
   }
-
   function create(canvas, hooks) {
     hooks = hooks || {};
     const ctx = canvas.getContext("2d");
     const V = { model: null, tex: null, texKey: 0, yaw: 150, pitch: 20, zoom: 1, hidden: new Set(), sel: null, anim: null, playing: false, speed: 1, walk: 1, t: 0, wire: false, radius: 20, center: [0, 12, 0], faces: [], dirty: true, raf: 0, last: 0, w: 300, h: 300, dpr: 1, bg: "" };
-
     function fit() {
       const r = canvas.getBoundingClientRect();
       V.dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -214,7 +252,6 @@
       canvas.height = Math.round(V.h * V.dpr);
       V.dirty = true;
     }
-
     function bounds() {
       const m = V.model;
       if (!m) return;
@@ -225,11 +262,13 @@
           mx[i] = Math.max(mx[i], c.origin[i] + c.size[i]);
         }
       }));
-      if (mn[0] > mx[0]) { mn = [-8, 0, -8]; mx = [8, 16, 8]; }
+      if (mn[0] > mx[0]) {
+        mn = [-8, 0, -8];
+        mx = [8, 16, 8];
+      }
       V.center = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
       V.radius = Math.max(6, Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2);
     }
-
     function boneMatrices() {
       const m = V.model, out = new Map(), env = envNow();
       const anim = V.anim, tt = animTime();
@@ -255,7 +294,6 @@
       m.bones.forEach((b) => get(b, 0));
       return out;
     }
-
     function animTime() {
       const a = V.anim;
       if (!a) return 0;
@@ -267,7 +305,6 @@
       }
       return V.t;
     }
-
     function envNow() {
       const t = animTime();
       return {
@@ -276,7 +313,6 @@
         T: zeroProxy({})
       };
     }
-
     function project(p) {
       const c = V.center;
       const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2];
@@ -285,7 +321,6 @@
       const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
       return [x1, y2, z2];
     }
-
     function build() {
       const m = V.model;
       V.faces = [];
@@ -312,7 +347,10 @@
               return { x: V.w / 2 + v[0] * sc * k, y: V.h / 2 - v[1] * sc * k, z: v[2] };
             });
             let area = 0;
-            for (let i = 0; i < 4; i++) { const a = pr[i], q = pr[(i + 1) % 4]; area += a.x * q.y - q.x * a.y; }
+            for (let i = 0; i < 4; i++) {
+              const a = pr[i], q = pr[(i + 1) % 4];
+              area += a.x * q.y - q.x * a.y;
+            }
             if (area <= 0 && !V.wire) return;
             const z = (pr[0].z + pr[1].z + pr[2].z + pr[3].z) / 4;
             V.faces.push({ pr, z, rect, f, bone: b.name, cube: ci });
@@ -321,7 +359,6 @@
       });
       V.faces.sort((a, b) => a.z - b.z);
     }
-
     function tri(t0, t1, t2, s0, s1, s2, img) {
       const den = (t1[0] - t0[0]) * (t2[1] - t0[1]) - (t2[0] - t0[0]) * (t1[1] - t0[1]);
       if (Math.abs(den) < 1e-9) return;
@@ -331,7 +368,10 @@
       const d = ((s2.y - s0.y) * (t1[0] - t0[0]) - (s1.y - s0.y) * (t2[0] - t0[0])) / den;
       const e = s0.x - a * t0[0] - c * t0[1], f = s0.y - b * t0[0] - d * t0[1];
       const cx = (s0.x + s1.x + s2.x) / 3, cy = (s0.y + s1.y + s2.y) / 3;
-      const grow = (p) => { const dx = p.x - cx, dy = p.y - cy, l = Math.hypot(dx, dy) || 1; return { x: p.x + dx / l * 1.1, y: p.y + dy / l * 1.1 }; };
+      const grow = (p) => {
+        const dx = p.x - cx, dy = p.y - cy, l = Math.hypot(dx, dy) || 1;
+        return { x: p.x + dx / l * 1.1, y: p.y + dy / l * 1.1 };
+      };
       const g0 = grow(s0), g1 = grow(s1), g2 = grow(s2);
       ctx.save();
       ctx.beginPath();
@@ -344,7 +384,6 @@
       ctx.drawImage(img, 0, 0);
       ctx.restore();
     }
-
     function draw() {
       V.dirty = false;
       ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
@@ -364,8 +403,14 @@
         const r = fc.rect, pr = fc.pr;
         if (img && iw) {
           let x = r.x * sx, y = r.y * sy, w = r.w * sx, h = r.h * sy;
-          if (w < 0) { x += w; w = -w; }
-          if (h < 0) { y += h; h = -h; }
+          if (w < 0) {
+            x += w;
+            w = -w;
+          }
+          if (h < 0) {
+            y += h;
+            h = -h;
+          }
           let T = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
           if (r.flipU) T = [T[1], T[0], T[3], T[2]];
           if (fc.f === "down") T = [T[3], T[2], T[1], T[0]];
@@ -399,11 +444,10 @@
         }
       });
     }
-
     function frame(ts) {
       V.raf = 0;
       if (V.playing) {
-        const dt = V.last ? Math.min(0.1, (ts - V.last) / 1000) : 0;
+        const dt = V.last ? Math.min(0.1, (ts - V.last) / 1e3) : 0;
         V.t += dt * V.speed;
         V.dirty = true;
       }
@@ -412,14 +456,16 @@
       if (V.alive) V.raf = requestAnimationFrame(frame);
     }
     V.alive = true;
-
     const pointers = new Map();
     let moved = 0, pinch = 0;
     canvas.addEventListener("pointerdown", (e) => {
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       moved = 0;
-      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = Math.hypot(a.x - b.x, a.y - b.y);
+      }
     });
     canvas.addEventListener("pointermove", (e) => {
       const p = pointers.get(e.pointerId);
@@ -448,9 +494,12 @@
           const pr = V.faces[i].pr;
           let inside = false;
           for (let a = 0, b = 3; a < 4; b = a++) {
-            if ((pr[a].y > y) !== (pr[b].y > y) && x < (pr[b].x - pr[a].x) * (y - pr[a].y) / (pr[b].y - pr[a].y) + pr[a].x) inside = !inside;
+            if (pr[a].y > y !== pr[b].y > y && x < (pr[b].x - pr[a].x) * (y - pr[a].y) / (pr[b].y - pr[a].y) + pr[a].x) inside = !inside;
           }
-          if (inside) { if (hooks.onPick) hooks.onPick(V.faces[i].bone, V.faces[i].cube); return; }
+          if (inside) {
+            if (hooks.onPick) hooks.onPick(V.faces[i].bone, V.faces[i].cube);
+            return;
+          }
         }
       }
     };
@@ -461,12 +510,10 @@
       V.zoom = Math.max(0.3, Math.min(6, V.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
       V.dirty = true;
     }, { passive: false });
-
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
     if (ro) ro.observe(canvas);
     fit();
     V.raf = requestAnimationFrame(frame);
-
     const api = {
       setModel(text, id) {
         V.model = text ? parseModelWithParents(text, id) : null;
@@ -475,7 +522,9 @@
         V.dirty = true;
         return V.model;
       },
-      get model() { return V.model; },
+      get model() {
+        return V.model;
+      },
       setTexture(src) {
         V.tex = src || null;
         V.dirty = true;
@@ -485,22 +534,60 @@
         V.t = 0;
         V.dirty = true;
       },
-      play(on) { V.playing = on !== undefined ? !!on : !V.playing; V.dirty = true; return V.playing; },
-      get playing() { return V.playing; },
-      setSpeed(n) { V.speed = n; },
-      setWalk(n) { V.walk = n; V.dirty = true; },
-      setHidden(name, hide) { if (hide) V.hidden.add(name); else V.hidden.delete(name); V.dirty = true; },
+      play(on) {
+        V.playing = on !== void 0 ? !!on : !V.playing;
+        V.dirty = true;
+        return V.playing;
+      },
+      get playing() {
+        return V.playing;
+      },
+      setSpeed(n) {
+        V.speed = n;
+      },
+      setWalk(n) {
+        V.walk = n;
+        V.dirty = true;
+      },
+      setHidden(name, hide) {
+        if (hide) V.hidden.add(name);
+        else V.hidden.delete(name);
+        V.dirty = true;
+      },
       isHidden: (n) => V.hidden.has(n),
-      select(n) { V.sel = n; V.dirty = true; },
-      setWire(w) { V.wire = !!w; V.dirty = true; },
-      resetView() { V.yaw = 150; V.pitch = 20; V.zoom = 1; V.dirty = true; },
-      view(yaw, pitch) { V.yaw = yaw; V.pitch = pitch; V.dirty = true; },
-      invalidate() { V.dirty = true; },
-      snapshot() { draw(); return canvas.toDataURL("image/png"); },
-      destroy() { V.alive = false; if (V.raf) cancelAnimationFrame(V.raf); if (ro) ro.disconnect(); }
+      select(n) {
+        V.sel = n;
+        V.dirty = true;
+      },
+      setWire(w) {
+        V.wire = !!w;
+        V.dirty = true;
+      },
+      resetView() {
+        V.yaw = 150;
+        V.pitch = 20;
+        V.zoom = 1;
+        V.dirty = true;
+      },
+      view(yaw, pitch) {
+        V.yaw = yaw;
+        V.pitch = pitch;
+        V.dirty = true;
+      },
+      invalidate() {
+        V.dirty = true;
+      },
+      snapshot() {
+        draw();
+        return canvas.toDataURL("image/png");
+      },
+      destroy() {
+        V.alive = false;
+        if (V.raf) cancelAnimationFrame(V.raf);
+        if (ro) ro.disconnect();
+      }
     };
     return api;
   }
-
   return { create, parseModel: parseModelWithParents, uvRects, faceRects, evalExpr, sampleChannel };
 });

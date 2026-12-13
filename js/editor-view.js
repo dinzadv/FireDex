@@ -5,7 +5,7 @@ let curNode = null, curMeta = null, lang = "text";
 let toks = [], toksFor = null, diags = [], lineStarts = [0], lastValue = "", lastLines = 0;
 let lh = 22, cw = 8.4, padT = 10, padL = 12, gw = 48;
 let hist = null, dirty = false, saveT = null, lintT = null, paintQ = false, acT = null, cursorQ = false;
-const views =  new Map();
+const views = new Map();
 const nav = { back: [], fwd: [] };
 let snip = null, selectMode = false, selAnchor = 0, stickyCol = -1, problemsOpen = false;
 let findOpen = false, matches = [], matchIdx = -1;
@@ -72,8 +72,14 @@ function applySettings(first) {
   app.classList.toggle("font-pixel", !!ff.pixel);
   if (document.fonts && document.fonts.load) {
     const fam = ff.pixel ? "Minecraft Mono" : ff.name;
-    Promise.all([document.fonts.load(editorSettings.fontSize + 'px "' + fam + '"'), document.fonts.load('700 ' + editorSettings.fontSize + 'px "' + fam + '"')]).catch(() => { }).then(() => {
-      if (ta) { measure(); paint(); updateCursor(); layoutEditor(); }
+    Promise.all([document.fonts.load(editorSettings.fontSize + 'px "' + fam + '"'), document.fonts.load("700 " + editorSettings.fontSize + 'px "' + fam + '"')]).catch(() => {
+    }).then(() => {
+      if (ta) {
+        measure();
+        paint();
+        updateCursor();
+        layoutEditor();
+      }
     });
   }
   app.style.setProperty("--fs", editorSettings.fontSize + "px");
@@ -181,16 +187,16 @@ function moreItems() {
     { label: "Ir a la l\xEDnea\u2026", icon: ICONS.line, onClick: gotoLinePrompt },
     { label: "Formatear documento", icon: ICONS.wand, onClick: formatDocument },
     { label: "Comentar / descomentar", icon: ICONS.edit, onClick: toggleComment },
-    { label: "Duplicar l\u00EDnea (Ctrl+Shift+D)", icon: ICONS.copy, onClick: duplicateLines },
-    { label: "Mover l\u00EDnea arriba (Alt+\u2191)", icon: ICONS.back, onClick: () => moveLines(-1) },
-    { label: "Mover l\u00EDnea abajo (Alt+\u2193)", icon: ICONS.fwd, onClick: () => moveLines(1) },
-    { label: "Abrir archivo r\u00E1pido (Ctrl+P)", icon: ICONS.find, onClick: () => window.FD_QUICK && FD_QUICK.open() },
+    { label: "Duplicar l\xEDnea (Ctrl+Shift+D)", icon: ICONS.copy, onClick: duplicateLines },
+    { label: "Mover l\xEDnea arriba (Alt+\u2191)", icon: ICONS.back, onClick: () => moveLines(-1) },
+    { label: "Mover l\xEDnea abajo (Alt+\u2193)", icon: ICONS.fwd, onClick: () => moveLines(1) },
+    { label: "Abrir archivo r\xE1pido (Ctrl+P)", icon: ICONS.find, onClick: () => window.FD_QUICK && FD_QUICK.open() },
     { sep: true },
     { label: "Posici\xF3n anterior", icon: ICONS.back, onClick: () => navGo(-1) },
     { label: "Posici\xF3n siguiente", icon: ICONS.fwd, onClick: () => navGo(1) }
   ];
   if (curMeta && curMeta.isModel) items.unshift({ label: "Abrir en visor 3D", icon: ICONS.cube, onClick: openModelViewer });
-  items.push({ sep: true }, { label: window.FD_CONSOLE && FD_CONSOLE.state === "open" ? "Cerrar Consola" : "Abrir Consola", icon: ICONS.console, onClick: () => { if (!window.FD_CONSOLE) return; FD_CONSOLE.state === "open" ? FD_CONSOLE.close() : FD_CONSOLE.open(); } }, { label: "FireCode AI", icon: ICONS.aiBlue, onClick: () => window.FD_AI && FD_AI.open() }, { sep: true }, { label: "Descargar archivo", icon: ICONS.download, onClick: () => activeFileId && downloadFile(activeFileId) }, { label: "Cerrar otras pesta\xF1as", icon: ICONS.close, onClick: () => {
+  items.push({ sep: true }, { label: "FireCode AI", icon: ICONS.aiBlue, onClick: () => window.FD_AI && FD_AI.open() }, { sep: true }, { label: "Descargar archivo", icon: ICONS.download, onClick: () => activeFileId && downloadFile(activeFileId) }, { label: "Cerrar otras pesta\xF1as", icon: ICONS.close, onClick: () => {
     flushEditor();
     openTabs = openTabs.filter((i) => i === activeFileId);
     saveTabs();
@@ -508,10 +514,15 @@ function runLint() {
   if (editorSettings.lint && window.FD_CHECK && curNode) {
     try {
       const cid = curNode.id, cv = ta.value;
-      FD_CHECK.setOverrides(() => { const o = {}; o[cid] = cv; return o; });
+      FD_CHECK.setOverrides(() => {
+        const o = {};
+        o[cid] = cv;
+        return o;
+      });
       FD_CHECK.run();
       diags = diags.concat(FD_CHECK.forNode(cid)).sort((a, b) => a.from - b.from || EC.SEV_RANK[b.sev] - EC.SEV_RANK[a.sev]);
-    } catch (e) { }
+    } catch (e) {
+    }
   }
   paint();
   renderStatus();
@@ -1137,7 +1148,7 @@ function renderAc() {
   el.innerHTML = '<div class="ac-list">' + ac.items.map((it, i) => {
     const k = KIND_INFO[it.kind] || KIND_INFO.v;
     const flag = !!it.mc;
-    return '<div class="ac-it' + (i === ac.idx ? " on" : "") + (flag ? " mc" : "") + '" data-i="' + i + '"><span class="ac-k ' + k[1] + (flag ? " flag" : "") + '" title="' + (flag ? "API de Minecraft \u00B7 " : "") + k[2] + '">' + (flag ? FLAG_SVG : k[0]) + '</span><span class="ac-l">' + hi(it.label) + '</span><span class="ac-d">' + escapeHtml(it.detail || "") + "</span></div>";
+    return '<div class="ac-it' + (i === ac.idx ? " on" : "") + (flag ? " mc" : "") + '" data-i="' + i + '"><span class="ac-k ' + k[1] + (flag ? " flag" : "") + '" title="' + (flag ? "API de Minecraft \xB7 " : "") + k[2] + '">' + (flag ? FLAG_SVG : k[0]) + '</span><span class="ac-l">' + hi(it.label) + '</span><span class="ac-d">' + escapeHtml(it.detail || "") + "</span></div>";
   }).join("") + '</div><div class="ac-doc" id="acDoc"></div>';
   el.hidden = false;
   updateAcDoc();
@@ -1756,7 +1767,14 @@ function showSettingsModal() {
       applySettings();
       prev();
     };
-    const prev = () => { const f = FONT_STACKS[editorSettings.fontFamily] || FONT_STACKS.jetbrains, p = $("#fontPrev", m); if (p) { p.style.setProperty("--mono", f.css); p.style.setProperty("--fs", editorSettings.fontSize + "px"); p.style.webkitFontSmoothing = f.pixel ? "none" : ""; } };
+    const prev = () => {
+      const f = FONT_STACKS[editorSettings.fontFamily] || FONT_STACKS.jetbrains, p = $("#fontPrev", m);
+      if (p) {
+        p.style.setProperty("--mono", f.css);
+        p.style.setProperty("--fs", editorSettings.fontSize + "px");
+        p.style.webkitFontSmoothing = f.pixel ? "none" : "";
+      }
+    };
     $("#fontSel", m).onchange = (ev) => {
       editorSettings.fontFamily = ev.target.value;
       editorSettings.fontSet = true;
@@ -1800,7 +1818,6 @@ $("#tabsEl").addEventListener("auxclick", (e) => {
   if (t && e.button === 1) closeTab(t.dataset.id);
 });
 initApp().catch((err) => {
-  console.error(err);
   const h = $("#editorEl");
   if (h) h.innerHTML = '<div class="ed-empty"><h3>No se pudo iniciar el editor</h3><p>' + escapeHtml(String(err && err.message || err)) + '</p><button class="ed-chip acc" onclick="location.reload()">Reintentar</button></div>';
 });

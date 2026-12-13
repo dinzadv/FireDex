@@ -1,5 +1,4 @@
-/* Núcleo compartido de FireCode AI: misma configuración y mismo servicio que el chat del editor. */
-(function () {
+(function() {
   "use strict";
   const KEY = "fd_ai_chat_config";
   const PROXY = "/api/ai/chat";
@@ -7,24 +6,33 @@
     endpoint: "https://inspirational-uncombed-camron.ngrok-free.dev/v1/chat/completions",
     model: "qwen3.8-27b-uncensored",
     apiKey: "",
-    maxTokens: 60000
+    maxTokens: 6e4
   };
   function cfg() {
     let s = {};
-    try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    try {
+      s = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+    } catch (e) {
+    }
     const mt = Number(s.maxTokens);
     return {
       endpoint: typeof s.endpoint === "string" && s.endpoint.trim() ? s.endpoint.trim() : DEF.endpoint,
       model: typeof s.model === "string" && s.model.trim() ? s.model.trim() : DEF.model,
       apiKey: typeof s.apiKey === "string" ? s.apiKey : "",
-      maxTokens: Number.isFinite(mt) && mt > 0 ? Math.min(60000, Math.floor(mt)) : DEF.maxTokens
+      maxTokens: Number.isFinite(mt) && mt > 0 ? Math.min(6e4, Math.floor(mt)) : DEF.maxTokens
     };
   }
   function save(patch) {
     let s = {};
-    try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    try {
+      s = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+    } catch (e) {
+    }
     Object.assign(s, patch);
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch (e) {
+    }
   }
   function contentOf(data) {
     if (typeof data === "string") return data;
@@ -57,30 +65,36 @@
     const headers = { "Content-Type": "application/json", "X-AI-Endpoint": c.endpoint };
     if (c.apiKey) headers.Authorization = "Bearer " + c.apiKey;
     const res = await fetch(PROXY, {
-      method: "POST", headers, signal: o.signal,
+      method: "POST",
+      headers,
+      signal: o.signal,
       body: JSON.stringify({
-        model: c.model, messages,
+        model: c.model,
+        messages,
         temperature: o.temperature == null ? 0.4 : o.temperature,
         top_p: 0.9,
-        max_tokens: o.maxTokens || Math.min(c.maxTokens, 16000),
+        max_tokens: o.maxTokens || Math.min(c.maxTokens, 16e3),
         stream: true
       })
     });
     if (!res.ok) {
       const d = await res.text().catch(() => "");
-      throw new Error("HTTP " + res.status + (d ? " · " + d.slice(0, 200) : ""));
+      throw new Error("HTTP " + res.status + (d ? " \xB7 " + d.slice(0, 200) : ""));
     }
     const ct = String(res.headers.get("content-type") || "").toLowerCase();
     if (!res.body || ct.includes("application/json")) {
       const raw = await res.text();
       let out = raw;
-      try { out = contentOf(JSON.parse(raw)); } catch (e) {}
+      try {
+        out = contentOf(JSON.parse(raw));
+      } catch (e) {
+      }
       if (o.onText) o.onText(out);
       return out;
     }
     const rd = res.body.getReader(), dec = new TextDecoder();
     let buf = "", text = "";
-    for (;;) {
+    for (; ; ) {
       const r = await rd.read();
       if (r.done) break;
       buf += dec.decode(r.value, { stream: true });
@@ -91,7 +105,10 @@
         if (!line.startsWith("data:")) continue;
         const p = line.slice(5).trim();
         if (!p || p === "[DONE]") continue;
-        try { text += deltaOf(JSON.parse(p)); } catch (e) {}
+        try {
+          text += deltaOf(JSON.parse(p));
+        } catch (e) {
+        }
       }
       if (o.onText) o.onText(text);
     }
@@ -103,11 +120,17 @@
     const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (fence) t = fence[1];
     const a = t.indexOf("{"), b = t.lastIndexOf("}");
-    if (a < 0 || b <= a) throw new Error("La IA no devolvió un JSON");
+    if (a < 0 || b <= a) throw new Error("La IA no devolvi\xF3 un JSON");
     t = t.slice(a, b + 1);
-    try { return JSON.parse(t); } catch (e) {}
-    try { return JSON.parse(t.replace(/,\s*([}\]])/g, "$1").replace(/\/\/[^\n]*/g, "")); } catch (e) {}
-    throw new Error("La respuesta de la IA no es un JSON válido");
+    try {
+      return JSON.parse(t);
+    } catch (e) {
+    }
+    try {
+      return JSON.parse(t.replace(/,\s*([}\]])/g, "$1").replace(/\/\/[^\n]*/g, ""));
+    } catch (e) {
+    }
+    throw new Error("La respuesta de la IA no es un JSON v\xE1lido");
   }
   window.FD_AICORE = { cfg, save, complete, extractJSON, stripThink, DEF };
 })();
