@@ -52,7 +52,7 @@ function openTextureDialog() {
   const cur = FDP && FDP.texNode ? FDP.texNode.id : null;
   proj.sort((a, b) => linked.has(b.node.id) - linked.has(a.node.id) || a.path.localeCompare(b.path));
   const prev = t ? texDataURL(t) : "";
-  const list = proj.length ? '<div class="sec"><h4>Texturas del proyecto</h4><div class="texgrid">' + proj.map((f, i) => '<button class="texpick' + (f.node.id === cur ? " on" : "") + '" data-tp="' + i + '"><img src="' + f.node.content + '" alt=""><b>' + esc(f.node.name) + "</b><span>" + esc(f.path) + "</span>" + (linked.has(f.node.id) ? "<em>Vinculada</em>" : "") + "</button>").join("") + "</div></div>" : "";
+  const list = linkStatus("tex") + (proj.length ? '<div class="sec"><h4>Texturas del proyecto</h4><div class="texgrid">' + proj.map((f, i) => '<button class="texpick' + (f.node.id === cur ? " on" : "") + '" data-tp="' + i + '"><img src="' + f.node.content + '" alt=""><b>' + esc(f.node.name) + "</b><span>" + esc(f.path) + "</span>" + (linked.has(f.node.id) ? "<em>Vinculada</em>" : "") + "</button>").join("") + "</div></div>" : '<div class="empty"><b>Sin texturas en el proyecto</b>Sube un PNG al proyecto o usa \u00ABReemplazar con una imagen\u00BB.</div>');
   openModal(
     "Textura del modelo",
     '<div class="texcur"><div class="texprev" id="texDrop">' + (prev ? '<img src="' + prev + '" alt="">' : "<span>Sin textura</span>") + '</div><div class="texinfo"><b>' + esc(t ? t.name : "Sin textura") + "</b><span>" + (t ? t.w + " \xD7 " + t.h + " px" : "Importa o crea una") + "</span>" + (FDP && FDP.texNode ? "<span>Archivo: " + esc(relPathSafe(FDP.texNode)) + "</span>" : "") + '<div class="row wrap" style="margin-top:10px"><button class="btn pri" id="texRep">' + icon("upload", "sm") + 'Reemplazar con una imagen</button><button class="btn" id="texNew">' + icon("plus", "sm") + 'Nueva en blanco</button><button class="btn ghost" id="texDl">' + icon("download", "sm") + 'Descargar PNG</button></div><p class="hint" style="margin:8px 0 0">Tambi\xE9n puedes arrastrar una imagen sobre la vista previa. El tama\xF1o de la nueva imagen se adopta y las UV se mantienen.</p></div></div>' + list,
@@ -110,6 +110,8 @@ function openTextureDialog() {
     const img = await loadImg(f.node.content);
     replaceTexture(img, f.node.name.replace(/\.\w+$/, ""), t);
     FDP.texNode = f.node;
+    FDP.manual = Object.assign(FDP.manual || {}, { tex: true });
+    if (typeof scheduleSave === "function") scheduleSave();
     toast("Ahora usa \xAB" + f.node.name + "\xBB");
     closeModal();
     openTextureDialog();
@@ -126,4 +128,70 @@ function dataToBlob(url) {
   const p = url.split(","), m = /:(.*?);/.exec(p[0])[1], b = atob(p[1]), u = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
   return new Blob([u], { type: m });
+}
+
+function linkStatus(kind) {
+  if (typeof FDP === "undefined" || !FDP.project) return "";
+  const L = FDP.links || {}, D = FDP.detected || {}, M = FDP.manual || {};
+  const isTex = kind === "tex";
+  let t, c;
+  if (M[kind]) {
+    t = "Asignada manualmente y guardada en el proyecto";
+    c = "ok";
+  } else if (isTex ? D.tex : D.anim) {
+    t = "Detectada desde " + (L.entity ? (L.entity.kind || "entidad") + " \u00AB" + esc(L.entity.node.name) + "\u00BB" : "el proyecto");
+    c = "ok";
+  } else if (isTex ? D.guessTex : D.guessAnim) {
+    t = "Sin archivo que la defina; se asign\u00F3 por el nombre del modelo. Puedes cambiarla";
+    c = "wr";
+  } else {
+    t = "No se detect\u00F3 ning\u00FAn archivo que la defina. As\u00EDgnala manualmente";
+    c = "wr";
+  }
+  return '<div class="lnkst ' + c + '"><span>' + esc(t) + "</span></div>";
+}
+function openAnimDialog() {
+  if (typeof FDP === "undefined" || !FDP.project) {
+    openModal("Animaciones", '<div class="empty"><b>Sin proyecto</b>Abre el modelador desde un .geo.json de un proyecto para vincular animaciones.</div>', '<button class="btn pri" data-close>Cerrar</button>');
+    return;
+  }
+  const wanted = (FDP.links && FDP.links.anims) || {};
+  const files = [];
+  treeFiles(FDP.project.root).forEach((f) => {
+    if (!/\.json$/i.test(f.node.name) || !/"animations"\s*:/.test(f.node.content || "")) return;
+    let a;
+    try {
+      a = JSON.parse(f.node.content);
+    } catch (e) {
+      return;
+    }
+    if (!a.animations || typeof a.animations !== "object" || a["minecraft:client_entity"] || a["minecraft:attachable"] || /minecraft:(client_)?entity"/.test(f.node.content)) return;
+    const names = Object.keys(a.animations);
+    if (names.length) files.push({ f, names });
+  });
+  const inScene = (f, n) => S.anims.some((a) => a.name === n && (!a.src || a.src === f.node.id));
+  const body = linkStatus("anim") + (files.length ? files.map((o, i) => '<div class="sec animf"><h4>' + esc(o.f.path) + "</h4>" + o.names.map((n, k) => '<label class="animrow"><input type="checkbox" data-f="' + i + '" data-n="' + k + '"' + (inScene(o.f, n) ? " checked" : "") + "><span>" + esc(n) + "</span>" + (wanted[n] ? "<em>Vinculada</em>" : "") + "</label>").join("") + "</div>").join("") : '<div class="empty"><b>Sin archivos de animaciones</b>Importa uno con Archivo \u203A Importar animaci\u00F3n o a\u00F1ade un .animation.json al proyecto.</div>');
+  openModal("Animaciones del modelo", body, '<button class="btn" id="animLocal">Importar archivo\u2026</button><button class="btn pri" data-close>Listo</button>');
+  const persist = () => {
+    FDP.manual = Object.assign(FDP.manual || {}, { anim: true });
+    S.curAnim = S.anims[0] && S.anims[0].id;
+    commit();
+    refreshAll();
+    if (typeof scheduleSave === "function") scheduleSave();
+  };
+  $$(".animrow input").forEach((cb) => cb.onchange = () => {
+    const o = files[+cb.dataset.f], n = o.names[+cb.dataset.n];
+    if (cb.checked) {
+      if (!inScene(o.f, n)) importAnimJSON(JSON.parse(o.f.node.content), true, new Set([n]), o.f.node.id);
+      if (!FDP.animNode) FDP.animNode = o.f.node;
+    } else {
+      S.anims = S.anims.filter((a) => !(a.name === n && (!a.src || a.src === o.f.node.id)));
+    }
+    persist();
+  });
+  const lb = $("#animLocal");
+  if (lb) lb.onclick = () => {
+    closeModal();
+    if (typeof doAct === "function") doAct("open");
+  };
 }

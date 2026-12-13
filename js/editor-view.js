@@ -190,6 +190,7 @@ function moreItems() {
     { label: "Duplicar l\xEDnea (Ctrl+Shift+D)", icon: ICONS.copy, onClick: duplicateLines },
     { label: "Mover l\xEDnea arriba (Alt+\u2191)", icon: ICONS.back, onClick: () => moveLines(-1) },
     { label: "Mover l\xEDnea abajo (Alt+\u2193)", icon: ICONS.fwd, onClick: () => moveLines(1) },
+    { label: window.FD_CONSOLE && FD_CONSOLE.isOpen ? "Cerrar consola" : "Abrir consola", icon: ICONS.syntaxIcon, onClick: () => window.FD_CONSOLE && FD_CONSOLE.toggle() },
     { label: "Abrir archivo r\xE1pido (Ctrl+P)", icon: ICONS.find, onClick: () => window.FD_QUICK && FD_QUICK.open() },
     { sep: true },
     { label: "Posici\xF3n anterior", icon: ICONS.back, onClick: () => navGo(-1) },
@@ -273,11 +274,13 @@ function renderStatus() {
   const c = counts();
   const code = !!(curNode && !codeView.hidden);
   if (!code) {
-    st.innerHTML = '<span class="st-msg dim">FireDex \xB7 Editor</span>';
+    st.innerHTML = '<span class="st-msg dim">FireDex \xB7 Editor</span><span class="st-r"><button class="st-term" id="termBtn" type="button" aria-label="Consola" title="Consola">&gt;_</button></span>';
+    bindTerm();
     renderProblems();
     return;
   }
-  st.innerHTML = '<button class="st-probs' + (problemsOpen ? " on" : "") + '" id="probBtn" type="button" aria-label="Problemas"><span class="c-e' + (c.error ? " has" : "") + '">' + ICONS.err + c.error + '</span><span class="c-w' + (c.warn ? " has" : "") + '">' + ICONS.warnTri + c.warn + '</span><span class="c-i' + (c.info ? " has" : "") + '">' + ICONS.infoC + c.info + '</span></button><button class="st-msg" id="stMsg" type="button"></button><span class="st-r"><span id="stPos">Ln 1, Col 1</span><span class="st-lang"><i style="background:' + EC.LANGS[lang].color + '"></i>' + escapeHtml(curMeta ? curMeta.kind : EC.LANGS[lang].name) + '</span><span id="stSave" class="st-save' + (dirty ? " pend" : "") + '">' + (dirty ? "Sin guardar" : "Guardado") + "</span></span>";
+  st.innerHTML = '<button class="st-probs' + (problemsOpen ? " on" : "") + '" id="probBtn" type="button" aria-label="Problemas"><span class="c-e' + (c.error ? " has" : "") + '">' + ICONS.err + c.error + '</span><span class="c-w' + (c.warn ? " has" : "") + '">' + ICONS.warnTri + c.warn + '</span><span class="c-i' + (c.info ? " has" : "") + '">' + ICONS.infoC + c.info + '</span></button><button class="st-msg" id="stMsg" type="button"></button><span class="st-r"><button class="st-term" id="termBtn" type="button" aria-label="Consola" title="Consola">&gt;_</button><span id="stPos">Ln 1, Col 1</span><span class="st-lang"><i style="background:' + EC.LANGS[lang].color + '"></i>' + escapeHtml(curMeta ? curMeta.kind : EC.LANGS[lang].name) + '</span><span id="stSave" class="st-save' + (dirty ? " pend" : "") + '">' + (dirty ? "Sin guardar" : "Guardado") + "</span></span>";
+  bindTerm();
   $("#probBtn").onclick = () => {
     problemsOpen = !problemsOpen;
     renderStatus();
@@ -290,6 +293,15 @@ function renderStatus() {
   };
   updateCursor();
   renderProblems();
+}
+function bindTerm() {
+  const b = $("#termBtn");
+  if (!b) return;
+  b.onclick = (e) => {
+    e.stopPropagation();
+    window.FD_CONSOLE && FD_CONSOLE.toggle();
+  };
+  window.FD_CONSOLE && FD_CONSOLE.render();
 }
 function renderProblems() {
   const p = $("#problemsEl");
@@ -591,6 +603,7 @@ async function commit(manual) {
   }
   if (curNode && curNode.content === ta.value) {
     dirty = false;
+    window.FD_CONSOLE && FD_CONSOLE.ok("Guardado: " + (curNode ? curNode.name : "proyecto"), "editor");
     const t = $("#tabsEl .ed-tab .dirty");
     t && t.remove();
     const s = $("#stSave");

@@ -518,7 +518,7 @@ async function doSave(silent) {
       });
     }
     P.meta = P.meta || {};
-    P.meta[FDP.node.id] = { fdx: serialize(), gh: hashStr(FDP.node.content), th: hashStr(FDP.texNode && FDP.texNode.content), ah: hashStr(FDP.animNode && FDP.animNode.content), gi: FDP.gi, geoId: id, texId: FDP.texId, texNode: FDP.texNode && FDP.texNode.id, animNode: FDP.animNode && FDP.animNode.id, colors: (P.meta[FDP.node.id] || {}).colors };
+    P.meta[FDP.node.id] = { fdx: serialize(), gh: hashStr(FDP.node.content), th: hashStr(FDP.texNode && FDP.texNode.content), ah: hashStr(FDP.animNode && FDP.animNode.content), gi: FDP.gi, geoId: id, texId: FDP.texId, texNode: FDP.texNode && FDP.texNode.id, animNode: FDP.animNode && FDP.animNode.id, manual: FDP.manual, animLinks: animLinksNow(), colors: (P.meta[FDP.node.id] || {}).colors };
     await idbPut(ST_DATA, P);
     const ix = await idbGet(ST_INDEX, P.id);
     if (ix) {
@@ -544,7 +544,7 @@ async function loadImgSafe(src) {
   }
 }
 function findLinks(geoId, base) {
-  const files = treeFiles(FDP.project.root), out = { tex: [], anims: {}, entity: null };
+  const files = treeFiles(FDP.project.root), out = { tex: [], anims: {}, entity: null, files: [] };
   const byPath = (p) => {
     const q = p.replace(/\\/g, "/").replace(/\.\w+$/, "").toLowerCase();
     return files.filter((f) => /\.(png|jpe?g|webp|tga)$/i.test(f.node.name) && /^data:image/.test(f.node.content || "")).find((f) => {
@@ -553,16 +553,20 @@ function findLinks(geoId, base) {
     });
   };
   files.forEach((f) => {
-    if (!/\.json$/i.test(f.node.name) || !/minecraft:client_entity/.test(f.node.content || "")) return;
-    let d;
+    if (!/\.json$/i.test(f.node.name) || !/minecraft:(client_entity|attachable)/.test(f.node.content || "")) return;
+    let d, kind;
     try {
-      d = JSON.parse(f.node.content)["minecraft:client_entity"].description;
+      const j = JSON.parse(f.node.content);
+      kind = j["minecraft:client_entity"] ? "entidad" : "attachable";
+      d = (j["minecraft:client_entity"] || j["minecraft:attachable"]).description;
     } catch (e) {
       return;
     }
-    const geos = Object.values(d.geometry || {});
-    if (!geos.includes(geoId)) return;
-    out.entity = out.entity || { node: f.node, id: d.identifier };
+    const norm = (g) => String(g).split(":")[0].trim();
+    const geos = Object.values(d.geometry || {}).map(norm);
+    if (!geos.includes(norm(geoId))) return;
+    out.entity = out.entity || { node: f.node, id: d.identifier, kind };
+    out.files.push(f.node);
     Object.values(d.textures || {}).forEach((t) => {
       const m = byPath(t);
       if (m && !out.tex.includes(m.node)) out.tex.push(m.node);
@@ -608,8 +612,11 @@ async function openGeoNode(node) {
   const gid = glist[idx] ? glist[idx].id : "geometry." + base;
   const L = j ? findLinks(gid, base) : { tex: [], anims: {}, entity: null };
   FDP.links = L;
+  FDP.manual = Object.assign({ tex: false, anim: false }, meta.manual || {});
+  FDP.animLinks = meta.animLinks || null;
   FDP.texNode = byId(meta.texNode) || L.tex[0] || guessTex(base);
   FDP.animNode = byId(meta.animNode) || guessAnimNode(base);
+  FDP.detected = { tex: !!L.tex.length, anim: !!Object.keys(L.anims).length, guessTex: !L.tex.length && !!FDP.texNode, guessAnim: !Object.keys(L.anims).length && !!FDP.animNode };
   const same = meta.fdx && meta.gh === hashStr(node.content) && meta.th === hashStr(FDP.texNode && FDP.texNode.content) && meta.ah === hashStr(FDP.animNode && FDP.animNode.content);
   $("#pName").textContent = P.name + " \xB7 " + node.name;
   if (same) {
@@ -635,6 +642,7 @@ async function openGeoNode(node) {
   }
   await importGeo(j, "replace", { index: idx, img, texName: FDP.texNode ? FDP.texNode.name.replace(/\.\w+$/, "") : null });
   const wanted = new Set(Object.keys(L.anims));
+  if (FDP.animLinks) Object.values(FDP.animLinks).forEach((l) => l.forEach((n) => wanted.add(n)));
   const files = treeFiles(P.root).filter((f) => /\.json$/i.test(f.node.name) && /"animations"\s*:/.test(f.node.content || ""));
   let got = 0;
   files.forEach((f) => {
@@ -652,7 +660,7 @@ async function openGeoNode(node) {
       if (!FDP.animNode) FDP.animNode = f.node;
     }
   });
-  if (!got && FDP.animNode) {
+  if (!got && FDP.animNode && !FDP.manual.anim) {
     try {
       importAnimJSON(JSON.parse(FDP.animNode.content), true, null, FDP.animNode.id);
     } catch (e) {
@@ -663,6 +671,17 @@ async function openGeoNode(node) {
   refreshAll();
   FDP.dirty = false;
   setSaveState("Guardado", false);
+  const miss = [];
+  if (!FDP.texNode) miss.push("textura");
+  if (!S.anims.length) miss.push("animaciones");
+  if (miss.length && !L.entity) setTimeout(() => toast("No se encontr\xF3 " + miss.join(" ni ") + " enlazadas. As\xEDgnalas desde el men\xFA Archivo."), 600);
+}
+function animLinksNow() {
+  const m = {};
+  S.anims.forEach((a) => {
+    if (a.src) (m[a.src] = m[a.src] || []).push(a.name);
+  });
+  return Object.keys(m).length ? m : null;
 }
 function entityId() {
   const m = FDP.project.meta = FDP.project.meta || {};
@@ -772,7 +791,7 @@ async function exportPack() {
 async function boot() {
   document.documentElement.dataset.theme = "dark";
   MENUS.view = MENUS.view.filter((x) => x[2] !== "theme");
-  MENUS.file.unshift(["save", "Guardar en el proyecto", "saveProj", "Ctrl+S"], ["image", "Textura del modelo\u2026", "texdlg"], ["link", "Integraci\xF3n con el Add-On\u2026", "integ"], "-");
+  MENUS.file.unshift(["save", "Guardar en el proyecto", "saveProj", "Ctrl+S"], ["image", "Textura del modelo\u2026", "texdlg"], ["play", "Animaciones del modelo\u2026", "animdlg"], ["link", "Integraci\xF3n con el Add-On\u2026", "integ"], "-");
   initGL();
   buildGizmo();
   initPointer();

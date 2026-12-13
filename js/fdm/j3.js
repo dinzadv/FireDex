@@ -370,6 +370,9 @@ function doAct(a, el) {
     case "texdlg":
       openTextureDialog();
       break;
+    case "animdlg":
+      openAnimDialog();
+      break;
     case "integ":
       openIntegration();
       break;
