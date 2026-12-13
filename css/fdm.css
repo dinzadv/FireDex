@@ -333,3 +333,9 @@ pre.code{margin:0;padding:10px 12px;background:var(--bg);border:1px solid var(--
 .animrow input{width:18px;height:18px;flex:none}
 .animrow span{flex:1;min-width:0;word-break:break-all}
 .animrow em{font-style:normal;font-size:11px;color:#4c8dff;background:rgba(76,141,255,.14);padding:2px 8px;border-radius:99px}
+.lkrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2,#1f1f22);border:1px solid var(--bd,#2b2b30);margin-bottom:8px}
+.lkrow img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:#111;flex:none}
+.lkrow b{display:block;font-size:13px;word-break:break-all}
+.lkrow small{display:block;font-size:11.5px;color:var(--mut,#8b8d96);margin-top:2px;word-break:break-all}
+.lkrow em{display:block;font-style:normal;font-size:11px;color:#fbbf24;margin-top:4px}
+.lkrow.none b{color:#fbbf24}

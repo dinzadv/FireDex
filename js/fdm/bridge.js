@@ -153,11 +153,20 @@ async function geoToScene(g, mode, texImg, texName) {
   addLayer(t, "Base");
   if (texImg) t.layers[0].canvas.getContext("2d").drawImage(texImg, 0, 0, tw, th);
   setupTexObj(t);
+  const gw = +g.tw || 64, gh = +g.th || 64, sx = texImg ? tw / gw : 1, sy = texImg ? th / gh : 1;
+  FDP.texScale = [sx, sy];
   Object.values(els).forEach((e) => {
     DIRS.forEach((d) => {
       e.faces[d].tex = t.id;
     });
     if (e.boxUv) syncBox(e);
+    if ((Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6)) {
+      DIRS.forEach((d) => {
+        const u = e.faces[d].uv;
+        if (u) e.faces[d].uv = [u[0] * sx, u[1] * sy, u[2] * sx, u[3] * sy];
+      });
+      e.boxUv = false;
+    }
   });
   FDP.geoId = g.id;
   FDP.texId = t.id;
@@ -195,6 +204,34 @@ async function importGeo(j, mode, opt) {
   const cubes = Object.keys(S.elements).length;
   toast("Geometr\xEDa \xAB" + g.id + "\xBB importada: " + cubes + " cubos" + (warn.length ? " \xB7 " + warn.join(", ") : "") + (opt.img ? "" : ". Importa un PNG para texturizarla."));
 }
+function animSig(list) {
+  return list.map((k) => k.t + ":" + k.v.join(",") + k.interp).join("|");
+}
+function bakeMolang(val, ch, len, conv) {
+  const dflt = ch === "scl" ? 1 : 0;
+  const pick = (e) => e && typeof e === "object" && !Array.isArray(e) ? e.post !== void 0 ? e.post : e.vector !== void 0 ? e.vector : e.pre : e;
+  const single = Array.isArray(val) || typeof val !== "object" || !Object.keys(val).some((k) => /^[-\d.]+$/.test(k));
+  const frames = single ? [{ t: 0, e: pick(val) }] : Object.keys(val).map((k) => ({ t: parseFloat(k), e: pick(val[k]) })).filter((f) => isFinite(f.t)).sort((p, q) => p.t - q.t);
+  const comp = (e, ctx) => Array.isArray(e) ? [0, 1, 2].map((i) => FDMolang.value(e[i], ctx, dflt)) : (() => {
+    const n = FDMolang.value(e, ctx, dflt);
+    return [n, n, n];
+  })();
+  const n = Math.min(120, Math.max(2, Math.ceil(len * 20))), out = [];
+  for (let k = 0; k <= n; k++) {
+    const t = len * k / n, ctx = { t, len, vars: {} };
+    let v;
+    if (frames.length === 1 || t <= frames[0].t) v = comp(frames[0].e, ctx);
+    else if (t >= frames[frames.length - 1].t) v = comp(frames[frames.length - 1].e, ctx);
+    else {
+      let i = 0;
+      while (i < frames.length - 2 && frames[i + 1].t < t) i++;
+      const f0 = frames[i], f1 = frames[i + 1], u = (t - f0.t) / ((f1.t - f0.t) || 1), a = comp(f0.e, ctx), b = comp(f1.e, ctx);
+      v = a.map((x, q) => x + (b[q] - x) * u);
+    }
+    out.push({ t: Math.round(t * 1e3) / 1e3, v: conv(v).map(num), interp: "linear" });
+  }
+  return out;
+}
 function importAnimJSON(j, quiet, only, srcId) {
   const anims = j.animations || {};
   const byName = {};
@@ -223,6 +260,16 @@ function importAnimJSON(j, quiet, only, srcId) {
       if (!["bones", "loop", "animation_length"].includes(k)) a.raw[k] = A[k];
     });
     let maxT = 0;
+    let len0 = +A.animation_length > 0 ? +A.animation_length : 0;
+    if (!len0) {
+      Object.values(A.bones || {}).forEach((d) => Object.values(d || {}).forEach((v) => {
+        if (v && typeof v === "object" && !Array.isArray(v)) Object.keys(v).forEach((k) => {
+          const f = parseFloat(k);
+          if (isFinite(f) && /^[-\d.]+$/.test(k)) len0 = Math.max(len0, f);
+        });
+      }));
+    }
+    if (!len0) len0 = 1;
     Object.keys(A.bones || {}).forEach((bn) => {
       const gid = toId(bn), def = A.bones[bn];
       if (!gid) {
@@ -234,6 +281,16 @@ function importAnimJSON(j, quiet, only, srcId) {
       Object.keys(CH).forEach((ch) => {
         const val = def && def[CH[ch]];
         if (val === void 0) return;
+        if (FDMolang.hasMolang(val)) {
+          tr[ch] = bakeMolang(val, ch, len0, conv[ch]);
+          tr.mol = tr.mol || {};
+          tr.sig = tr.sig || {};
+          tr.mol[ch] = val;
+          tr.sig[ch] = animSig(tr[ch]);
+          FDP.molangBaked = (FDP.molangBaked || 0) + 1;
+          maxT = Math.max(maxT, len0);
+          return;
+        }
         const push = (t, x, interp) => {
           tr[ch].push({ t: Math.round(t * 1e3) / 1e3, v: conv[ch](vec(x, ch)).map(num), interp });
           maxT = Math.max(maxT, t);
@@ -268,9 +325,10 @@ function importAnimJSON(j, quiet, only, srcId) {
     commit();
     refreshAll();
   }
-  const molang = FDP.molang;
+  const molang = FDP.molang, baked = FDP.molangBaked || 0;
   FDP.molang = 0;
-  if (!quiet) toast(count ? count + " animaciones importadas" + (missing ? " \xB7 " + missing + " huesos sin coincidencia (se conservan al guardar)" : "") + (molang ? " \xB7 " + molang + " valores Molang se leyeron como 0" : "") : "No se encontraron animaciones");
+  FDP.molangBaked = 0;
+  if (!quiet) toast(count ? count + " animaciones importadas" + (missing ? " \xB7 " + missing + " huesos sin coincidencia (se conservan al guardar)" : "") + (baked ? " \xB7 " + baked + " pistas con Molang calculadas (se conserva la f\xF3rmula al guardar)" : "") + (molang ? " \xB7 " + molang + " valores se leyeron como 0" : "") : "No se encontraron animaciones");
   return { count, missing, molang };
 }
 async function importText(txt, mode, label) {
@@ -403,6 +461,10 @@ function buildAnimObj(list) {
       const b = {}, conv = { pos: (v) => [num(-v[0]), num(v[1]), num(v[2])], rot: (v) => [num(-v[0]), num(-v[1]), num(v[2])], scl: (v) => v.map(num) };
       [["pos", "position"], ["rot", "rotation"], ["scl", "scale"]].forEach(([ch, nm]) => {
         if (!an[ch].length) return;
+        if (an.mol && an.mol[ch] !== void 0 && an.sig && an.sig[ch] === animSig(an[ch])) {
+          b[nm] = an.mol[ch];
+          return;
+        }
         b[nm] = {};
         an[ch].forEach((k) => {
           const key2 = (Math.round(k.t * 1e3) / 1e3).toFixed(3).replace(/0+$/, "").replace(/\.$/, ".0");
@@ -671,10 +733,7 @@ async function openGeoNode(node) {
   refreshAll();
   FDP.dirty = false;
   setSaveState("Guardado", false);
-  const miss = [];
-  if (!FDP.texNode) miss.push("textura");
-  if (!S.anims.length) miss.push("animaciones");
-  if (miss.length && !L.entity) setTimeout(() => toast("No se encontr\xF3 " + miss.join(" ni ") + " enlazadas. As\xEDgnalas desde el men\xFA Archivo."), 600);
+  setTimeout(() => askLinks(L, got), 500);
 }
 function animLinksNow() {
   const m = {};

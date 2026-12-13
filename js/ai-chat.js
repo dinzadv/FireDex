@@ -15,7 +15,7 @@
   const ICON = {
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
@@ -40,6 +40,39 @@
       ["Ask something about your addon\u2026", "Pregunta algo sobre tu addon\u2026"],
       ["New conversation", "Nueva conversaci\xF3n"],
       ["AI settings", "Ajustes de IA"],
+      ["Choose the AI that powers FireCode", "Elige la IA que impulsa FireCode"],
+      ["Back", "Atrás"],
+      ["Provider", "Proveedor"],
+      ["Any OpenAI-compatible API works", "Funciona cualquier API compatible con OpenAI"],
+      ["Connection", "Conexión"],
+      ["Model", "Modelo"],
+      ["API key", "Clave API"],
+      ["Show key", "Mostrar clave"],
+      ["Stays in this browser. Only sent to the endpoint through the server proxy.", "Se queda en este navegador. Solo se envía al endpoint a través del proxy del servidor."],
+      ["Generation", "Generación"],
+      ["Temperature", "Temperatura"],
+      ["Lower is more precise, higher is more creative.", "Más baja es más precisa, más alta es más creativa."],
+      ["Permissions", "Permisos"],
+      ["When FireCode may change your files", "Cuándo puede FireCode cambiar tus archivos"],
+      ["Asks before risky changes", "Pregunta antes de cambios delicados"],
+      ["Asks before every change", "Pregunta antes de cada cambio"],
+      ["Applies changes without asking", "Aplica los cambios sin preguntar"],
+      ["Test connection", "Probar conexión"],
+      ["Connecting\u2026", "Conectando\u2026"],
+      ["Connected", "Conectado"],
+      ["Required", "Obligatoria"],
+      ["Optional", "Opcional"],
+      ["Custom", "Personalizada"],
+      ["Try asking", "Prueba a pedir"],
+      ["Default", "Predeterminada"],
+      ["Cloud", "Nube"],
+      ["Local", "Local"],
+      ["OpenAI compatible", "Compatible con OpenAI"],
+      ["Create a custom block with texture and loot", "Crea un bloque personalizado con textura y loot"],
+      ["Create a new entity with behavior and animations", "Crea una entidad nueva con comportamiento y animaciones"],
+      ["Review the project and fix the log errors", "Revisa el proyecto y corrige los errores del registro"],
+      ["Explain what the open file does", "Explica qu\u00E9 hace el archivo que tengo abierto"],
+      ["Create an item with a script that does something when used", "Crea un \u00EDtem con un script que haga algo al usarlo"],
       ["Endpoint (OpenAI compatible)", "Endpoint (compatible con OpenAI)"],
       ["Model", "Modelo"],
       ["API key (optional)", "Clave API (opcional)"],
@@ -142,6 +175,8 @@
         apiKey: typeof saved.apiKey === "string" ? saved.apiKey : DEFAULTS.apiKey,
         confirm: permission === "some",
         permission,
+        provider: typeof saved.provider === "string" ? saved.provider : "",
+        temperature: Number.isFinite(Number(saved.temperature)) && saved.temperature !== "" && saved.temperature != null ? Number(saved.temperature) : 0.7,
         maxTokens
       };
     } catch (e) {
@@ -851,6 +886,19 @@ Rules:
     if (!messages.length) {
       const welcome = el("div", "chat-welcome");
       welcome.appendChild(pixelLogo());
+      const sg = el("div", "chat-sugg");
+      sg.appendChild(el("small", "", T("Try asking")));
+      CHIPS.forEach((c) => {
+        const b = el("button", "chat-sg");
+        b.type = "button";
+        b.innerHTML = '<span class="chat-sg-i">' + ICON[c.icon] + "</span>";
+        b.appendChild(el("span", "chat-sg-t", T(c.t)));
+        b.onclick = () => {
+          if (!sending) send(T(c.t));
+        };
+        sg.appendChild(b);
+      });
+      welcome.appendChild(sg);
       els.body.appendChild(welcome);
     } else {
       messages.forEach((m, i) => {
@@ -1019,7 +1067,7 @@ Rules:
       body: JSON.stringify({
         model: config.model,
         messages: payload,
-        temperature: opts.temperature == null ? 0.7 : opts.temperature,
+        temperature: opts.temperature == null ? (Number.isFinite(config.temperature) ? config.temperature : 0.7) : opts.temperature,
         top_p: 0.9,
         max_tokens: opts.maxTokens == null ? config.maxTokens : opts.maxTokens,
         stream: true
@@ -1438,94 +1486,305 @@ Rules:
       if (els && els.input) els.input.focus();
     }
   }
+  const PROVIDERS = [
+    { id: "firedex", name: "FireDex", sub: "Default", color: "#ff6a2b", mark: "F", endpoint: DEFAULTS.endpoint, model: DEFAULTS.model, models: [DEFAULTS.model], key: false },
+    { id: "openai", name: "OpenAI", sub: "Cloud", color: "#10a37f", mark: "O", endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", models: ["gpt-4o-mini", "gpt-4o", "gpt-4.1", "gpt-4.1-mini"], key: true },
+    { id: "anthropic", name: "Anthropic", sub: "Cloud", color: "#d97757", mark: "A", endpoint: "https://api.anthropic.com/v1/chat/completions", model: "claude-sonnet-5-5", models: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"], key: true },
+    { id: "gemini", name: "Gemini", sub: "Cloud", color: "#4285f4", mark: "G", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.0-flash", models: ["gemini-2.0-flash", "gemini-1.5-pro"], key: true },
+    { id: "deepseek", name: "DeepSeek", sub: "Cloud", color: "#4d6bfe", mark: "D", endpoint: "https://api.deepseek.com/chat/completions", model: "deepseek-chat", models: ["deepseek-chat", "deepseek-reasoner"], key: true },
+    { id: "openrouter", name: "OpenRouter", sub: "Cloud", color: "#6467f2", mark: "R", endpoint: "https://openrouter.ai/api/v1/chat/completions", model: "openai/gpt-4o-mini", models: ["openai/gpt-4o-mini", "anthropic/claude-sonnet-4.5", "meta-llama/llama-3.3-70b-instruct"], key: true },
+    { id: "groq", name: "Groq", sub: "Cloud", color: "#f55036", mark: "Q", endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"], key: true },
+    { id: "mistral", name: "Mistral", sub: "Cloud", color: "#fa520f", mark: "M", endpoint: "https://api.mistral.ai/v1/chat/completions", model: "mistral-large-latest", models: ["mistral-large-latest", "codestral-latest"], key: true },
+    { id: "ollama", name: "Ollama", sub: "Local", color: "#8b8b95", mark: "L", endpoint: "http://localhost:11434/v1/chat/completions", model: "llama3.1", models: ["llama3.1", "qwen2.5-coder", "deepseek-coder-v2"], key: false },
+    { id: "lmstudio", name: "LM Studio", sub: "Local", color: "#7c5cff", mark: "S", endpoint: "http://localhost:1234/v1/chat/completions", model: "local-model", models: ["local-model"], key: false },
+    { id: "custom", name: "Personalizada", sub: "OpenAI compatible", color: "#3a3d46", mark: "+", endpoint: "", model: "", models: [], key: false }
+  ];
+  const providerOf = (c) => {
+    if (c.provider) {
+      const f = PROVIDERS.find((p) => p.id === c.provider);
+      if (f) return f;
+    }
+    return PROVIDERS.find((p) => p.endpoint && p.endpoint === c.endpoint) || PROVIDERS[PROVIDERS.length - 1];
+  };
+  const CHIPS = [
+    { icon: "cube", t: "Create a custom block with texture and loot" },
+    { icon: "sparkle", t: "Create a new entity with behavior and animations" },
+    { icon: "alert", t: "Review the project and fix the log errors" },
+    { icon: "file", t: "Explain what the open file does" },
+    { icon: "bulb", t: "Create an item with a script that does something when used" }
+  ];
+  ICON.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>';
+  ICON.back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>';
+  ICON.eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  ICON.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  ICON.plug = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"/></svg>';
   function openConfig(show) {
     if (!els || !els.cfg) return;
     els.cfg.hidden = !show;
-    if (show) {
-      els.endpoint.value = config.endpoint;
-      els.model.value = config.model;
-      els.maxTokens.value = String(config.maxTokens);
-      els.key.value = config.apiKey;
-      els.confirm.checked = config.confirm;
-      els.endpoint.focus();
-    }
+    els.panel.classList.toggle("cfg-open", !!show);
+    if (show && els.cfgSync) els.cfgSync();
   }
   function buildConfig() {
     const box = el("div", "chat-cfg");
     box.hidden = true;
-    const add = (label, input) => {
-      const row = el("label", "chat-field");
-      row.appendChild(el("span", "", label));
-      row.appendChild(input);
-      box.appendChild(row);
+    let draft = Object.assign({}, config);
+    draft.provider = providerOf(config).id;
+    draft.temperature = Number.isFinite(Number(config.temperature)) ? Number(config.temperature) : 0.7;
+    const top = el("div", "cfg-top");
+    const back = el("button", "chat-ibtn");
+    back.type = "button";
+    back.innerHTML = ICON.back;
+    back.setAttribute("aria-label", T("Back"));
+    top.appendChild(back);
+    const tt = el("div", "cfg-title");
+    tt.appendChild(el("b", "", T("AI settings")));
+    tt.appendChild(el("small", "", T("Choose the AI that powers FireCode")));
+    top.appendChild(tt);
+    box.appendChild(top);
+    const scroll = el("div", "cfg-scroll");
+    box.appendChild(scroll);
+    const sec = (title, sub) => {
+      const w = el("section", "cfg-sec");
+      const h = el("div", "cfg-h");
+      h.appendChild(el("b", "", T(title)));
+      if (sub) h.appendChild(el("small", "", T(sub)));
+      w.appendChild(h);
+      scroll.appendChild(w);
+      return w;
+    };
+    const s1 = sec("Provider", "Any OpenAI-compatible API works");
+    const grid = el("div", "cfg-prov");
+    s1.appendChild(grid);
+    const s2 = sec("Connection");
+    const field = (parent, label, input, hint) => {
+      const r = el("label", "chat-field");
+      r.appendChild(el("span", "", T(label)));
+      r.appendChild(input);
+      if (hint) r.appendChild(el("em", "cfg-fh", T(hint)));
+      parent.appendChild(r);
+      return r;
     };
     const endpoint = document.createElement("input");
     endpoint.type = "url";
     endpoint.autocomplete = "off";
     endpoint.spellcheck = false;
-    endpoint.placeholder = DEFAULTS.endpoint;
-    add(T("Endpoint (OpenAI compatible)"), endpoint);
+    endpoint.placeholder = "https://…/v1/chat/completions";
+    field(s2, "Endpoint", endpoint);
     const model = document.createElement("input");
     model.type = "text";
     model.autocomplete = "off";
     model.spellcheck = false;
-    model.placeholder = DEFAULTS.model;
-    add(T("Model"), model);
-    const maxTokens = document.createElement("input");
-    maxTokens.type = "number";
-    maxTokens.min = "1";
-    maxTokens.max = String(MAX_TOKENS_LIMIT);
-    maxTokens.step = "256";
-    maxTokens.inputMode = "numeric";
-    maxTokens.placeholder = String(DEFAULTS.maxTokens);
-    add(T("Max tokens"), maxTokens);
+    model.setAttribute("list", "cfgModels");
+    const dl = document.createElement("datalist");
+    dl.id = "cfgModels";
+    field(s2, "Model", model).appendChild(dl);
+    const keyWrap = el("div", "cfg-key");
     const key = document.createElement("input");
     key.type = "password";
     key.autocomplete = "off";
-    key.placeholder = "sk-\u2026";
-    add(T("API key (optional)"), key);
-    const confirm = document.createElement("input");
-    confirm.type = "checkbox";
-    const toggle = el("label", "chat-toggle");
-    toggle.appendChild(confirm);
-    const toggleText = el("span");
-    toggleText.appendChild(el("b", "", T("Confirm before applying")));
-    toggleText.appendChild(el("small", "", T("Ask before the agent changes files.")));
-    toggle.appendChild(toggleText);
-    box.appendChild(toggle);
-    const hint = el("p", "chat-hint", T("Compatible with OpenAI/SSE. The local server proxies the request; the key stays in this browser. Max 60000 tokens."));
-    box.appendChild(hint);
-    const actions = el("div", "chat-cfg-actions");
+    key.spellcheck = false;
+    key.placeholder = "sk-…";
+    const eye = el("button", "chat-ibtn");
+    eye.type = "button";
+    eye.innerHTML = ICON.eye;
+    eye.setAttribute("aria-label", T("Show key"));
+    eye.onclick = () => {
+      key.type = key.type === "password" ? "text" : "password";
+      eye.classList.toggle("on", key.type === "text");
+    };
+    keyWrap.appendChild(key);
+    keyWrap.appendChild(eye);
+    const keyRow = field(s2, "API key", keyWrap, "Stays in this browser. Only sent to the endpoint through the server proxy.");
+    const keyBadge = el("i", "cfg-req");
+    keyRow.firstChild.appendChild(keyBadge);
+    const s3 = sec("Generation");
+    const tempRow = el("div", "cfg-range");
+    const temp = document.createElement("input");
+    temp.type = "range";
+    temp.min = "0";
+    temp.max = "1.5";
+    temp.step = "0.05";
+    const tempV = el("output");
+    tempRow.appendChild(temp);
+    tempRow.appendChild(tempV);
+    field(s3, "Temperature", tempRow, "Lower is more precise, higher is more creative.");
+    const maxTokens = document.createElement("input");
+    maxTokens.type = "number";
+    maxTokens.min = "256";
+    maxTokens.max = String(MAX_TOKENS_LIMIT);
+    maxTokens.step = "256";
+    const mtRow = field(s3, "Max tokens", maxTokens);
+    const chips = el("div", "cfg-chips");
+    [4096, 16000, 32000, MAX_TOKENS_LIMIT].forEach((n) => {
+      const c = el("button", "cfg-chip", n >= 1000 ? Math.round(n / 1000) + "k" : String(n));
+      c.type = "button";
+      c.onclick = () => {
+        maxTokens.value = String(n);
+      };
+      chips.appendChild(c);
+    });
+    mtRow.appendChild(chips);
+    const s4 = sec("Permissions", "When FireCode may change your files");
+    const seg = el("div", "cfg-seg");
+    const PERM = [
+      ["some", "Aceptar algunos", "Asks before risky changes"],
+      ["all", "Todos", "Asks before every change"],
+      ["always", "Aceptar siempre", "Applies changes without asking"]
+    ];
+    PERM.forEach(([id, lbl, d]) => {
+      const b = el("button", "cfg-opt");
+      b.type = "button";
+      b.dataset.perm = id;
+      const left = el("span", "cfg-ck");
+      left.innerHTML = ICON.check;
+      b.appendChild(left);
+      const tx = el("span");
+      tx.appendChild(el("b", "", T(lbl)));
+      tx.appendChild(el("small", "", T(d)));
+      b.appendChild(tx);
+      b.onclick = () => {
+        draft.permission = id;
+        paintPerm();
+      };
+      seg.appendChild(b);
+    });
+    s4.appendChild(seg);
+    const status = el("div", "cfg-status");
+    status.hidden = true;
+    scroll.appendChild(status);
+    const foot = el("div", "cfg-foot");
+    const test = el("button", "btn btn-ghost", T("Test connection"));
+    test.type = "button";
     const reset = el("button", "btn btn-ghost", T("Reset"));
     reset.type = "button";
-    reset.onclick = () => {
-      endpoint.value = DEFAULTS.endpoint;
-      model.value = DEFAULTS.model;
-      maxTokens.value = String(DEFAULTS.maxTokens);
-      key.value = DEFAULTS.apiKey;
-      confirm.checked = DEFAULTS.confirm;
-    };
     const save = el("button", "btn btn-primary", T("Save"));
     save.type = "button";
-    save.onclick = () => {
-      const parsedMax = parseInt(maxTokens.value, 10);
-      config = {
-        endpoint: endpoint.value.trim() || DEFAULTS.endpoint,
-        model: model.value.trim() || DEFAULTS.model,
-        apiKey: key.value,
-        confirm: confirm.checked,
-        permission: confirm.checked ? "some" : "always",
-        maxTokens: Number.isFinite(parsedMax) && parsedMax > 0 ? Math.min(MAX_TOKENS_LIMIT, parsedMax) : DEFAULTS.maxTokens
+    foot.appendChild(test);
+    foot.appendChild(reset);
+    foot.appendChild(save);
+    box.appendChild(foot);
+    function paintPerm() {
+      seg.querySelectorAll(".cfg-opt").forEach((b) => b.classList.toggle("on", b.dataset.perm === draft.permission));
+    }
+    function paintProv() {
+      grid.innerHTML = "";
+      PROVIDERS.forEach((p) => {
+        const b = el("button", "cfg-card" + (p.id === draft.provider ? " on" : ""));
+        b.type = "button";
+        const ic = el("i", "cfg-pi");
+        ic.style.background = p.color;
+        if (p.id === "custom") ic.innerHTML = ICON.plug;
+        else ic.textContent = p.mark;
+        b.appendChild(ic);
+        const t = el("span");
+        t.appendChild(el("b", "", p.id === "custom" ? T("Custom") : p.name));
+        t.appendChild(el("small", "", T(p.sub)));
+        b.appendChild(t);
+        b.onclick = () => {
+          draft.provider = p.id;
+          if (p.endpoint) {
+            endpoint.value = p.endpoint;
+            model.value = p.model;
+          }
+          if (!p.key && p.id !== "custom") key.value = "";
+          paintProv();
+          paintConn();
+        };
+        grid.appendChild(b);
+      });
+    }
+    function paintConn() {
+      const p = PROVIDERS.find((x) => x.id === draft.provider) || PROVIDERS[PROVIDERS.length - 1];
+      dl.innerHTML = "";
+      p.models.forEach((m) => {
+        const o = document.createElement("option");
+        o.value = m;
+        dl.appendChild(o);
+      });
+      keyBadge.textContent = p.key ? T("Required") : T("Optional");
+      keyBadge.className = "cfg-req" + (p.key ? " req" : "");
+    }
+    function paintTemp() {
+      tempV.textContent = Number(temp.value).toFixed(2);
+    }
+    temp.oninput = paintTemp;
+    function sync() {
+      draft = Object.assign({}, config);
+      draft.provider = providerOf(config).id;
+      draft.temperature = Number.isFinite(Number(config.temperature)) ? Number(config.temperature) : 0.7;
+      endpoint.value = config.endpoint;
+      model.value = config.model;
+      key.value = config.apiKey;
+      key.type = "password";
+      eye.classList.remove("on");
+      temp.value = String(draft.temperature);
+      maxTokens.value = String(config.maxTokens);
+      status.hidden = true;
+      paintTemp();
+      paintProv();
+      paintConn();
+      paintPerm();
+    }
+    function read() {
+      const mt = parseInt(maxTokens.value, 10);
+      const p = PROVIDERS.find((x) => x.id === draft.provider);
+      const perm = draft.permission || "some";
+      return {
+        provider: draft.provider,
+        endpoint: endpoint.value.trim() || (p && p.endpoint) || DEFAULTS.endpoint,
+        model: model.value.trim() || (p && p.model) || DEFAULTS.model,
+        apiKey: key.value.trim(),
+        temperature: Math.min(1.5, Math.max(0, Number(temp.value))),
+        confirm: perm === "some",
+        permission: perm,
+        maxTokens: Number.isFinite(mt) && mt > 0 ? Math.min(MAX_TOKENS_LIMIT, mt) : DEFAULTS.maxTokens
       };
+    }
+    back.onclick = () => openConfig(false);
+    reset.onclick = () => {
+      draft.provider = "firedex";
+      draft.permission = DEFAULTS.permission;
+      endpoint.value = DEFAULTS.endpoint;
+      model.value = DEFAULTS.model;
+      key.value = "";
+      temp.value = "0.7";
+      maxTokens.value = String(DEFAULTS.maxTokens);
+      paintTemp();
+      paintProv();
+      paintConn();
+      paintPerm();
+    };
+    save.onclick = () => {
+      config = read();
       saveConfig(config);
       refreshPermissionButton();
       openConfig(false);
       if (typeof showToast === "function") showToast(T("Saved"));
     };
-    actions.appendChild(reset);
-    actions.appendChild(save);
-    box.appendChild(actions);
-    return { box, endpoint, model, maxTokens, key, confirm };
+    test.onclick = async () => {
+      const prev = config;
+      config = read();
+      status.hidden = false;
+      status.className = "cfg-status";
+      status.textContent = T("Connecting…");
+      test.disabled = true;
+      const t0 = Date.now();
+      try {
+        let got = "";
+        await sendChat([{ role: "user", content: "Responde solo: ok" }], (d) => {
+          got += d;
+        }, { maxTokens: 16, temperature: 0 });
+        status.className = "cfg-status ok";
+        status.textContent = T("Connected") + " \xB7 " + (Date.now() - t0) + " ms";
+      } catch (e) {
+        status.className = "cfg-status bad";
+        status.textContent = String(e && e.message || e).slice(0, 240);
+      } finally {
+        config = prev;
+        test.disabled = false;
+      }
+    };
+    return { box, endpoint, model, maxTokens, key, confirm: { checked: false }, sync };
   }
   const PERM_SHORT = { all: "Todos", some: "Algunos", always: "Siempre" };
   const PERM_LABELS = { all: "Todos", some: "Aceptar algunos", always: "Aceptar siempre" };
@@ -1652,6 +1911,7 @@ Rules:
       maxTokens: cfg.maxTokens,
       key: cfg.key,
       confirm: cfg.confirm,
+      cfgSync: cfg.sync,
       permBtn,
       improve: improveBtn
     };

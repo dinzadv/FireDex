@@ -195,3 +195,62 @@ function openAnimDialog() {
     if (typeof doAct === "function") doAct("open");
   };
 }
+function askLinks(L, got) {
+  if (typeof FDP === "undefined" || !FDP.project) return;
+  const M = FDP.manual = FDP.manual || { tex: false, anim: false };
+  if (M.asked || M.tex && M.anim) return;
+  const explicitTex = L.tex.length === 1 && FDP.texNode === L.tex[0];
+  const explicitAnim = got > 0 && Object.keys(L.anims).length > 0;
+  const askTex = !M.tex && !explicitTex;
+  const askAnim = !M.anim && !explicitAnim && (!L.entity || S.anims.length > 0);
+  if (!askTex && !askAnim) return;
+  const files = treeFiles(FDP.project.root);
+  const pathOf = (id) => {
+    const f = files.find((x) => x.node.id === id);
+    return f ? f.path : "";
+  };
+  let tex = "";
+  if (askTex) {
+    tex = '<div class="sec"><h4>Textura</h4>' + (FDP.texNode ? '<div class="lkrow"><img src="' + FDP.texNode.content + '" alt=""><div><b>' + esc(FDP.texNode.name) + "</b><small>" + esc(pathOf(FDP.texNode.id)) + "</small><em>" + (L.entity ? "El archivo de la entidad no la define con claridad" : "Elegida por el parecido con el nombre del modelo") + "</em></div></div>" : '<div class="lkrow none"><div><b>No se encontró ninguna textura</b><small>Ningún archivo del proyecto la define para este modelo.</small></div></div>') + "</div>";
+  }
+  let an = "";
+  if (askAnim) {
+    const bySrc = {};
+    S.anims.forEach((a) => {
+      const k = a.src ? pathOf(a.src) || "archivo" : "sin archivo";
+      (bySrc[k] = bySrc[k] || []).push(a.name);
+    });
+    const ks = Object.keys(bySrc);
+    an = '<div class="sec"><h4>Animaciones</h4>' + (ks.length ? ks.map((k) => '<div class="lkrow"><div><b>' + esc(k) + "</b><small>" + esc(bySrc[k].slice(0, 6).join(", ")) + (bySrc[k].length > 6 ? " … +" + (bySrc[k].length - 6) : "") + "</small><em>" + (L.entity ? "La entidad no las enlaza" : "Elegidas por el parecido con el nombre del modelo") + "</em></div></div>").join("") : '<div class="lkrow none"><div><b>No se encontraron animaciones</b><small>Ningún archivo las enlaza con este modelo.</small></div></div>') + "</div>";
+  }
+  const found = !!(askTex && FDP.texNode) || ask2(askAnim);
+  function ask2(a) {
+    return a && S.anims.length > 0;
+  }
+  openModal(
+    "¿Son estos los archivos correctos?",
+    '<p class="hint" style="margin:0 0 10px">No pude confirmar con seguridad qué archivos usa este modelo. Revísalo; lo que elijas se guarda en el proyecto.</p>' + tex + an,
+    (askTex ? '<button class="btn" id="lkTex">Cambiar textura</button>' : "") + (askAnim ? '<button class="btn" id="lkAnim">Cambiar animaciones</button>' : "") + '<button class="btn pri" id="lkOk">' + (found ? "Sí, son correctos" : "Seguir sin ellos") + "</button>"
+  );
+  const done = () => {
+    M.asked = true;
+    if (askTex) M.tex = true;
+    if (askAnim) M.anim = true;
+    if (typeof scheduleSave === "function") scheduleSave();
+  };
+  $("#lkOk").onclick = () => {
+    done();
+    closeModal();
+  };
+  const t = $("#lkTex"), a = $("#lkAnim");
+  if (t) t.onclick = () => {
+    M.asked = true;
+    closeModal();
+    openTextureDialog();
+  };
+  if (a) a.onclick = () => {
+    M.asked = true;
+    closeModal();
+    openAnimDialog();
+  };
+}
