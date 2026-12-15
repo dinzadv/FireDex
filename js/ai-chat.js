@@ -72,7 +72,14 @@
       ["Create a new entity with behavior and animations", "Crea una entidad nueva con comportamiento y animaciones"],
       ["Review the project and fix the log errors", "Revisa el proyecto y corrige los errores del registro"],
       ["Explain what the open file does", "Explica qu\u00E9 hace el archivo que tengo abierto"],
-      ["Create an item with a script that does something when used", "Crea un \u00EDtem con un script que haga algo al usarlo"],
+      ["Custom block", "Bloque"],
+      ["New entity", "Entidad"],
+      ["Fix errors", "Corregir errores"],
+      ["Explain file", "Explicar archivo"],
+      ["Texture and loot", "Textura y loot"],
+      ["Behavior and animations", "Comportamiento y animaciones"],
+      ["Review the project log", "Revisa el registro"],
+      ["What the open file does", "Qu\u00E9 hace el archivo abierto"],
       ["Endpoint (OpenAI compatible)", "Endpoint (compatible con OpenAI)"],
       ["Model", "Modelo"],
       ["API key (optional)", "Clave API (opcional)"],
@@ -887,14 +894,16 @@ Rules:
       const welcome = el("div", "chat-welcome");
       welcome.appendChild(pixelLogo());
       const sg = el("div", "chat-sugg");
-      sg.appendChild(el("small", "", T("Try asking")));
       CHIPS.forEach((c) => {
         const b = el("button", "chat-sg");
         b.type = "button";
         b.innerHTML = '<span class="chat-sg-i">' + ICON[c.icon] + "</span>";
-        b.appendChild(el("span", "chat-sg-t", T(c.t)));
+        const tx = el("span", "chat-sg-t");
+        tx.appendChild(el("b", "", T(c.t)));
+        tx.appendChild(el("small", "", T(c.d)));
+        b.appendChild(tx);
         b.onclick = () => {
-          if (!sending) send(T(c.t));
+          if (!sending) send(T(CHIP_PROMPT[c.t]));
         };
         sg.appendChild(b);
       });
@@ -1486,38 +1495,23 @@ Rules:
       if (els && els.input) els.input.focus();
     }
   }
-  const PROVIDERS = [
-    { id: "firedex", name: "FireDex", sub: "Default", color: "#ff6a2b", mark: "F", endpoint: DEFAULTS.endpoint, model: DEFAULTS.model, models: [DEFAULTS.model], key: false },
-    { id: "openai", name: "OpenAI", sub: "Cloud", color: "#10a37f", mark: "O", endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", models: ["gpt-4o-mini", "gpt-4o", "gpt-4.1", "gpt-4.1-mini"], key: true },
-    { id: "anthropic", name: "Anthropic", sub: "Cloud", color: "#d97757", mark: "A", endpoint: "https://api.anthropic.com/v1/chat/completions", model: "claude-sonnet-5-5", models: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"], key: true },
-    { id: "gemini", name: "Gemini", sub: "Cloud", color: "#4285f4", mark: "G", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.0-flash", models: ["gemini-2.0-flash", "gemini-1.5-pro"], key: true },
-    { id: "deepseek", name: "DeepSeek", sub: "Cloud", color: "#4d6bfe", mark: "D", endpoint: "https://api.deepseek.com/chat/completions", model: "deepseek-chat", models: ["deepseek-chat", "deepseek-reasoner"], key: true },
-    { id: "openrouter", name: "OpenRouter", sub: "Cloud", color: "#6467f2", mark: "R", endpoint: "https://openrouter.ai/api/v1/chat/completions", model: "openai/gpt-4o-mini", models: ["openai/gpt-4o-mini", "anthropic/claude-sonnet-4.5", "meta-llama/llama-3.3-70b-instruct"], key: true },
-    { id: "groq", name: "Groq", sub: "Cloud", color: "#f55036", mark: "Q", endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"], key: true },
-    { id: "mistral", name: "Mistral", sub: "Cloud", color: "#fa520f", mark: "M", endpoint: "https://api.mistral.ai/v1/chat/completions", model: "mistral-large-latest", models: ["mistral-large-latest", "codestral-latest"], key: true },
-    { id: "ollama", name: "Ollama", sub: "Local", color: "#8b8b95", mark: "L", endpoint: "http://localhost:11434/v1/chat/completions", model: "llama3.1", models: ["llama3.1", "qwen2.5-coder", "deepseek-coder-v2"], key: false },
-    { id: "lmstudio", name: "LM Studio", sub: "Local", color: "#7c5cff", mark: "S", endpoint: "http://localhost:1234/v1/chat/completions", model: "local-model", models: ["local-model"], key: false },
-    { id: "custom", name: "Personalizada", sub: "OpenAI compatible", color: "#3a3d46", mark: "+", endpoint: "", model: "", models: [], key: false }
-  ];
-  const providerOf = (c) => {
-    if (c.provider) {
-      const f = PROVIDERS.find((p) => p.id === c.provider);
-      if (f) return f;
-    }
-    return PROVIDERS.find((p) => p.endpoint && p.endpoint === c.endpoint) || PROVIDERS[PROVIDERS.length - 1];
-  };
   const CHIPS = [
-    { icon: "cube", t: "Create a custom block with texture and loot" },
-    { icon: "sparkle", t: "Create a new entity with behavior and animations" },
-    { icon: "alert", t: "Review the project and fix the log errors" },
-    { icon: "file", t: "Explain what the open file does" },
-    { icon: "bulb", t: "Create an item with a script that does something when used" }
+    { icon: "cube", t: "Custom block", d: "Texture and loot" },
+    { icon: "sparkle", t: "New entity", d: "Behavior and animations" },
+    { icon: "alert", t: "Fix errors", d: "Review the project log" },
+    { icon: "file", t: "Explain file", d: "What the open file does" }
   ];
+  const CHIP_PROMPT = {
+    "Custom block": "Create a custom block with texture and loot",
+    "New entity": "Create a new entity with behavior and animations",
+    "Fix errors": "Review the project and fix the log errors",
+    "Explain file": "Explain what the open file does"
+  };
+
   ICON.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>';
   ICON.back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>';
   ICON.eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   ICON.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  ICON.plug = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"/></svg>';
   function openConfig(show) {
     if (!els || !els.cfg) return;
     els.cfg.hidden = !show;
@@ -1528,7 +1522,6 @@ Rules:
     const box = el("div", "chat-cfg");
     box.hidden = true;
     let draft = Object.assign({}, config);
-    draft.provider = providerOf(config).id;
     draft.temperature = Number.isFinite(Number(config.temperature)) ? Number(config.temperature) : 0.7;
     const top = el("div", "cfg-top");
     const back = el("button", "chat-ibtn");
@@ -1552,10 +1545,7 @@ Rules:
       scroll.appendChild(w);
       return w;
     };
-    const s1 = sec("Provider", "Any OpenAI-compatible API works");
-    const grid = el("div", "cfg-prov");
-    s1.appendChild(grid);
-    const s2 = sec("Connection");
+    const s2 = sec("Connection", "Any OpenAI-compatible API works");
     const field = (parent, label, input, hint) => {
       const r = el("label", "chat-field");
       r.appendChild(el("span", "", T(label)));
@@ -1574,10 +1564,7 @@ Rules:
     model.type = "text";
     model.autocomplete = "off";
     model.spellcheck = false;
-    model.setAttribute("list", "cfgModels");
-    const dl = document.createElement("datalist");
-    dl.id = "cfgModels";
-    field(s2, "Model", model).appendChild(dl);
+    field(s2, "Model", model);
     const keyWrap = el("div", "cfg-key");
     const key = document.createElement("input");
     key.type = "password";
@@ -1595,7 +1582,7 @@ Rules:
     keyWrap.appendChild(key);
     keyWrap.appendChild(eye);
     const keyRow = field(s2, "API key", keyWrap, "Stays in this browser. Only sent to the endpoint through the server proxy.");
-    const keyBadge = el("i", "cfg-req");
+    const keyBadge = el("i", "cfg-req", T("Optional"));
     keyRow.firstChild.appendChild(keyBadge);
     const s3 = sec("Generation");
     const tempRow = el("div", "cfg-range");
@@ -1666,51 +1653,12 @@ Rules:
     function paintPerm() {
       seg.querySelectorAll(".cfg-opt").forEach((b) => b.classList.toggle("on", b.dataset.perm === draft.permission));
     }
-    function paintProv() {
-      grid.innerHTML = "";
-      PROVIDERS.forEach((p) => {
-        const b = el("button", "cfg-card" + (p.id === draft.provider ? " on" : ""));
-        b.type = "button";
-        const ic = el("i", "cfg-pi");
-        ic.style.background = p.color;
-        if (p.id === "custom") ic.innerHTML = ICON.plug;
-        else ic.textContent = p.mark;
-        b.appendChild(ic);
-        const t = el("span");
-        t.appendChild(el("b", "", p.id === "custom" ? T("Custom") : p.name));
-        t.appendChild(el("small", "", T(p.sub)));
-        b.appendChild(t);
-        b.onclick = () => {
-          draft.provider = p.id;
-          if (p.endpoint) {
-            endpoint.value = p.endpoint;
-            model.value = p.model;
-          }
-          if (!p.key && p.id !== "custom") key.value = "";
-          paintProv();
-          paintConn();
-        };
-        grid.appendChild(b);
-      });
-    }
-    function paintConn() {
-      const p = PROVIDERS.find((x) => x.id === draft.provider) || PROVIDERS[PROVIDERS.length - 1];
-      dl.innerHTML = "";
-      p.models.forEach((m) => {
-        const o = document.createElement("option");
-        o.value = m;
-        dl.appendChild(o);
-      });
-      keyBadge.textContent = p.key ? T("Required") : T("Optional");
-      keyBadge.className = "cfg-req" + (p.key ? " req" : "");
-    }
     function paintTemp() {
       tempV.textContent = Number(temp.value).toFixed(2);
     }
     temp.oninput = paintTemp;
     function sync() {
       draft = Object.assign({}, config);
-      draft.provider = providerOf(config).id;
       draft.temperature = Number.isFinite(Number(config.temperature)) ? Number(config.temperature) : 0.7;
       endpoint.value = config.endpoint;
       model.value = config.model;
@@ -1721,18 +1669,14 @@ Rules:
       maxTokens.value = String(config.maxTokens);
       status.hidden = true;
       paintTemp();
-      paintProv();
-      paintConn();
       paintPerm();
     }
     function read() {
       const mt = parseInt(maxTokens.value, 10);
-      const p = PROVIDERS.find((x) => x.id === draft.provider);
       const perm = draft.permission || "some";
       return {
-        provider: draft.provider,
-        endpoint: endpoint.value.trim() || (p && p.endpoint) || DEFAULTS.endpoint,
-        model: model.value.trim() || (p && p.model) || DEFAULTS.model,
+        endpoint: endpoint.value.trim() || DEFAULTS.endpoint,
+        model: model.value.trim() || DEFAULTS.model,
         apiKey: key.value.trim(),
         temperature: Math.min(1.5, Math.max(0, Number(temp.value))),
         confirm: perm === "some",
@@ -1742,7 +1686,6 @@ Rules:
     }
     back.onclick = () => openConfig(false);
     reset.onclick = () => {
-      draft.provider = "firedex";
       draft.permission = DEFAULTS.permission;
       endpoint.value = DEFAULTS.endpoint;
       model.value = DEFAULTS.model;
@@ -1750,8 +1693,6 @@ Rules:
       temp.value = "0.7";
       maxTokens.value = String(DEFAULTS.maxTokens);
       paintTemp();
-      paintProv();
-      paintConn();
       paintPerm();
     };
     save.onclick = () => {

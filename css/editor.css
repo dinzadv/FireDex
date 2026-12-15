@@ -3422,3 +3422,10 @@ body.side-dragging { user-select: none; cursor: col-resize; }
 .chat-sg:hover{border-color:#4c8dff;background:rgba(76,141,255,.08)}
 .chat-sg-i{display:flex;color:#4c8dff;flex:none}
 .chat-sg-i svg{width:17px;height:17px}
+.chat-sugg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px;width:100%;max-width:420px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.chat-sg{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;padding:13px;min-width:0;min-height:96px;box-sizing:border-box}
+.chat-sg-i{width:32px;height:32px;border-radius:10px;background:rgba(76,141,255,.14);align-items:center;justify-content:center}
+.chat-sg-t{min-width:0;display:block;width:100%}
+.chat-sg-t b{display:block;font-size:13px;font-weight:600;color:var(--chat-text)}
+.chat-sg-t small{display:block;font-size:11px;line-height:1.35;color:var(--chat-mut);margin-top:2px}
+.chat-welcome{box-sizing:border-box;max-width:100%;overflow:hidden}

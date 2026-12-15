@@ -377,8 +377,15 @@ function renderEditor() {
   if (m.isBinary) {
     curNode = null;
     hist = null;
-    showOther('<div class="ed-empty">' + fileIconHtml(n, "xl") + "<h3>" + escapeHtml(n.name) + "</h3><p>Archivo binario (" + escapeHtml(m.kind) + ') \xB7 no se puede editar como texto.</p><div class="ed-empty-btns"><button class="ed-chip acc" id="dlBin">' + ICONS.download + " Descargar</button></div></div>");
+    showOther('<div class="ed-empty">' + fileIconHtml(n, "xl") + "<h3>" + escapeHtml(n.name) + "</h3><p>Archivo binario (" + escapeHtml(m.kind) + ') \xB7 no se puede editar como texto.</p><div class="ed-empty-btns">' + (/\.mcstructure$/i.test(n.name) ? '<button class="ed-chip acc" id="stOpen3d">' + ICONS.syntaxIcon + " Ver en 3D</button>" : "") + '<button class="ed-chip' + (/\.mcstructure$/i.test(n.name) ? "" : " acc") + '" id="dlBin">' + ICONS.download + " Descargar</button></div></div>");
     $("#dlBin").onclick = () => downloadFile(n.id);
+    const o3 = $("#stOpen3d");
+    if (o3) o3.onclick = () => {
+      const go = () => {
+        location.href = FD_URL("structures/?id=") + encodeURIComponent(state.id) + "&file=" + encodeURIComponent(n.id);
+      };
+      saveState().then(go, go);
+    };
     renderChrome();
     return;
   }

@@ -6,6 +6,20 @@
   const T = (s) => window.FD_I18N ? FD_I18N.t(s) : s;
   const MAXAXIS = 512, MAXVOL = 1 << 24, ITEM_RAW = "https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/textures/items/";
   if (window.FD_I18N) FD_I18N.add([
+    ["2D plan view", "Vista de plano 2D"],
+    ["3D view", "Vista 3D"],
+    ["Could not read that .mcstructure", "No se pudo leer ese .mcstructure"],
+    ["Edit", "Editar"],
+    ["File", "Archivo"],
+    ["Import .mcstructure\u2026", "Importar .mcstructure\u2026"],
+    ["More", "M\u00e1s"],
+    ["Open from project\u2026", "Abrir del proyecto\u2026"],
+    ["Open structure", "Abrir estructura"],
+    ["Structure loaded: {0}", "Estructura cargada: {0}"],
+    ["That structure is larger than 256 blocks on one side", "Esa estructura supera los 256 bloques por lado"],
+    ["This project has no .mcstructure files yet.", "Este proyecto a\u00fan no tiene archivos .mcstructure."],
+    ["Transform", "Transformar"],
+    ["View", "Vista"],
     ["Structures", "Estructuras"],
     ["Build structures of any size and add them to your addon as .mcstructure files, with chests, loot and every Minecraft block.", "Construye estructuras de cualquier tama\xF1o y a\xF1\xE1delas a tu addon como .mcstructure, con cofres, loot y todos los bloques de Minecraft."],
     ["Structure name", "Nombre de la estructura"],
@@ -558,6 +572,196 @@
   }
   let S = null, DRAFT = null, root = null, cv = null, pvc = null, ctx = null;
   const HOT0 = ["stone", "oak_planks", "cobblestone", "glass", "oak_log", "brick_block", "white_wool", "glowstone", "chest"];
+  function readNbt(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), td = new TextDecoder();
+    let p = 0;
+    const str = () => {
+      const n = dv.getUint16(p, true);
+      p += 2;
+      const r = td.decode(bytes.subarray(p, p + n));
+      p += n;
+      return r;
+    };
+    const val = (t) => {
+      switch (t) {
+        case 1: return dv.getInt8(p++);
+        case 2: { const v = dv.getInt16(p, true); p += 2; return v; }
+        case 3: { const v = dv.getInt32(p, true); p += 4; return v; }
+        case 4: { p += 8; return 0; }
+        case 5: { const v = dv.getFloat32(p, true); p += 4; return v; }
+        case 6: { const v = dv.getFloat64(p, true); p += 8; return v; }
+        case 7: { const n = dv.getInt32(p, true); p += 4; const a = bytes.subarray(p, p + n); p += n; return a; }
+        case 8: return str();
+        case 9: {
+          const it = dv.getUint8(p++), n = dv.getInt32(p, true);
+          p += 4;
+          if (it === 3) {
+            const a = new Int32Array(n);
+            for (let i = 0; i < n; i++, p += 4) a[i] = dv.getInt32(p, true);
+            return a;
+          }
+          const a = [];
+          for (let i = 0; i < n; i++) a.push(val(it));
+          return a;
+        }
+        case 10: {
+          const o = {};
+          for (;;) {
+            const t2 = dv.getUint8(p++);
+            if (!t2) break;
+            const k = str();
+            o[k] = val(t2);
+          }
+          return o;
+        }
+        case 11: { const n = dv.getInt32(p, true); p += 4; const a = new Int32Array(n); for (let i = 0; i < n; i++, p += 4) a[i] = dv.getInt32(p, true); return a; }
+        case 12: { const n = dv.getInt32(p, true); p += 4 + n * 8; return null; }
+        default: throw new Error("nbt");
+      }
+    };
+    const t = dv.getUint8(p++);
+    if (t !== 10) throw new Error("nbt");
+    str();
+    return val(10);
+  }
+  function parseStructure(bytes, name) {
+    const r = readNbt(bytes);
+    const size = r.size, st = r.structure;
+    if (!size || !st || !st.block_indices || !st.palette) throw new Error("nbt");
+    const [sx, sy, sz] = size;
+    if (sx < 1 || sy < 1 || sz < 1 || sx > 256 || sy > 256 || sz > 256) throw new Error("size");
+    const total = sx * sy * sz;
+    const pal0 = (st.palette.default || st.palette[Object.keys(st.palette)[0]] || {}).block_palette || [];
+    const idx = st.block_indices[0];
+    if (!idx || idx.length < total) throw new Error("nbt");
+    const NS = newState();
+    NS.name = name || "my_structure";
+    NS.sx = sx;
+    NS.sy = sy;
+    NS.sz = sz;
+    NS.grid = new Uint16Array(total);
+    S = NS;
+    const map = pal0.map((e) => {
+      const base = full(e.name || "minecraft:air");
+      return base === "minecraft:air" ? 0 : palIdx(fmt(base, normStates(base, e.states || {})));
+    });
+    for (let i = 0; i < total; i++) {
+      const v = idx[i];
+      NS.grid[i] = v >= 0 && v < map.length ? map[v] : 0;
+    }
+    const bpd = (st.palette.default || {}).block_position_data || {};
+    Object.keys(bpd).forEach((k) => {
+      const be = bpd[k] && bpd[k].block_entity_data;
+      if (!be) return;
+      const n = +k, z = n % sz, y = Math.floor(n / sz) % sy, x = Math.floor(n / (sz * sy));
+      const kind = D.containerOf(NS.pal[NS.grid[(x * sy + y) * sz + z]] || "");
+      if (!kind) return;
+      const c = newChest();
+      c.name = be.CustomName || "";
+      const items = {};
+      let any = false;
+      (be.Items || []).forEach((it) => {
+        if (!it || !it.Name) return;
+        items[it.Slot | 0] = { id: String(it.Name).replace(/^minecraft:/, ""), n: it.Count || 1 };
+        any = true;
+      });
+      if (any) {
+        c.mode = "items";
+        c.items = items;
+      }
+      NS.chests.set(x + "," + y + "," + z, c);
+    });
+    NS.layer = 0;
+    NS.mode3 = true;
+    NS.tool = "pencil";
+    return NS;
+  }
+  function normStates(base, st) {
+    const out = {};
+    Object.keys(st).forEach((k) => {
+      let v = st[k];
+      if (typeof v === "number" && /_bit$/.test(k) && (v === 0 || v === 1)) v = v === 1;
+      out[k] = v;
+    });
+    return out;
+  }
+  function reloadWith(NS, msg) {
+    const prevFolder = S && S.folder;
+    S = NS;
+    if (!S.folder) S.folder = prevFolder;
+    const r = root;
+    unbind();
+    root = r;
+    build();
+    const nm = $("#stName");
+    if (nm) nm.value = S.name;
+    if (window.FD_S3) FD_S3.show(true);
+    if (msg) toast(msg);
+  }
+  function bytesOfNode(n) {
+    const c = n.content || "";
+    const i = c.indexOf("base64,");
+    const bin = atob(i >= 0 ? c.slice(i + 7) : c);
+    const out = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) out[k] = bin.charCodeAt(k);
+    return out;
+  }
+  function projectStructures() {
+    const out = [];
+    try {
+      const packs = U.findPacks();
+      [packs.bp, packs.rp].forEach((pk) => {
+        if (!pk) return;
+        walkFiles(pk.folder, (f) => {
+          if (/\.mcstructure$/i.test(f.name)) out.push(f);
+        });
+      });
+    } catch (e) {
+    }
+    return out;
+  }
+  function openNode(f) {
+    try {
+      const NS = parseStructure(bytesOfNode(f), f.name.replace(/\.mcstructure$/i, ""));
+      reloadWith(NS, T("Structure loaded: {0}").replace("{0}", f.name));
+    } catch (e) {
+      toast(e && e.message === "size" ? T("That structure is larger than 256 blocks on one side") : T("Could not read that .mcstructure"));
+    }
+  }
+  function openProject() {
+    const list = projectStructures();
+    popDialog(`<div class="st-dh"><b>${T("Open structure")}</b></div>` + (list.length ? `<div class="st-flist">${list.map((f, i) => `<button class="st-fitem" data-pick="${i}">${ico("cube", 18)}<span><b>${esc(f.name)}</b></span></button>`).join("")}</div>` : `<p class="st-muted">${T("This project has no .mcstructure files yet.")}</p>`) + `<div class="st-dact"><button class="st-btn" data-x="cancel">${T("Cancel")}</button></div>`, null);
+    const pop = $("#stPop");
+    pop.onclick = (e) => {
+      const b = e.target.closest("[data-pick]");
+      if (b) {
+        pop.hidden = true;
+        pop.innerHTML = "";
+        pop.onclick = null;
+        openNode(list[+b.dataset.pick]);
+      } else if (e.target.closest("[data-x]") || e.target === pop) {
+        pop.hidden = true;
+        pop.innerHTML = "";
+        pop.onclick = null;
+      }
+    };
+  }
+  function importFile() {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".mcstructure,application/octet-stream";
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        const NS = parseStructure(new Uint8Array(await f.arrayBuffer()), f.name.replace(/\.mcstructure$/i, ""));
+        reloadWith(NS, T("Structure loaded: {0}").replace("{0}", f.name));
+      } catch (e) {
+        toast(e && e.message === "size" ? T("That structure is larger than 256 blocks on one side") : T("Could not read that .mcstructure"));
+      }
+    };
+    inp.click();
+  }
   function newState() {
     const s = {
       name: "my_structure",
@@ -898,7 +1102,21 @@
     minus: '<path d="M5 12h14"/>',
     fit: '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
-    rot: '<path d="M20 11A8 8 0 1 0 18.6 16"/><path d="M20 5v6h-6"/>'
+    rot: '<path d="M20 11A8 8 0 1 0 18.6 16"/><path d="M20 5v6h-6"/>',
+    open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',
+    import: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/>',
+    rename: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3ZM14 8l3 3"/>',
+    resize: '<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>',
+    flipx: '<path d="M12 4v16M8 8 3 12l5 4V8ZM16 8l5 4-5 4V8Z"/>',
+    flipz: '<path d="M4 12h16M8 8 12 3l4 5H8ZM8 16l4 5 4-5H8Z"/>',
+    replace: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    trim: '<path d="M7 3v14h14M3 7h14v14"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    view2d: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',
+    view3d: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+    loot: '<rect x="4" y="9" width="16" height="10" rx="1.2"/><path d="M4 13h16M6 9V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/>',
+    export: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19h14"/>',
+    blocks: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>'
   };
   const PXN = { pencil: "edit", fill: "paint-bucket", undo: "undo", redo: "redo", menu: "menu", plus: "plus", minus: "minus", x: "close", eye: "eye", dots: "more-horizontal", paste: "clipboard", rot: "reload", cube: "cube" };
   const ico = (k, w) => `<svg${PXN[k] ? ' data-px="' + PXN[k] + '"' : ""} viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
@@ -990,6 +1208,14 @@
       root = el.querySelector("#stRoot");
       build();
     });
+    const fid = window.FD_PAGE_MODE && new URLSearchParams(location.search).get("file");
+    if (fid) setTimeout(() => {
+      let found = null;
+      if (typeof state !== "undefined" && state && state.root) walkFiles(state.root, (f) => {
+        if (f.id === fid) found = f;
+      });
+      if (found && /\.mcstructure$/i.test(found.name) && root) openNode(found);
+    }, 120);
   }
   function closeTool(back) {
     DRAFT = countBlocks() ? S : null;
@@ -1011,16 +1237,20 @@
   <button class="st-chip" id="stSize" title="${T("Resize structure")}"><b id="stSizeTxt"></b></button>
   <span class="st-stat" id="stStat"></span>
   <span class="st-sp"></span>
-  <button class="st-btn st-v3" id="stView3" title="${T("Toggle 2D / 3D view")} (V)">${ico("eye", 18)}<b id="stView3Lbl">3D</b></button>
+  <div class="st-seg" id="stView3" role="group" aria-label="${T("View")}"><button data-v="2d" title="${T("2D plan view")}">${ico("view2d", 16)}<span>2D</span></button><button data-v="3d" title="${T("3D view")} (V)">${ico("view3d", 16)}<span>3D</span></button></div>
   <button class="st-ib" id="stUndo" title="${T("Undo")} (Ctrl+Z)">${ico("undo")}</button><button class="st-ib" id="stRedo" title="${T("Redo")} (Ctrl+Y)">${ico("redo")}</button>
   <button class="st-ib st-dots" id="stDots" title="${T("More")}">${ico("dots", 18)}</button>
   <div class="st-menuwrap"><button class="st-btn" id="stMenu">${ico("menu", 16)}<span>${T("Structure")}</span></button><div class="st-menu" id="stMenuList" hidden>
-    <button data-m="resize">${T("Resize\u2026")}</button><button data-m="mx">${T("Mirror structure X")}</button><button data-m="mz">${T("Mirror structure Z")}</button><button data-m="rot">${T("Rotate 90\xB0")}</button>
-    <button data-m="replace">${T("Replace block\u2026")}</button><button data-m="trim">${T("Trim to content")}</button><button data-m="clear" class="danger">${T("Clear everything")}</button></div></div>
+    <div class="st-mh">${T("File")}</div>
+    <button data-m="openproj">${ico("open", 16)}${T("Open from project\u2026")}</button><button data-m="importfile">${ico("import", 16)}${T("Import .mcstructure\u2026")}</button><button data-m="rename">${ico("rename", 16)}${T("Rename")}</button>
+    <div class="st-mh">${T("Transform")}</div>
+    <button data-m="resize">${ico("resize", 16)}${T("Resize\u2026")}</button><button data-m="mx">${ico("flipx", 16)}${T("Mirror structure X")}</button><button data-m="mz">${ico("flipz", 16)}${T("Mirror structure Z")}</button><button data-m="rot">${ico("rot", 16)}${T("Rotate 90\xB0")}</button>
+    <div class="st-mh">${T("Edit")}</div>
+    <button data-m="replace">${ico("replace", 16)}${T("Replace block\u2026")}</button><button data-m="trim">${ico("trim", 16)}${T("Trim to content")}</button><button data-m="clear" class="danger">${ico("trash", 16)}${T("Clear everything")}</button></div></div>
   <button class="st-btn primary" id="stGo">${T("Create structure")}</button>
 </header>
 <div class="st-body">
-  <nav class="st-tools" id="stTools">${TOOLS.map((t) => `<button class="st-tl" data-tool="${t[0]}" title="${T(t[1])} (${t[2]})">${ico(t[0], 20)}<span>${T(t[1])}</span></button>`).join("")}</nav>
+  <nav class="st-tools" id="stTools">${TOOLS.map((t) => (t[0] === "line" || t[0] === "select" ? '<i class="st-tsep"></i>' : "") + `<button class="st-tl" data-tool="${t[0]}" title="${T(t[1])} (${t[2]})">${ico(t[0], 20)}<span>${T(t[1])}</span></button>`).join("")}</nav>
   <section class="st-stage">
     <div class="st-opts" id="stOpts"></div>
     <div class="st-view" id="stView"><canvas id="stCv"></canvas>
@@ -1032,7 +1262,7 @@
   </section>
   <aside class="st-side" id="stSide" data-tab="${S.tab}">
     <div class="st-prev"><div class="st-prevbar"><b>${T("3D")}</b><label class="st-sw"><input type="checkbox" id="stCut"><span>${T("Cut at current layer")}</span></label><button class="st-ib sm" id="stRot" title="${T("Rotate view")}">${ico("rot", 16)}</button></div><canvas id="stPv" width="360" height="220"></canvas></div>
-    <div class="st-tabs" id="stTabs"><button class="st-ib st-sheetx" id="stSheetX" title="${T("Close")}">${ico("x", 16)}</button><button data-tab="blocks">${T("Blocks")}</button><button data-tab="loot">${T("Loot")}<i id="stLootN"></i></button><button data-tab="prev" class="mob">${T("3D")}</button><button data-tab="export">${T("Export")}</button></div>
+    <div class="st-tabs" id="stTabs"><button class="st-ib st-sheetx" id="stSheetX" title="${T("Close")}">${ico("x", 16)}</button><button data-tab="blocks">${ico("blocks", 15)}${T("Blocks")}</button><button data-tab="loot">${ico("loot", 15)}${T("Loot")}<i id="stLootN"></i></button><button data-tab="prev" class="mob">${ico("view3d", 15)}${T("3D")}</button><button data-tab="export">${ico("export", 15)}${T("Export")}</button></div>
     <div class="st-pan" data-pan="blocks" id="stPanBlocks"></div>
     <div class="st-pan" data-pan="loot" id="stPanLoot"></div>
     <div class="st-pan" data-pan="export" id="stPanExport"></div>
@@ -1067,9 +1297,13 @@
     syncViewBtn();
   }
   function syncViewBtn() {
-    const l = $("#stView3Lbl");
-    if (l) l.textContent = S.mode3 ? "2D" : "3D";
+    const g = $("#stView3");
+    if (g) g.querySelectorAll("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === (S.mode3 ? "3d" : "2d")));
     if (root) root.dataset.view = S.mode3 ? "3d" : "2d";
+  }
+  function setView(v3) {
+    if (!!S.mode3 === !!v3) return;
+    toggleView();
   }
   function toggleView() {
     S.mode3 = !S.mode3;
@@ -1081,7 +1315,7 @@
     }
   }
   function moreSheet() {
-    const items = [["rename", "Rename structure"], ["resize", "Resize\u2026"], ["mx", "Mirror structure X"], ["mz", "Mirror structure Z"], ["rot", "Rotate 90\xB0"], ["replace", "Replace block\u2026"], ["trim", "Trim to content"], ["loot", "Loot"], ["export", "Export"], ["clear", "Clear everything"], ["create", "Create structure"]];
+    const items = [["openproj", "Open from project\u2026"], ["importfile", "Import .mcstructure\u2026"], ["rename", "Rename structure"], ["resize", "Resize\u2026"], ["mx", "Mirror structure X"], ["mz", "Mirror structure Z"], ["rot", "Rotate 90\xB0"], ["replace", "Replace block\u2026"], ["trim", "Trim to content"], ["loot", "Loot"], ["export", "Export"], ["clear", "Clear everything"], ["create", "Create structure"]];
     popDialog(`<div class="st-dh"><b>${T("Structure")}</b></div><div class="st-more">${items.map((m) => `<button class="st-btn${m[0] === "create" ? " primary" : ""}${m[0] === "clear" ? " danger" : ""}" data-more="${m[0]}">${T(m[1])}</button>`).join("")}</div>`, () => true);
   }
   function moreClick(e) {
@@ -1127,7 +1361,8 @@
     const o = $("#stOpts");
     if (!o) return;
     const t = S.tool;
-    let h = "";
+    const tl = TOOLS.find((x) => x[0] === t);
+    let h = tl ? `<span class="st-ot">${ico(t, 16)}<b>${T(tl[1])}</b></span>` : "";
     const num = (id, label, v, mn, mx) => `<label class="st-o"><span>${T(label)}</span><input type="number" id="${id}" min="${mn}" max="${mx}" value="${v}"></label>`;
     const chk = (id, label, v) => `<label class="st-o chk"><input type="checkbox" id="${id}" ${v ? "checked" : ""}><span>${T(label)}</span></label>`;
     if (t === "pencil" || t === "eraser") h += num("stBrush", "Brush", S.brush, 1, 9);
@@ -1320,7 +1555,21 @@
       const e = tex ? tx(baseOf(s)) : null;
       g.globalAlpha = a;
       const ic = tex && MC && e && e.done && MC.shapeOf(e.id) !== "cube" && /^(chest|cross)$/.test(MC.shapeOf(e.id)) ? MC.icon(baseOf(s), s) : null;
-      if (ic && ic.canvas) g.drawImage(ic.canvas, px, py, ceil(z), ceil(z));
+      const shp = tex && MC ? MC.shapeOf(shortName(s)) : "cube";
+      const thin = /^(door|trapdoor|fence|pane|torch|ladder|plate|button|gate|post)$/.test(shp) ? MC.model(baseOf(s), s) : null;
+      if (thin && thin.faces && thin.faces.length) {
+        g.fillStyle = "rgba(0,0,0,.28)";
+        g.fillRect(px, py, ceil(z), ceil(z));
+        thin.faces.forEach((f) => {
+          if (f.n[1] <= 0) return;
+          const rx = px + f.o[0] * z, rz = py + f.o[2] * z, rw = Math.abs(f.u[0] + f.v[0]) * z, rh = Math.abs(f.u[2] + f.v[2]) * z;
+          if (f.img) g.drawImage(f.img, f.rect[0], f.rect[1], f.rect[2], f.rect[3], rx, rz, Math.max(1, rw), Math.max(1, rh));
+          else if (f.col) {
+            g.fillStyle = "rgb(" + f.col[0] + "," + f.col[1] + "," + f.col[2] + ")";
+            g.fillRect(rx, rz, Math.max(1, rw), Math.max(1, rh));
+          }
+        });
+      } else if (ic && ic.canvas) g.drawImage(ic.canvas, px, py, ceil(z), ceil(z));
       else if (e && (e.tile || e.img)) {
         const t = e.tile || e.img;
         const tw = t.width || Math.min(t.naturalWidth, t.naturalHeight);
@@ -2396,7 +2645,10 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
     $("#stName").onchange = renderExport;
     $("#stGo").onclick = create;
     $("#stSize").onclick = resizeDialog;
-    $("#stView3").onclick = toggleView;
+    $("#stView3").onclick = (e) => {
+      const b = e.target.closest("[data-v]");
+      if (b) setView(b.dataset.v === "3d");
+    };
     $("#stPop").addEventListener("click", moreClick);
     $("#stDots").onclick = moreSheet;
     $("#stSheetBtn").onclick = () => {
@@ -2442,7 +2694,16 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       if (!b) return;
       ml.hidden = true;
       const m = b.dataset.m;
-      if (m === "resize") resizeDialog();
+      if (m === "openproj") openProject();
+      else if (m === "importfile") importFile();
+      else if (m === "rename") {
+        const n = prompt(T("Structure name"), S.name);
+        if (n !== null && n.trim()) {
+          S.name = n.trim();
+          $("#stName").value = S.name;
+          renderExport();
+        }
+      } else if (m === "resize") resizeDialog();
       else if (m === "replace") replaceDialog();
       else if (m === "trim") trim();
       else if (m === "clear") {
@@ -2707,7 +2968,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
   window.FD_STRUCT_API = API;
   window.FD_STRUCT = { buildPiece, NB, D: () => D, get state() {
     return S;
-  }, _test: { palIdx: (s) => palIdx(s), xfState } };
+  }, _test: { palIdx: (s) => palIdx(s), xfState, parseStructure, bytesOfNode, openNode } };
   TOOLBOX_TOOLS.push({
     id: "structures",
     name: "Structures",

@@ -68,6 +68,20 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   const P2 = new Float32Array(8);
+  function colQuad(g, o, u, v, c, shade) {
+    proj(o[0], o[1], o[2], P2, 0);
+    proj(o[0] + u[0], o[1] + u[1], o[2] + u[2], P2, 2);
+    proj(o[0] + u[0] + v[0], o[1] + u[1] + v[1], o[2] + u[2] + v[2], P2, 4);
+    proj(o[0] + v[0], o[1] + v[1], o[2] + v[2], P2, 6);
+    g.fillStyle = "rgb(" + (c[0] * shade | 0) + "," + (c[1] * shade | 0) + "," + (c[2] * shade | 0) + ")";
+    g.beginPath();
+    g.moveTo(P2[0], P2[1]);
+    g.lineTo(P2[2], P2[3]);
+    g.lineTo(P2[4], P2[5]);
+    g.lineTo(P2[6], P2[7]);
+    g.closePath();
+    g.fill();
+  }
   function draw() {
     raf = 0;
     if (!on || !cv || !A || !A.S) return;
@@ -154,7 +168,8 @@
             mod.faces.forEach((f) => {
               if (f.n[0] * gx + f.n[1] * gy + f.n[2] * gz >= 0) return;
               if (f.edge && opq[cell(x + f.n[0], y + f.n[1], z + f.n[2])]) return;
-              texQuad(g, dpr, [x + f.o[0], y + f.o[1], z + f.o[2]], f.u, f.v, f.img, f.rect, f.shade);
+              if (f.img) texQuad(g, dpr, [x + f.o[0], y + f.o[1], z + f.o[2]], f.u, f.v, f.img, f.rect, f.shade);
+              else if (f.col) colQuad(g, [x + f.o[0], y + f.o[1], z + f.o[2]], f.u, f.v, f.col, f.shade);
             });
             void ob;
           }

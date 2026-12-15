@@ -324,6 +324,7 @@ function importAnimJSON(j, quiet, only, srcId) {
     S.time = 0;
     commit();
     refreshAll();
+    if (!quiet && S.mode !== "animate") setMode("animate");
   }
   const molang = FDP.molang, baked = FDP.molangBaked || 0;
   FDP.molang = 0;
@@ -733,6 +734,12 @@ async function openGeoNode(node) {
   refreshAll();
   FDP.dirty = false;
   setSaveState("Guardado", false);
+  if (S.anims.length) {
+    S.curAnim = S.anims[0].id;
+    S.time = 0;
+    setMode("animate");
+    if (!S.playing) togglePlay();
+  }
   setTimeout(() => askLinks(L, got), 500);
 }
 function animLinksNow() {
@@ -932,7 +939,7 @@ async function boot() {
     if (!restored) loadTemplate("humano", "replace");
     FDP.geoId = FDP.geoId || "geometry." + fileBase();
   }
-  setMode("edit");
+  if (S.mode !== "animate") setMode("edit");
   renderNav();
   refreshAll();
   frameAll();

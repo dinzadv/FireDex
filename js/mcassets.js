@@ -233,6 +233,16 @@
     if (/_slab$/.test(id) && !/double/.test(id)) return "slab";
     if (/_stairs$/.test(id)) return "stairs";
     if (/(^|_)carpet$/.test(id)) return "carpet";
+    if (/trapdoor$/.test(id)) return "trapdoor";
+    if (/(^|_)door$/.test(id)) return "door";
+    if (/fence_gate$/.test(id)) return "gate";
+    if (/(^|_)fence$/.test(id)) return "fence";
+    if (/(^|_)wall$/.test(id)) return "post";
+    if (/glass_pane$|^iron_bars$|_pane$/.test(id)) return "pane";
+    if (/(^|_)torch$/.test(id)) return "torch";
+    if (/^ladder$/.test(id)) return "ladder";
+    if (/pressure_plate$/.test(id)) return "plate";
+    if (/_button$|^stone_button$|^wooden_button$/.test(id)) return "button";
     if (id === "snow_layer") return "snow";
     if (CROSS.test(id)) return "cross";
     return "cube";
@@ -290,8 +300,8 @@
     const out = [];
     F6.forEach((dir) => {
       const f = faces[dir], t = f && f.tile;
-      if (!t) return;
-      const C = CUBE[dir], a = axisOf(C.n), s = t.width || t.naturalWidth;
+      if (!t && !(f && f.col)) return;
+      const C = CUBE[dir], a = axisOf(C.n), s = t ? t.width || t.naturalWidth : 1;
       const plane = C.n[a] > 0 ? box.to[a] : box.from[a];
       const c1 = [box.from[0], box.from[1], box.from[2]], c2 = [box.to[0], box.to[1], box.to[2]];
       c1[a] = c2[a] = plane;
@@ -301,7 +311,7 @@
       if (u1 - u0 < 1e-6 || v1 - v0 < 1e-6) return;
       const o = [C.o[0] + C.u[0] * u0 + C.v[0] * v0, C.o[1] + C.u[1] * u0 + C.v[1] * v0, C.o[2] + C.u[2] * u0 + C.v[2] * v0];
       o[a] = plane;
-      out.push({ n: C.n, o, u: [C.u[0] * (u1 - u0), C.u[1] * (u1 - u0), C.u[2] * (u1 - u0)], v: [C.v[0] * (v1 - v0), C.v[1] * (v1 - v0), C.v[2] * (v1 - v0)], img: t, rect: [u0 * s, v0 * s, (u1 - u0) * s, (v1 - v0) * s], shade: SHADE_DIR[dir], edge: edgeOf(o, C.n) });
+      out.push({ n: C.n, o, u: [C.u[0] * (u1 - u0), C.u[1] * (u1 - u0), C.u[2] * (u1 - u0)], v: [C.v[0] * (v1 - v0), C.v[1] * (v1 - v0), C.v[2] * (v1 - v0)], img: t || null, col: f.col || null, rect: [u0 * s, v0 * s, (u1 - u0) * s, (v1 - v0) * s], shade: SHADE_DIR[dir], edge: edgeOf(o, C.n) });
     });
     return out;
   }
@@ -336,12 +346,47 @@
     });
     return e;
   }
+  const DOORT = new Map();
+  async function texByName(n) {
+    const tries = [R.expand(M.blocks[n]), R.expand(M.terrain[n]), R.expand("textures/blocks/" + n)];
+    for (let i = 0; i < 3; i++) {
+      const f = tries[i];
+      if (!f || !f.up) continue;
+      const im = await loadImg(f.up, i === 2);
+      if (im) return im;
+    }
+    return null;
+  }
+  function doorTex(id) {
+    let d = DOORT.get(id);
+    if (d) return d;
+    d = { lo: null, up: null, done: false };
+    DOORT.set(id, d);
+    const w = id.replace(/_door$/, "");
+    const bases = id === "wooden_door" ? ["door_wood"] : id === "iron_door" ? ["door_iron"] : ["door_" + w, w + "_door", "door_" + w.replace(/_/g, "")];
+    d.p = ready.then(async () => {
+      for (const b of bases) {
+        const lo = await texByName(b + "_lower"), up = await texByName(b + "_upper");
+        if (lo || up) {
+          d.lo = lo || up;
+          d.up = up || lo;
+          break;
+        }
+      }
+      d.done = true;
+      fire();
+      return d;
+    });
+    return d;
+  }
+  const DOORCOL = { wooden_door: [156, 116, 64], iron_door: [206, 206, 206], spruce_door: [114, 84, 48], birch_door: [216, 200, 140], jungle_door: [160, 115, 80], acacia_door: [168, 90, 50], dark_oak_door: [66, 43, 20], crimson_door: [126, 52, 76], warped_door: [43, 110, 102], mangrove_door: [117, 54, 48], cherry_door: [226, 178, 172], bamboo_door: [193, 173, 80], copper_door: [192, 110, 80] };
   const MC = new Map();
   const chestPath = (id) => "textures/entity/chest/" + (id === "trapped_chest" ? "trapped" : id === "ender_chest" ? "ender" : "normal");
   function model(base, st) {
     const e = entry(base), id = e.id, shape = shapeOf(id);
     if (shape === "cube" || e.custom) return null;
-    const tok = shape === "chest" ? entImg(chestPath(id)).img : e.faces;
+    const dt = shape === "door" ? doorTex(id) : null;
+    const tok = shape === "chest" ? entImg(chestPath(id)).img : dt ? dt.lo || (dt.done ? "n" : "w") : e.faces;
     if (!tok) return null;
     const key = id + "|" + (st || "");
     const c = MC.get(key);
@@ -368,6 +413,59 @@
       if (!t) return null;
       const s = t.width || t.naturalWidth, r = [0, 0, s, s];
       return { faces: [], quads: [{ o: [0, 1, 0], u: [1, 0, 1], v: [0, -1, 0], img: t, rect: r }, { o: [1, 1, 0], u: [-1, 0, 1], v: [0, -1, 0], img: t, rect: r }] };
+    }
+    const isT = (v) => v === "true" || v === "1" || v === true;
+    const px = (a) => a.map((v) => v / 16);
+    if (shape === "door") {
+      const dt = doorTex(id), upper = isT(S.upper_block_bit);
+      const k = (parseInt(S.direction, 10) || 0) & 3, open = isT(S.open_bit), right = isT(S.door_hinge_bit);
+      const base = !open ? [[0, 0, 0], [3 / 16, 1, 1]] : right ? [[0, 0, 13 / 16], [1, 1, 1]] : [[0, 0, 0], [1, 1, 3 / 16]];
+      const r = rotBox(base, k), tile = upper ? dt.up : dt.lo, col = DOORCOL[id] || DOORCOL.wooden_door;
+      const f = tile ? { tile } : { col: upper ? col : col.map((v) => v * 0.92 | 0) };
+      const fc = {};
+      F6.forEach((d) => {
+        fc[d] = f;
+      });
+      return { faces: blockFaces({ from: r[0], to: r[1] }, fc), quads: null };
+    }
+    if (shape === "trapdoor") {
+      const k = [0, 2, 1, 3][(parseInt(S.direction, 10) || 0) & 3], open = isT(S.open_bit), top = isT(S.upside_down_bit);
+      const base = open ? [[0, 0, 0], [3 / 16, 1, 1]] : top ? [[0, 13 / 16, 0], [1, 1, 1]] : [[0, 0, 0], [1, 3 / 16, 1]];
+      const r = open ? rotBox(base, k) : base;
+      return { faces: blockFaces({ from: r[0], to: r[1] }, e.faces), quads: null };
+    }
+    if (shape === "ladder") {
+      const fd = parseInt(S.facing_direction, 10) || 2;
+      const base = fd === 3 ? [[0, 0, 0], [1, 1, 1 / 16]] : fd === 4 ? [[15 / 16, 0, 0], [1, 1, 1]] : fd === 5 ? [[0, 0, 0], [1 / 16, 1, 1]] : [[0, 0, 15 / 16], [1, 1, 1]];
+      return { faces: blockFaces({ from: base[0], to: base[1] }, e.faces), quads: null };
+    }
+    if (shape === "button") {
+      const fd = parseInt(S.facing_direction, 10);
+      const t = isT(S.button_pressed_bit) ? 1 / 16 : 2 / 16;
+      const b = fd === 0 ? [[5 / 16, 1 - t, 6 / 16], [11 / 16, 1, 10 / 16]] : fd === 2 ? [[5 / 16, 6 / 16, 1 - t], [11 / 16, 10 / 16, 1]] : fd === 3 ? [[5 / 16, 6 / 16, 0], [11 / 16, 10 / 16, t]] : fd === 4 ? [[1 - t, 6 / 16, 5 / 16], [1, 10 / 16, 11 / 16]] : fd === 5 ? [[0, 6 / 16, 5 / 16], [t, 10 / 16, 11 / 16]] : [[5 / 16, 0, 6 / 16], [11 / 16, t, 10 / 16]];
+      return { faces: blockFaces({ from: b[0], to: b[1] }, e.faces), quads: null };
+    }
+    if (shape === "plate") {
+      const h = isT(S.redstone_signal) || (parseInt(S.redstone_signal, 10) > 0) ? 0.5 / 16 : 1 / 16;
+      return { faces: blockFaces({ from: [1 / 16, 0, 1 / 16], to: [15 / 16, h, 15 / 16] }, e.faces), quads: null };
+    }
+    if (shape === "fence" || shape === "post" || shape === "pane" || shape === "torch" || shape === "gate") {
+      let bx;
+      if (shape === "fence") bx = [[6, 0, 6], [10, 16, 10]];
+      else if (shape === "post") bx = [[4, 0, 4], [12, 16, 12]];
+      else if (shape === "pane") bx = [[7, 0, 7], [9, 16, 9]];
+      else if (shape === "torch") bx = [[7, 0, 7], [9, 10, 9]];
+      else {
+        const k = (parseInt(S.direction, 10) || 0) & 3, open = isT(S.open_bit);
+        const q = open ? [[[0, 5, 6], [2, 16, 10]], [[14, 5, 6], [16, 16, 10]]] : [[[0, 5, 7], [2, 16, 9]], [[14, 5, 7], [16, 16, 9]], [[6, 6, 7], [10, 15, 9]]];
+        let fcs = [];
+        q.forEach((b) => {
+          const r = rotBox([px(b[0]), px(b[1])], k);
+          fcs = fcs.concat(blockFaces({ from: r[0], to: r[1] }, e.faces));
+        });
+        return { faces: fcs, quads: null };
+      }
+      return { faces: blockFaces({ from: px(bx[0]), to: px(bx[1]) }, e.faces), quads: null };
     }
     let boxes;
     if (shape === "slab") {
@@ -399,9 +497,26 @@
     r.p = e.p.then(async () => {
       if (e.custom) return r;
       if (shape === "chest") await entImg(chestPath(id)).p;
-      if (!e.faces && shape !== "chest") return r;
+      if (!e.faces && shape !== "chest" && shape !== "door") return r;
       const S = 64, c = mkCanvas(S, S), g = c.getContext("2d");
       g.imageSmoothingEnabled = false;
+      if (shape === "door") {
+        const dt = doorTex(id);
+        await dt.p;
+        if (dt.lo && dt.up) {
+          const w = 28, h = 56, ox = (S - w) / 2, oy = (S - h) / 2;
+          g.drawImage(dt.up, 0, 0, dt.up.width || dt.up.naturalWidth, dt.up.height || dt.up.naturalHeight, ox, oy, w, h / 2);
+          g.drawImage(dt.lo, 0, 0, dt.lo.width || dt.lo.naturalWidth, dt.lo.height || dt.lo.naturalHeight, ox, oy + h / 2, w, h / 2);
+          r.canvas = c;
+          try {
+            r.url = c.toDataURL("image/png");
+          } catch (err) {
+          }
+          fire();
+          return r;
+        }
+        return r;
+      }
       const m = shape === "cube" ? null : model(base, shape === "chest" ? "[minecraft:cardinal_direction=south]" : shape === "stairs" ? "[weirdo_direction=0]" : "");
       if (shape === "cross" && m && m.quads) {
         const t = m.quads[0].img;
